@@ -56,9 +56,9 @@ Production values were not copied into this report. `APP_ORIGIN` is unset on the
 
 ## 4. Preview client bundle
 
-`vercel env ls preview` after the `phase-5-5` deploy still returned **No Environment Variables found**.
+`vercel env ls preview` after the `phase-5-5` deploys still returned **No Environment Variables found**.
 
-Authenticated fetch of Phase 5.4 and Phase 5.5 Preview `/assets/supabase-CzpwMZRG.js` found:
+Authenticated fetch of Phase 5.4 and Phase 5.5 Preview `/assets/supabase-CzpwMZRG.js`, including the later Ready Preview for `ab6942f`, found:
 
 | Check | Result |
 | --- | --- |

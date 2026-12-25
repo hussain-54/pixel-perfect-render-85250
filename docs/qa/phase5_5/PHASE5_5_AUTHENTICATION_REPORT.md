@@ -16,7 +16,7 @@ Demo auth is development-only. Preview and Production builds disable demo accoun
 | Preview env vars | None listed |
 | Preview client bundle project host | Absent |
 | Interactive Preview sign-in | **BLOCKED** by Vercel SSO |
-| Unauthenticated Preview `/admin/dashboard`, `/staff/dashboard`, `/student/dashboard` | 307 to matching `/sign-in?redirect=...` via authenticated `vercel curl` on both the Phase 5.4 Preview and the Ready `phase-5-5` Preview `dpl_G3TBihdCkAqeNXrqiE76XocjkNEW` |
+| Unauthenticated Preview `/admin/dashboard`, `/staff/dashboard`, `/student/dashboard` | 307 to matching `/sign-in?redirect=...` via authenticated `vercel curl` on the Phase 5.4 Preview, Ready `phase-5-5` Preview `dpl_G3TBihdCkAqeNXrqiE76XocjkNEW`, and later Ready Preview `dpl_2gWuoGnecbTmNgKsJqikSs8WqH8r` |
 | Live Preview JWT / session | **NOT TESTED** |
 | Live specialty roles | **NOT TESTED** |
 

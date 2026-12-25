@@ -1,7 +1,7 @@
 # Phase 5.5 Vercel Deployment Protection
 
 **Date:** 2026-12-26  
-**Preview under test:** Phase 5.4 `https://pixel-perfect-render-85250-b9ls6brcz-hussain-54s-projects.vercel.app`, then Phase 5.5 `https://pixel-perfect-render-85250-mssvmkqk6-hussain-54s-projects.vercel.app`  
+**Preview under test:** Phase 5.4 `https://pixel-perfect-render-85250-b9ls6brcz-hussain-54s-projects.vercel.app`, then Phase 5.5 `https://pixel-perfect-render-85250-mssvmkqk6-hussain-54s-projects.vercel.app` and later `https://pixel-perfect-render-85250-6zcp2eopo-hussain-54s-projects.vercel.app`  
 **Protection was not disabled.** Bypass tokens were not printed or copied into reports.
 
 Statuses: PASS / FAIL / BLOCKED / NOT TESTED / NOT COMPLETED / DEFERRED
@@ -78,7 +78,23 @@ Interactive Preview browsing remains **BLOCKED** by Vercel SSO. Protection was n
 
 ---
 
-## 5. What was not done
+## 5. Later Ready Preview for the delivery hash-update
+
+Later Preview `dpl_2gWuoGnecbTmNgKsJqikSs8WqH8r` for `ab6942f`. Unauthenticated `/` and the `git-phase-5-5` alias still 302 to Vercel SSO with `X-Robots-Tag: noindex` and `X-Frame-Options: DENY`. The in-app browser landed on **Login – Vercel**.
+
+| Route | Result |
+| --- | --- |
+| `/` | HTTP 200; approved stats present |
+| `/sign-in` | HTTP 200 |
+| `/admin/hr` | 307 `/sign-in?redirect=%2Fadmin%2Fdashboard` |
+| `/admin/finance` | 307 `/sign-in?redirect=%2Fadmin%2Fdashboard` |
+| `/student/dashboard` | 307 `/sign-in?redirect=%2Fstudent%2Fdashboard` |
+
+Interactive Preview browsing remains **BLOCKED**. Protection was not disabled.
+
+---
+
+## 6. What was not done
 
 - Deployment Protection was not turned off.
 - No protection-bypass secret was added to the repository.

@@ -74,6 +74,7 @@ Authenticated `vercel curl` first covered the Phase 5.4 Preview, then the Ready 
 | `/blog` follow URL | HTTP 200; title `Blog — Global Roots Consultants` |
 | Portal redirects without an app session | **PASS** — `/admin/dashboard`, `/admin/hr`, `/admin/finance`, `/staff/dashboard`, `/student/dashboard` 307 to matching sign-in |
 | Preview client bundle after `phase-5-5` deploy | project-host count 0; documented host absent |
+| Later Ready Preview for `ab6942f` | authenticated `/` and `/sign-in` HTTP 200; homepage stats present; `/admin/hr`, `/admin/finance`, `/student/dashboard` 307 to sign-in; host count 0 |
 | Interactive Preview | **BLOCKED** |
 | Live Preview auth / HR / Finance / Storage | **BLOCKED** / **NOT TESTED** |
 
