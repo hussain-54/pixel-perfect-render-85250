@@ -121,6 +121,7 @@ Vercel Production Branch is `main`. Pushing `main` would have deployed Productio
 | Delivery branch | `phase-5-3` |
 | First commit | `80b24c6b945d11bd79b9b9e0200cacb282578877` |
 | Follow-up commit | `c969d25e267c31ebb3a2842db1dcd5cf53e5f2ee` |
+| Report commit | `d9d6af2823fc2ff053a3e2effd44c9a249a4f7d0` |
 | `origin/main` | unchanged at `69f6ced875091a6997010eed3f3c651d604abfa3` |
 | Force-push | Not used |
 | Secrets / `.env*` / `.output` / stale Playwright reports | Not committed |
@@ -131,6 +132,7 @@ The first Preview of `80b24c6` built Nitro into `.vercel/output`, then failed be
 | --- | --- |
 | Failed Preview | `https://pixel-perfect-render-85250-cp3a107a7-hussain-54s-projects.vercel.app` — **FAIL** (`assert-production-build`) |
 | Ready Preview | `https://pixel-perfect-render-85250-hnl4pppw2-hussain-54s-projects.vercel.app` — **PASS** build, deployment `dpl_9q3TnVatdbvkzYmBbtpBZdbAcu8n` |
+| Later Ready Preview | `https://pixel-perfect-render-85250-llhq3bo65-hussain-54s-projects.vercel.app` — **PASS** build after the report commit, homepage stats still present |
 | Git alias | `https://pixel-perfect-render-85250-git-phase-5-3-hussain-54s-projects.vercel.app` |
 | Production current | still `https://pixel-perfect-render-85250-4i4q8nksa-hussain-54s-projects.vercel.app` from 31d ago |
 | Production deploy | Not performed |
