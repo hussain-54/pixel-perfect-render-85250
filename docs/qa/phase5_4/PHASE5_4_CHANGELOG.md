@@ -32,6 +32,12 @@
 - `src/lib/phase54-regression.test.ts`
 - Extended `hr-rules` and signup-fee ledger tests
 
+## Delivery
+
+- Branch `phase-5-4` was created from `phase-5-3` `4d986f7` and pushed without touching `main`.
+- Product commit `787f73b` produced Ready Preview `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9`.
+- Production remained `69f6ced` / `dpl_2r26hfqsANVorkzDAzDsJR4VRcaR`.
+
 ## Not changed
 
 - Production `main`
@@ -39,3 +45,4 @@
 - Rolldown pin
 - Deployment Protection
 - Department routing and student lifecycle gates from Phase 5.3
+- Vercel environment variable values and assignments

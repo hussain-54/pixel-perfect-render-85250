@@ -37,5 +37,7 @@ Statuses: PASS / FAIL / BLOCKED / NOT TESTED / NOT COMPLETED / DEFERRED
 | Live fee verify/claim against staging JWT/RLS/RPC | **NOT TESTED** |
 | Remote apply of fee RPCs/migrations | **DEFERRED** |
 | Authenticated Accounts E2E | **BLOCKED** (`.env.e2e` absent) |
+| Interactive Preview `/admin/finance` and `/staff/finance` | **BLOCKED** by Vercel SSO |
+| Preview unauthenticated `/admin/finance` | Authenticated `vercel curl` returned 307 to `/sign-in?redirect=%2Fadmin%2Fdashboard` |
 
 Local Mode A `/admin/finance` on a demo admin session showed Signup outstanding, honest live-plane error for the signup queue, and University outstanding on the separate ledger tab. Demo figures were not fabricated as verified cash.

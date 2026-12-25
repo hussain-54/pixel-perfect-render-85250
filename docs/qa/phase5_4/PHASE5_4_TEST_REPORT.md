@@ -39,6 +39,22 @@ The first agent-hosted `npm run build` returned a false exit 0 and left `.output
 | Admin visiting `/staff/hr` or `/staff/finance` redirected to `/admin/dashboard` | Observed existing role routing |
 | Interactive specialty HR/Accounts live data | **NOT TESTED** |
 
+## Vercel Preview checks
+
+Deployment `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9` built Ready for branch `phase-5-4` commit `787f73be2c416da25b408bc6cd5cfef5f30ab7a1`.
+
+| Check | Result |
+| --- | --- |
+| Preview belongs to `phase-5-4` and `787f73b` | **PASS** |
+| Authenticated `vercel curl` public SSR routes | **PASS** |
+| Authenticated unauthenticated-session portal redirects | **PASS** |
+| Unauthenticated curl / browser | **BLOCKED** — Vercel SSO |
+| Interactive Preview browsing | **BLOCKED** |
+| Preview runtime logs | **0 records** |
+| Preview env vars via `vercel env ls preview` | None listed |
+| Live JWT/RLS on Preview | **NOT TESTED** |
+| Production `main` / Production deploy | Untouched |
+
 ## Host notes
 
 Counted Playwright launched through WMI with system Chrome. The process disappeared; stdout and stderr stayed empty; the exit file never received an exit code. Tests were not removed or weakened.

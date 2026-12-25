@@ -36,5 +36,7 @@ Statuses: PASS / FAIL / BLOCKED / NOT TESTED / NOT COMPLETED / DEFERRED
 | Live HR CRUD against staging JWT/RLS | **NOT TESTED** |
 | Apply `20261224120000` / `20261224150000` | **DEFERRED** |
 | Authenticated specialty HR E2E | **BLOCKED** (`.env.e2e` absent) |
+| Interactive Preview `/admin/hr` and `/staff/hr` | **BLOCKED** by Vercel SSO |
+| Preview unauthenticated `/admin/hr` | Authenticated `vercel curl` returned 307 to `/sign-in?redirect=%2Fadmin%2Fdashboard` |
 
 Local Mode A `/admin/hr` on a demo admin session showed the new KPI cards, Today attendance empty state, and designation search placeholder. Demo HR figures stayed empty rather than fabricated.

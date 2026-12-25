@@ -91,3 +91,24 @@ From Phase 5.3:
 | Authenticated `vercel curl` | Reached real app HTML on later Previews |
 
 Phase 5.4 Preview must belong to branch `phase-5-4` and the pushed commit. Production `main` stays untouched.
+
+---
+
+## 7. Phase 5.4 implementation and Preview result
+
+| Check | Result |
+| --- | --- |
+| Dual artifact assert | Kept fail-closed |
+| Live Storage fail-closed | Implemented for fee-proof upload/preview |
+| Local disk blobs | Allowed only when `VERCEL` is unset |
+| Live document preview grants | Live fetch now requires a signed URL; demo grants remain |
+| In-process scheduler on Vercel | Skipped |
+| `engines.node` | `>=22.12.0` |
+| Production cron in `vercel.json` | Not added |
+| Deployment Protection | Left enabled |
+| Preview for `787f73b` | **PASS** Ready — `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9` |
+| Interactive Preview | **BLOCKED** by SSO |
+| `vercel env ls preview` | No Preview variables listed |
+| Production env names | `SUPABASE_SECRET_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
+| Secret values | Not opened or rotated |
+| Live JWT/RLS on Preview | **NOT TESTED** |

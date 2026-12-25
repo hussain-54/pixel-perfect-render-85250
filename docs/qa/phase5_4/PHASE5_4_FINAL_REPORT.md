@@ -6,8 +6,6 @@
 
 Statuses: PASS / FAIL / BLOCKED / NOT TESTED / NOT COMPLETED / DEFERRED
 
-This report is completed after GitHub delivery and Preview verification. Until those steps finish, delivery fields remain pending.
-
 ---
 
 ## 1. What was already implemented
@@ -28,23 +26,56 @@ HR today board and employee history; finance outstanding amounts and decision hi
 
 ## 5. GitHub delivery
 
-Pending push of `phase-5-4`.
+Vercel Production Branch is `main`. Pushing `main` would have deployed Production, so delivery used Preview branch `phase-5-4`.
+
+| Item | Result |
+| --- | --- |
+| Delivery branch | `phase-5-4` created from `phase-5-3` `4d986f75f6f37f645ce05f13e1392238bfaa5174` |
+| Product commit | `787f73be2c416da25b408bc6cd5cfef5f30ab7a1` |
+| `origin/phase-5-4` after first push | `787f73be2c416da25b408bc6cd5cfef5f30ab7a1` |
+| `origin/phase-5-3` | unchanged at `4d986f75f6f37f645ce05f13e1392238bfaa5174` |
+| `origin/main` | unchanged at `69f6ced875091a6997010eed3f3c651d604abfa3` |
+| Force-push | Not used |
+| Secrets / `.env*` / `.output` / stale Playwright reports / skill-rule leftover / `ao-mockups.pdf` | Not committed |
+
+A later docs commit on this same branch records this delivery evidence. That follow-up SHA is added after it is pushed.
 
 ## 6. HR feature completion
 
-See [PHASE5_4_HR_COMPLETION.md](PHASE5_4_HR_COMPLETION.md). App surfaces implemented. Live RLS **DEFERRED**. Live JWT **NOT TESTED**.
+See [PHASE5_4_HR_COMPLETION.md](PHASE5_4_HR_COMPLETION.md). App surfaces implemented. Live RLS **DEFERRED**. Live JWT **NOT TESTED**. Interactive Preview HR **BLOCKED**.
 
 ## 7. Finance feature completion
 
-See [PHASE5_4_FINANCE_COMPLETION.md](PHASE5_4_FINANCE_COMPLETION.md). App surfaces implemented. University reverse remains out of scope. Live JWT/RPC **NOT TESTED**.
+See [PHASE5_4_FINANCE_COMPLETION.md](PHASE5_4_FINANCE_COMPLETION.md). App surfaces implemented. University reverse remains out of scope. Live JWT/RPC **NOT TESTED**. Interactive Preview Finance **BLOCKED**.
 
 ## 8. Vercel compatibility changes
 
 See [PHASE5_4_VERCEL_COMPATIBILITY.md](PHASE5_4_VERCEL_COMPATIBILITY.md) and the changelog.
 
+Implemented: fail-closed live Storage, live signed-URL preview, skipped in-process scheduler on Vercel, `engines.node` `>=22.12.0`, dual artifact assert kept.
+
+Observed but not changed in this phase: `vercel env ls preview` returned no Preview environment variables. Production currently lists `SUPABASE_SECRET_KEY`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_PUBLISHABLE_KEY`. Values were not opened, copied, or rotated.
+
 ## 9. Preview deployment status
 
-Pending.
+| Preview item | Result |
+| --- | --- |
+| Ready Preview for `787f73b` | `https://pixel-perfect-render-85250-ran0a4pvg-hussain-54s-projects.vercel.app` — **PASS** build, deployment `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9` |
+| Git ref / SHA | `phase-5-4` / `787f73be2c416da25b408bc6cd5cfef5f30ab7a1` — **PASS** |
+| Git alias | `https://pixel-perfect-render-85250-git-phase-5-4-hussain-54s-projects.vercel.app` — authenticated `/` HTTP 200 |
+| Production current | still `https://pixel-perfect-render-85250-4i4q8nksa-hussain-54s-projects.vercel.app` from `main` `69f6ced`, 31d ago |
+| Production deploy | Not performed |
+
+Unauthenticated browser and curl requests hit Vercel Deployment Protection (`302` to Vercel SSO). The in-app browser landed on **Login – Vercel**. Authenticated `vercel curl` bypass then returned:
+
+- `/`, `/about`, `/sign-in`, `/programs`, `/resources`: HTTP 200 with Global Roots titles
+- Homepage, about, programs, and resources SSR HTML include `2,000+`, `30+`, and `500+`
+- `/blog` 307 to `/blog?category=&q=&page=1`, then HTTP 200
+- `/student/dashboard`, `/staff/dashboard`, `/admin/dashboard`: 307 to `/sign-in?redirect=...`
+- `/admin/hr` and `/admin/finance`: 307 to `/sign-in?redirect=%2Fadmin%2Fdashboard`
+- `/staff/hr` and `/staff/finance`: 307 to `/sign-in?redirect=%2Fstaff%2Fdashboard`
+
+Interactive Preview browsing remains **BLOCKED** by Vercel SSO. Preview runtime logs from `vercel logs` returned **0 records**. Demo portal login on Preview was **NOT TESTED**. A local production build is not a substitute for those missing interactive checks.
 
 ## 10. Remaining blockers
 
@@ -52,9 +83,10 @@ Pending.
 2. Specialty E2E: **BLOCKED**
 3. Live JWT/RLS/RPC: **NOT TESTED**
 4. Staging SQL: **DEFERRED**
-5. Interactive Preview: pending SSO check
-6. Production readiness: **NO-GO** until live auth, staging apply, and interactive Preview auth are actually verified
+5. Interactive Preview: **BLOCKED** by Deployment Protection SSO
+6. Preview environment variables: none listed by `vercel env ls preview`
+7. Production readiness: **NO-GO** until live auth, staging apply, Preview env, and interactive Preview auth are actually verified
 
 ## 11. Production readiness assessment
 
-**NO-GO** for Production. Preview delivery can still proceed on `phase-5-4` without touching `main`.
+**NO-GO** for Production. Preview delivery proceeded on `phase-5-4` without touching `main`.
