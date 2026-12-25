@@ -153,3 +153,37 @@ export function isTerminalSignupFeeStatus(status: string | null | undefined): bo
   const s = String(status ?? "").toLowerCase();
   return s === "verified" || s === "waived" || s === "rejected";
 }
+
+/** Verify requires a claimed proof. Waive/reject of unpaid remains an explicit Accounts action. */
+export function signupFeeVerifyRequiresClaimed(input: {
+  status: string | null | undefined;
+  action: "verify" | "waive" | "reject";
+}): { ok: true } | { ok: false; error: string } {
+  if (input.action !== "verify") return { ok: true };
+  if (String(input.status ?? "").toLowerCase() === "claimed") return { ok: true };
+  return {
+    ok: false,
+    error: "Signup fee must be claimed before verification.",
+  };
+}
+
+const SIGNUP_OUTSTANDING = new Set(["unpaid", "claimed", "rejected"]);
+const UNIVERSITY_OUTSTANDING = new Set(["due", "claimed", "rejected"]);
+
+export function aggregateOutstandingByCurrency(
+  rows: Array<{ status: string; amount: number; currency: string }>,
+  kind: "signup" | "university",
+): { currency: string; total: number }[] {
+  const allowed = kind === "signup" ? SIGNUP_OUTSTANDING : UNIVERSITY_OUTSTANDING;
+  const totals = new Map<string, number>();
+  for (const row of rows) {
+    if (!allowed.has(String(row.status).toLowerCase())) continue;
+    const currency = (row.currency || "PKR").trim() || "PKR";
+    const amount = Number(row.amount);
+    if (!Number.isFinite(amount)) continue;
+    totals.set(currency, (totals.get(currency) ?? 0) + amount);
+  }
+  return [...totals.entries()]
+    .map(([currency, total]) => ({ currency, total }))
+    .sort((a, b) => a.currency.localeCompare(b.currency));
+}

@@ -30,6 +30,7 @@ import {
 } from "@/server/portal-auth";
 import { denyFrontDeskConsultantWorkflows, requireModulePermission } from "@/server/staff-access";
 import {
+  localPrivateDiskAllowed,
   newPreviewToken,
   readPrivateDocumentBlob,
   writePrivateDocumentBlob,
@@ -1107,6 +1108,9 @@ export const portalUploadStudentDocument = createServerFn({ method: "POST" })
           });
         if (error) throw new AuthError(`Upload failed: ${error.message}`, 400);
       } else {
+        if (!localPrivateDiskAllowed()) {
+          throw new AuthError("Document upload requires Supabase Storage on this host.", 503);
+        }
         const written = await writePrivateDocumentBlob(storagePath, bytes);
         sha256 = written.sha256;
       }
@@ -1260,26 +1264,31 @@ export const portalIssueDocumentPreview = createServerFn({ method: "POST" })
       const accessToken = bearerToken();
       if (session.source === "supabase" && accessToken) {
         const client = createServerSupabase(accessToken);
-        if (client) {
-          const { data: signed, error } = await client.storage
-            .from(STUDENT_DOCUMENTS_BUCKET)
-            .createSignedUrl(storagePath, DOCUMENT_PREVIEW_TTL_SEC);
-          if (!error && signed?.signedUrl) signedUrl = signed.signedUrl;
+        if (!client) throw new AuthError("Storage is not configured.", 503);
+        const { data: signed, error } = await client.storage
+          .from(STUDENT_DOCUMENTS_BUCKET)
+          .createSignedUrl(storagePath, DOCUMENT_PREVIEW_TTL_SEC);
+        if (error || !signed?.signedUrl) {
+          throw new AuthError("Private storage preview is unavailable.", 503);
         }
+        signedUrl = signed.signedUrl;
       }
 
       const token = newPreviewToken();
       const expiresAt = Date.now() + DOCUMENT_PREVIEW_TTL_SEC * 1000;
-      issuePreviewGrant({
-        token,
-        documentId: doc.id,
-        versionId: version?.id ?? doc.currentVersionId ?? "current",
-        storagePath,
-        mimeType,
-        fileName,
-        expiresAt,
-        issuedToEmail: session.email,
-      });
+      // Live preview uses the signed URL. In-memory grants stay on the local demo plane.
+      if (session.source !== "supabase") {
+        issuePreviewGrant({
+          token,
+          documentId: doc.id,
+          versionId: version?.id ?? doc.currentVersionId ?? "current",
+          storagePath,
+          mimeType,
+          fileName,
+          expiresAt,
+          issuedToEmail: session.email,
+        });
+      }
 
       return {
         token,
@@ -1300,28 +1309,17 @@ export const portalFetchDocumentPreview = createServerFn({ method: "POST" })
     try {
       const session = await requireTrustedSession();
       requireRoles(session, ["student", "consultant", "admin", "super_admin"]);
+      if (session.source === "supabase") {
+        throw new AuthError(
+          "Live preview uses a signed storage URL. Re-open the document preview.",
+          403,
+        );
+      }
       const grant = consumePreviewGrant(data.token, session.email);
       if (!grant) throw new AuthError("Preview link expired or is invalid.", 403);
 
-      // Re-check authorization at fetch time (live visibility, not mock-only).
+      // Re-check authorization at fetch time on the local demo plane.
       await resolveAuthorizedPreviewDocument(session, grant.documentId);
-
-      const accessToken = bearerToken();
-      if (session.source === "supabase" && accessToken) {
-        const client = createServerSupabase(accessToken);
-        if (!client) throw new AuthError("Storage is not configured.", 503);
-        const { data: blob, error } = await client.storage
-          .from(STUDENT_DOCUMENTS_BUCKET)
-          .download(grant.storagePath);
-        if (error || !blob) throw new AuthError("Unable to read private document.", 404);
-        const buf = Buffer.from(await blob.arrayBuffer());
-        return {
-          mimeType: grant.mimeType,
-          fileName: grant.fileName,
-          contentBase64: buf.toString("base64"),
-          expiresAt: new Date(grant.expiresAt).toISOString(),
-        };
-      }
 
       const bytes = await readPrivateDocumentBlob(grant.storagePath);
       if (!bytes) throw new AuthError("Private document object was not found.", 404);

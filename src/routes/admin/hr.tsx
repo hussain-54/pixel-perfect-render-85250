@@ -30,7 +30,12 @@ import {
   submitHrLeave,
   upsertHrEmployee,
 } from "@/services";
-import type { HrAttendanceStatus, HrEmploymentStatus } from "@/lib/hr-rules";
+import {
+  buildDailyAttendanceOverview,
+  employeeMatchesDirectorySearch,
+  type HrAttendanceStatus,
+  type HrEmploymentStatus,
+} from "@/lib/hr-rules";
 
 export const Route = createFileRoute("/admin/hr")({
   component: HrModulePage,
@@ -107,6 +112,18 @@ export function HrModulePage() {
   const correctionsQ = useQuery({
     queryKey: ["admin", "hr-corrections"],
     queryFn: () => listHrAttendanceCorrections(),
+    staleTime: 15_000,
+  });
+  const employeeAttendanceQ = useQuery({
+    queryKey: ["admin", "hr-attendance", "employee", selectedEmployeeId],
+    queryFn: () => listHrAttendance({ employeeId: selectedEmployeeId ?? "" }),
+    enabled: Boolean(selectedEmployeeId),
+    staleTime: 15_000,
+  });
+  const employeeLeaveQ = useQuery({
+    queryKey: ["admin", "hr-leave", "employee", selectedEmployeeId],
+    queryFn: () => listHrLeave({ employeeId: selectedEmployeeId ?? "" }),
+    enabled: Boolean(selectedEmployeeId),
     staleTime: 15_000,
   });
 
@@ -232,16 +249,10 @@ export function HrModulePage() {
   }, [employees]);
   const selectedEmployee = employees.find((e) => e.id === selectedEmployeeId) ?? null;
   const filteredEmployees = useMemo(() => {
-    const q = employeeFilter.trim().toLowerCase();
     return employees.filter((e) => {
       if (departmentFilter && e.department !== departmentFilter) return false;
       if (statusFilter && e.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        e.fullName.toLowerCase().includes(q) ||
-        e.employeeCode.toLowerCase().includes(q) ||
-        e.department.toLowerCase().includes(q)
-      );
+      return employeeMatchesDirectorySearch(e, employeeFilter);
     });
   }, [employees, employeeFilter, departmentFilter, statusFilter]);
 
@@ -260,10 +271,15 @@ export function HrModulePage() {
   }
 
   const s = data.summaries;
+  const today = data.todaySummaries;
   const canSubmitLeave = data.canMutate || Boolean(data.selfEmployeeId);
   const selectedAttendance = attendance.find((r) => r.id === corrForm.attendanceId) ?? null;
   const leaveHistory = leaveHistoryQ.data?.leaves ?? [];
   const corrections = correctionsQ.data?.corrections ?? [];
+  const todayOverview = buildDailyAttendanceOverview(employees, data.todayAttendance);
+  const unmarkedToday = todayOverview.filter((row) => !row.attendanceStatus).length;
+  const employeeAttendance = employeeAttendanceQ.data?.records ?? [];
+  const employeeLeave = employeeLeaveQ.data?.leaves ?? [];
 
   return (
     <PortalPage>
@@ -273,13 +289,62 @@ export function HrModulePage() {
       />
       {msg ? <p className="mb-3 text-sm text-navy">{msg}</p> : null}
 
-      <StatGrid className="lg:grid-cols-5 xl:grid-cols-5">
+      <StatGrid className="lg:grid-cols-4 xl:grid-cols-4">
         <StatCard label="Employees" value={employees.length} />
+        <StatCard label="Present today" value={today.present} />
+        <StatCard label="Absent today" value={today.absent} />
+        <StatCard label="Unmarked today" value={unmarkedToday} />
+        <StatCard label="Pending leave" value={data.leavePending.length} />
+        <StatCard label="Approved leave" value={data.leaveApprovedCount} />
+        <StatCard label="Rejected leave" value={data.leaveRejectedCount} />
         <StatCard label="Present (recent)" value={s.present} />
-        <StatCard label="Absent" value={s.absent} />
-        <StatCard label="Late" value={s.late} />
-        <StatCard label="Leave days logged" value={s.leave} />
       </StatGrid>
+
+      <Panel title="Today attendance" className="mb-6">
+        {!todayOverview.length ? (
+          <EmptyState
+            title="No employees to mark"
+            body="Create employee rows to build today's attendance board. Unmarked is not treated as absent."
+          />
+        ) : (
+          <TableWrap>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Employee</th>
+                <th>Employment</th>
+                <th>Today</th>
+              </tr>
+            </thead>
+            <tbody>
+              {todayOverview.map((row) => (
+                <tr key={row.employeeId}>
+                  <td>{row.employeeCode}</td>
+                  <td className="font-medium text-navy">
+                    <button
+                      type="button"
+                      className="text-left font-medium text-navy underline-offset-2 hover:underline"
+                      onClick={() => setSelectedEmployeeId(row.employeeId)}
+                    >
+                      {row.fullName}
+                    </button>
+                  </td>
+                  <td>
+                    <StatusBadge status={row.employmentStatus} />
+                  </td>
+                  <td>
+                    {row.attendanceStatus ? (
+                      <StatusBadge status={row.attendanceStatus} />
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Unmarked</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </TableWrap>
+        )}
+      </Panel>
       {departmentCounts.length ? (
         <p className="mb-4 text-sm text-muted-foreground">
           Department distribution:{" "}
@@ -732,7 +797,7 @@ export function HrModulePage() {
       <Panel title="Employee directory" className="mb-6">
         <FilterToolbar className="mb-3">
           <Input
-            placeholder="Search name, code, department…"
+            placeholder="Search name, code, department, designation…"
             value={employeeFilter}
             onChange={(e) => setEmployeeFilter(e.target.value)}
           />
@@ -871,6 +936,80 @@ export function HrModulePage() {
                 </div>
               ) : null}
             </dl>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div>
+                <p className="mb-2 font-semibold text-navy">Attendance history</p>
+                {employeeAttendanceQ.isLoading ? (
+                  <p className="text-sm text-muted-foreground">Loading attendance…</p>
+                ) : employeeAttendanceQ.isError ? (
+                  <ErrorState
+                    body={portalErrorMessage(employeeAttendanceQ.error)}
+                    onRetry={() => void employeeAttendanceQ.refetch()}
+                  />
+                ) : !employeeAttendance.length ? (
+                  <EmptyState
+                    title="No attendance for this employee"
+                    body="Recorded rows for this employee appear here."
+                  />
+                ) : (
+                  <TableWrap>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {employeeAttendance.map((row) => (
+                        <tr key={row.id}>
+                          <td>{fmtDate(row.workDate)}</td>
+                          <td>
+                            <StatusBadge status={row.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </TableWrap>
+                )}
+              </div>
+              <div>
+                <p className="mb-2 font-semibold text-navy">Leave history</p>
+                {employeeLeaveQ.isLoading ? (
+                  <p className="text-sm text-muted-foreground">Loading leave…</p>
+                ) : employeeLeaveQ.isError ? (
+                  <ErrorState
+                    body={portalErrorMessage(employeeLeaveQ.error)}
+                    onRetry={() => void employeeLeaveQ.refetch()}
+                  />
+                ) : !employeeLeave.length ? (
+                  <EmptyState
+                    title="No leave for this employee"
+                    body="Submitted requests for this employee appear here."
+                  />
+                ) : (
+                  <TableWrap>
+                    <thead>
+                      <tr>
+                        <th>Dates</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {employeeLeave.map((row) => (
+                        <tr key={row.id}>
+                          <td>
+                            {fmtDate(row.startDate)} → {fmtDate(row.endDate)}
+                          </td>
+                          <td>
+                            <StatusBadge status={row.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </TableWrap>
+                )}
+              </div>
+            </div>
           </div>
         ) : null}
       </Panel>

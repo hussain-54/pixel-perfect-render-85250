@@ -13,6 +13,13 @@ import {
 
 export type HrEmploymentStatus = "active" | "on_leave" | "terminated";
 export type HrAttendanceStatus = "present" | "absent" | "late" | "leave" | "holiday";
+export const HR_ATTENDANCE_STATUSES: readonly HrAttendanceStatus[] = [
+  "present",
+  "absent",
+  "late",
+  "leave",
+  "holiday",
+];
 export type HrLeaveStatus = "pending" | "approved" | "rejected" | "cancelled";
 
 const EMPLOYMENT_TRANSITIONS: Record<HrEmploymentStatus, HrEmploymentStatus[]> = {
@@ -98,6 +105,60 @@ export function validateAttendanceDate(
     return { ok: false, error: "Cannot record attendance for a future date." };
   }
   return { ok: true, date: trimmed };
+}
+
+export function validateAttendanceStatus(
+  status: string,
+): { ok: true; status: HrAttendanceStatus } | { ok: false; error: string } {
+  const trimmed = status.trim();
+  if ((HR_ATTENDANCE_STATUSES as readonly string[]).includes(trimmed)) {
+    return { ok: true, status: trimmed as HrAttendanceStatus };
+  }
+  return {
+    ok: false,
+    error: "Attendance status must be present, absent, late, leave, or holiday.",
+  };
+}
+
+export function employeeMatchesDirectorySearch(
+  employee: {
+    fullName: string;
+    employeeCode: string;
+    department: string;
+    jobTitle: string;
+  },
+  query: string,
+): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return (
+    employee.fullName.toLowerCase().includes(q) ||
+    employee.employeeCode.toLowerCase().includes(q) ||
+    employee.department.toLowerCase().includes(q) ||
+    employee.jobTitle.toLowerCase().includes(q)
+  );
+}
+
+export function buildDailyAttendanceOverview(
+  employees: Array<{ id: string; fullName: string; employeeCode: string; status: string }>,
+  records: Array<{ employeeId: string; status: string }>,
+): Array<{
+  employeeId: string;
+  fullName: string;
+  employeeCode: string;
+  employmentStatus: string;
+  attendanceStatus: string | null;
+}> {
+  const byEmployee = new Map(records.map((row) => [row.employeeId, row.status]));
+  return employees
+    .filter((employee) => employee.status !== "terminated")
+    .map((employee) => ({
+      employeeId: employee.id,
+      fullName: employee.fullName,
+      employeeCode: employee.employeeCode,
+      employmentStatus: employee.status,
+      attendanceStatus: byEmployee.get(employee.id) ?? null,
+    }));
 }
 
 export function leaveRangesOverlap(

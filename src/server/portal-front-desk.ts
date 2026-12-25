@@ -1390,22 +1390,18 @@ export const portalReconcileFeeVerificationFromFee = createServerFn({ method: "P
           ? String((row as { fee_status: string }).fee_status)
           : null;
 
-      try {
-        const { writeAudit } = await import("@/services/db");
-        await writeAudit(client, {
-          action: "student.fee_verification_reconciled",
-          entity_type: "counselling_fee_verification_requests",
-          entity_id: studentId,
-          student_id: studentId,
-          metadata: {
-            feeStatus,
-            requestsResolved,
-            via: "reconcile_counselling_fee_request_from_fee",
-          },
-        });
-      } catch {
-        /* best-effort */
-      }
+      const { writeAudit } = await import("@/services/db");
+      await writeAudit(client, {
+        action: "student.fee_verification_reconciled",
+        entity_type: "counselling_fee_verification_requests",
+        entity_id: studentId,
+        student_id: studentId,
+        metadata: {
+          feeStatus,
+          requestsResolved,
+          via: "reconcile_counselling_fee_request_from_fee",
+        },
+      });
 
       logFeeQueueDiag("reconcile_ok", {
         userId: session.userId ?? null,

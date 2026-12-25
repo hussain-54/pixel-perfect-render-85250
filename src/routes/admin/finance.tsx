@@ -27,12 +27,15 @@ import {
   exportSignupFeeQueue,
   exportUniversityFeeQueue,
   getSignupFeeProofUrl,
+  listFeeDecisionHistory,
   listSignupFeeQueue,
   listUniversityFeeQueue,
   searchFinanceStudents,
   verifySignupFee,
   verifyUniversityFeePayment,
 } from "@/services";
+import { canEditModule } from "@/lib/business-permissions";
+import { rolesAtLeastAdmin } from "@/lib/roles";
 import type {
   SignupFeeStatusDb,
   UniversityFeeKindDb,
@@ -129,8 +132,9 @@ export function FinanceModulePage(props?: {
     appRole: sessionQ.data?.role ?? "consultant",
     businessRole: sessionQ.data?.businessRole ?? null,
   });
-  const isFrontDesk = sessionQ.data?.businessRole === "front_desk_student_affairs";
-  const canMutateUniversityFees = !isFrontDesk;
+  const canMutateUniversityFees =
+    rolesAtLeastAdmin(sessionQ.data?.role ?? "consultant") ||
+    canEditModule(sessionQ.data?.businessRole ?? null, "fees_payments");
   const [ledgerTab, setLedgerTab] = useState<LedgerTab>(() => {
     if (props?.initialLedger) return props.initialLedger;
     return onStaffDesk ? "university" : "signup";
@@ -360,11 +364,6 @@ export function FinanceModulePage(props?: {
         setProofPreviewUrl(res.url);
         return;
       }
-      if (res?.mode === "base64" && res.contentBase64) {
-        downloadBase64File(res.fileName, res.mimeType, res.contentBase64);
-        setProofPreviewMsg(`Downloaded ${res.fileName} (local storage preview).`);
-        return;
-      }
       setProofPreviewMsg("No proof payload returned.");
     },
     onError: (err) => {
@@ -381,6 +380,40 @@ export function FinanceModulePage(props?: {
   const fees = feesQ.data?.fees ?? [];
   const signupRows = signupQ.data?.rows ?? [];
   const reviewRow = signupRows.find((r) => r.feeId === reviewFeeId) ?? signupRows[0] ?? null;
+  const signupHistoryQ = useQuery({
+    queryKey: ["finance", "fee-history", "signup", reviewRow?.feeId, reviewRow?.studentId],
+    queryFn: () =>
+      listFeeDecisionHistory({
+        ledger: "signup",
+        entityId: reviewRow?.feeId ?? "",
+        studentId: reviewRow?.studentId ?? "",
+      }),
+    enabled: Boolean(reviewRow?.feeId && reviewRow?.studentId && ledgerTab === "signup"),
+    staleTime: 15_000,
+  });
+  const [selectedUniversityFeeId, setSelectedUniversityFeeId] = useState<string | null>(
+    highlightObligationId,
+  );
+  const selectedUniversityFee = fees.find((fee) => fee.id === selectedUniversityFeeId) ?? null;
+  const universityHistoryQ = useQuery({
+    queryKey: [
+      "finance",
+      "fee-history",
+      "university",
+      selectedUniversityFee?.id,
+      selectedUniversityFee?.studentId,
+    ],
+    queryFn: () =>
+      listFeeDecisionHistory({
+        ledger: "university",
+        entityId: selectedUniversityFee?.id ?? "",
+        studentId: selectedUniversityFee?.studentId ?? "",
+      }),
+    enabled: Boolean(
+      selectedUniversityFee?.id && selectedUniversityFee?.studentId && ledgerTab === "university",
+    ),
+    staleTime: 15_000,
+  });
 
   const uniBlocked =
     feesQ.isError &&
@@ -427,6 +460,8 @@ export function FinanceModulePage(props?: {
   const waivedCount = signupQ.data?.waivedCount ?? 0;
   const verifiedByCurrency = signupQ.data?.verifiedByCurrency ?? [];
   const verifiedTodayByCurrency = signupQ.data?.verifiedTodayByCurrency ?? [];
+  const signupOutstanding = signupQ.data?.outstandingByCurrency ?? [];
+  const universityOutstanding = feesQ.data?.outstandingByCurrency ?? [];
   const matchedCount = signupQ.data?.matchedCount ?? signupRows.length;
   const canPagePrev = signupOffset > 0;
   const canPageNext = signupOffset + signupPageSize < matchedCount;
@@ -435,6 +470,10 @@ export function FinanceModulePage(props?: {
     : null;
   const formatCash = (rows: { currency: string; total: number }[]) =>
     rows.length ? rows.map((r) => `${r.currency} ${r.total.toLocaleString()}`).join(" · ") : "—";
+  const signupCountLabel = (value: number) =>
+    signupQ.isError ? "—" : signupQ.isLoading && !signupQ.data ? "…" : String(value);
+  const signupCashLabel = (rows: { currency: string; total: number }[]) =>
+    signupQ.isError ? "—" : signupQ.isLoading && !signupQ.data ? "…" : formatCash(rows);
 
   function selectSignupStatus(next: SignupFeeQueueStatusFilter) {
     setLedgerTab("signup");
@@ -521,35 +560,35 @@ export function FinanceModulePage(props?: {
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 <StatCard
                   label="Awaiting review"
-                  value={signupQ.isLoading && !signupQ.data ? "…" : String(claimedCount)}
+                  value={signupCountLabel(claimedCount)}
                   hint="Claimed proofs — actionable queue"
                   selected={signupStatus === "claimed"}
                   onClick={() => selectSignupStatus("claimed")}
                 />
                 <StatCard
                   label="Voucher unpaid"
-                  value={signupQ.isLoading && !signupQ.data ? "…" : String(unpaidCount)}
+                  value={signupCountLabel(unpaidCount)}
                   hint="Issued obligation, no proof yet"
                   selected={signupStatus === "unpaid"}
                   onClick={() => selectSignupStatus("unpaid")}
                 />
                 <StatCard
                   label="Verified"
-                  value={signupQ.isLoading && !signupQ.data ? "…" : String(verifiedCount)}
+                  value={signupCountLabel(verifiedCount)}
                   hint="Cash received — excludes waived"
                   selected={signupStatus === "verified"}
                   onClick={() => selectSignupStatus("verified")}
                 />
                 <StatCard
                   label="Rejected"
-                  value={signupQ.isLoading && !signupQ.data ? "…" : String(rejectedCount)}
+                  value={signupCountLabel(rejectedCount)}
                   hint="Needs Front Desk correction"
                   selected={signupStatus === "rejected"}
                   onClick={() => selectSignupStatus("rejected")}
                 />
                 <StatCard
                   label="Waived"
-                  value={signupQ.isLoading && !signupQ.data ? "…" : String(waivedCount)}
+                  value={signupCountLabel(waivedCount)}
                   hint="Not counted as cash received"
                   selected={signupStatus === "waived"}
                   onClick={() => selectSignupStatus("waived")}
@@ -559,15 +598,18 @@ export function FinanceModulePage(props?: {
               <div className="grid gap-2 sm:grid-cols-2">
                 <StatCard
                   label="Verified cash (all time)"
-                  value={signupQ.isLoading && !signupQ.data ? "…" : formatCash(verifiedByCurrency)}
+                  value={signupCashLabel(verifiedByCurrency)}
                   hint="Sum of verified amounts by currency — no FX conversion"
                 />
                 <StatCard
                   label="Verified cash (today)"
-                  value={
-                    signupQ.isLoading && !signupQ.data ? "…" : formatCash(verifiedTodayByCurrency)
-                  }
+                  value={signupCashLabel(verifiedTodayByCurrency)}
                   hint="Based on verified_at date (local midnight)"
+                />
+                <StatCard
+                  label="Signup outstanding"
+                  value={signupCashLabel(signupOutstanding)}
+                  hint="Unpaid, claimed, and rejected amounts still open"
                 />
               </div>
 
@@ -966,9 +1008,38 @@ export function FinanceModulePage(props?: {
                           </div>
                           <div className="sm:col-span-2">
                             <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                              Notes
+                              Decision remarks
                             </dt>
                             <dd>{reviewRow.notesDisplay || "—"}</dd>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                              Decision history
+                            </dt>
+                            <dd>
+                              {signupHistoryQ.isLoading ? (
+                                <span className="text-muted-foreground">Loading history…</span>
+                              ) : signupHistoryQ.isError ? (
+                                <span className="text-muted-foreground">
+                                  {portalErrorMessage(
+                                    signupHistoryQ.error,
+                                    "Decision history unavailable.",
+                                  )}
+                                </span>
+                              ) : !(signupHistoryQ.data?.events.length ?? 0) ? (
+                                <span className="text-muted-foreground">
+                                  No audit events recorded for this fee yet.
+                                </span>
+                              ) : (
+                                <ul className="space-y-1 text-xs text-navy">
+                                  {signupHistoryQ.data?.events.map((event) => (
+                                    <li key={event.id}>
+                                      {event.action} · {fmtDate(event.createdAt.slice(0, 10))}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </dd>
                           </div>
                           <div className="sm:col-span-2">
                             <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
@@ -1088,6 +1159,14 @@ export function FinanceModulePage(props?: {
               notification / deep-link.
             </p>
           ) : null}
+
+          <div className="mb-4 grid gap-2 sm:grid-cols-2">
+            <StatCard
+              label="University outstanding"
+              value={feesQ.isLoading && !feesQ.data ? "…" : formatCash(universityOutstanding)}
+              hint="Due, claimed, and rejected amounts still open"
+            />
+          </div>
 
           <div className="mb-4 flex flex-wrap gap-2">
             {(
@@ -1367,7 +1446,8 @@ export function FinanceModulePage(props?: {
                   <tr
                     key={fee.id}
                     className={
-                      highlightObligationId && fee.id === highlightObligationId
+                      (highlightObligationId && fee.id === highlightObligationId) ||
+                      fee.id === selectedUniversityFeeId
                         ? "bg-accent/50"
                         : undefined
                     }
@@ -1470,6 +1550,13 @@ export function FinanceModulePage(props?: {
                             {fmtDate(fee.verifiedAt)}
                           </span>
                         ) : null}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setSelectedUniversityFeeId(fee.id)}
+                        >
+                          History
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -1477,6 +1564,37 @@ export function FinanceModulePage(props?: {
               </tbody>
             </TableWrap>
           )}
+          {selectedUniversityFee ? (
+            <div className="mt-4 rounded-md border border-border bg-muted/20 px-4 py-3 text-sm">
+              <p className="font-semibold text-navy">University fee decision history</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {selectedUniversityFee.studentName ?? selectedUniversityFee.studentId} ·{" "}
+                {selectedUniversityFee.kind} · {selectedUniversityFee.status}
+              </p>
+              <p className="mt-2 text-sm">
+                Remarks: {selectedUniversityFee.evidenceNotes?.trim() || "—"}
+              </p>
+              {universityHistoryQ.isLoading ? (
+                <p className="mt-2 text-xs text-muted-foreground">Loading history…</p>
+              ) : universityHistoryQ.isError ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {portalErrorMessage(universityHistoryQ.error, "Decision history unavailable.")}
+                </p>
+              ) : !(universityHistoryQ.data?.events.length ?? 0) ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  No audit events recorded for this obligation yet.
+                </p>
+              ) : (
+                <ul className="mt-2 space-y-1 text-xs text-navy">
+                  {universityHistoryQ.data?.events.map((event) => (
+                    <li key={event.id}>
+                      {event.action} · {fmtDate(event.createdAt.slice(0, 10))}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : null}
         </div>
       )}
     </PortalPage>

@@ -12,6 +12,7 @@ import {
   isValidEmploymentTransition,
   summarizeAttendance,
   validateAttendanceDate,
+  validateAttendanceStatus,
   validateEmployeeCreate,
   validateLeaveRange,
   canDecideLeaveRequest,
@@ -176,7 +177,11 @@ export const portalGetHrDashboard = createServerFn({ method: "GET" }).handler(as
         employees: [] as HrEmployeeView[],
         attendance: [] as HrAttendanceView[],
         leavePending: [] as HrLeaveView[],
+        todayAttendance: [] as HrAttendanceView[],
         summaries: summarizeAttendance([]),
+        todaySummaries: summarizeAttendance([]),
+        leaveApprovedCount: 0,
+        leaveRejectedCount: 0,
         canMutate: caps.canMutate,
         canDecideLeave: caps.canDecideLeave,
         isSuperAdmin: session.role === "super_admin",
@@ -185,34 +190,51 @@ export const portalGetHrDashboard = createServerFn({ method: "GET" }).handler(as
     }
 
     const client = requireAoSupabaseClient();
-    const [empRes, attRes, leaveRes] = await Promise.all([
-      client
-        .from("hr_employees")
-        .select(
-          "id, employee_code, full_name, department, job_title, status, hired_on, profile_id, reporting_manager_id",
-        )
-        .order("full_name", { ascending: true })
-        .limit(200),
-      client
-        .from("hr_attendance_records")
-        .select("id, employee_id, work_date, status, notes")
-        .order("work_date", { ascending: false })
-        .limit(200),
-      client
-        .from("hr_leave_requests")
-        .select(
-          "id, employee_id, leave_type, start_date, end_date, reason, status, decided_at, decision_note, created_at",
-        )
-        .eq("status", "pending")
-        .order("created_at", { ascending: false })
-        .limit(50),
-    ]);
+    const today = new Date().toISOString().slice(0, 10);
+    const [empRes, attRes, leaveRes, todayAttRes, approvedLeaveRes, rejectedLeaveRes] =
+      await Promise.all([
+        client
+          .from("hr_employees")
+          .select(
+            "id, employee_code, full_name, department, job_title, status, hired_on, profile_id, reporting_manager_id",
+          )
+          .order("full_name", { ascending: true })
+          .limit(200),
+        client
+          .from("hr_attendance_records")
+          .select("id, employee_id, work_date, status, notes")
+          .order("work_date", { ascending: false })
+          .limit(200),
+        client
+          .from("hr_leave_requests")
+          .select(
+            "id, employee_id, leave_type, start_date, end_date, reason, status, decided_at, decision_note, created_at",
+          )
+          .eq("status", "pending")
+          .order("created_at", { ascending: false })
+          .limit(50),
+        client
+          .from("hr_attendance_records")
+          .select("id, employee_id, work_date, status, notes")
+          .eq("work_date", today)
+          .limit(500),
+        client
+          .from("hr_leave_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "approved"),
+        client
+          .from("hr_leave_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "rejected"),
+      ]);
     if (empRes.error) throw new Error(empRes.error.message);
     if (attRes.error) throw new Error(attRes.error.message);
     if (leaveRes.error) throw new Error(leaveRes.error.message);
+    if (todayAttRes.error) throw new Error(todayAttRes.error.message);
+    if (approvedLeaveRes.error) throw new Error(approvedLeaveRes.error.message);
+    if (rejectedLeaveRes.error) throw new Error(rejectedLeaveRes.error.message);
 
     if (caps.canMutate) {
-      const today = new Date().toISOString().slice(0, 10);
       const onLeaveIds = (empRes.data ?? [])
         .filter((e) => e.status === "on_leave")
         .map((e) => e.id);
@@ -271,13 +293,24 @@ export const portalGetHrDashboard = createServerFn({ method: "GET" }).handler(as
       decisionNote: l.decision_note,
       createdAt: l.created_at,
     }));
+    const todayAttendance = (todayAttRes.data ?? []).map((r) => ({
+      id: r.id,
+      employeeId: r.employee_id,
+      workDate: r.work_date,
+      status: r.status,
+      notes: r.notes,
+    }));
 
     return {
       ok: true as const,
       employees,
       attendance,
       leavePending,
+      todayAttendance,
       summaries: summarizeAttendance(attendance),
+      todaySummaries: summarizeAttendance(todayAttendance),
+      leaveApprovedCount: approvedLeaveRes.count ?? 0,
+      leaveRejectedCount: rejectedLeaveRes.count ?? 0,
       canMutate: caps.canMutate,
       canDecideLeave: caps.canDecideLeave,
       isSuperAdmin: session.role === "super_admin",
@@ -520,6 +553,8 @@ export const portalRecordHrAttendance = createServerFn({ method: "POST" })
 
       const dateCheck = validateAttendanceDate(data.workDate);
       if (!dateCheck.ok) throw new AuthError(dateCheck.error, 400);
+      const statusCheck = validateAttendanceStatus(data.status);
+      if (!statusCheck.ok) throw new AuthError(statusCheck.error, 400);
 
       const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
       if (!usesSupabaseDataPlane(session)) {
@@ -555,7 +590,7 @@ export const portalRecordHrAttendance = createServerFn({ method: "POST" })
         .insert({
           employee_id: data.employeeId,
           work_date: dateCheck.date,
-          status: data.status,
+          status: statusCheck.status,
           notes: data.notes?.trim() || null,
           recorded_by: session.userId ?? null,
         })
@@ -605,6 +640,8 @@ export const portalCorrectHrAttendance = createServerFn({ method: "POST" })
       const reason = data.reason.trim();
       if (reason.length < 3)
         throw new AuthError("Correction reason is required (min 3 chars).", 400);
+      const statusCheck = validateAttendanceStatus(data.status);
+      if (!statusCheck.ok) throw new AuthError(statusCheck.error, 400);
 
       const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
       if (!usesSupabaseDataPlane(session)) {
@@ -619,7 +656,7 @@ export const portalCorrectHrAttendance = createServerFn({ method: "POST" })
         .maybeSingle();
       if (loadErr) throw new Error(loadErr.message);
       if (!existing) throw new AuthError("Attendance record not found.", 404);
-      if (existing.status === data.status) {
+      if (existing.status === statusCheck.status) {
         throw new AuthError("New status must differ from the current status.", 400);
       }
 
@@ -635,7 +672,7 @@ export const portalCorrectHrAttendance = createServerFn({ method: "POST" })
       const { data: row, error } = await client
         .from("hr_attendance_records")
         .update({
-          status: data.status,
+          status: statusCheck.status,
           notes: existing.notes,
         })
         .eq("id", existing.id)
@@ -646,7 +683,7 @@ export const portalCorrectHrAttendance = createServerFn({ method: "POST" })
       const { error: corrErr } = await client.from("hr_attendance_corrections").insert({
         attendance_id: existing.id,
         previous_status: existing.status,
-        new_status: data.status,
+        new_status: statusCheck.status,
         reason,
         corrected_by: session.userId ?? null,
       });
@@ -659,7 +696,7 @@ export const portalCorrectHrAttendance = createServerFn({ method: "POST" })
         entity_id: row.id,
         metadata: {
           previous_status: existing.status,
-          new_status: data.status,
+          new_status: statusCheck.status,
           reason,
         },
       });

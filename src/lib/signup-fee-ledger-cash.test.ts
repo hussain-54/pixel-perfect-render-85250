@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggregateOutstandingByCurrency,
   aggregateVerifiedSignupFeeCash,
   expectedStatusForSignupFeeAction,
   isTerminalSignupFeeStatus,
   sanitizeSignupFeeSearchTerm,
   signupFeeLedgerOverviewBuckets,
+  signupFeeVerifyRequiresClaimed,
 } from "./signup-fee-ledger";
 
 describe("signup fee ledger cash rules", () => {
@@ -57,5 +59,26 @@ describe("signup fee ledger cash rules", () => {
 
   it("sanitizes search wildcards", () => {
     expect(sanitizeSignupFeeSearchTerm("  Ada_%  ")).toBe("Ada");
+  });
+
+  it("requires claimed status before signup verify and keeps unpaid waive as an Accounts action", () => {
+    expect(signupFeeVerifyRequiresClaimed({ status: "claimed", action: "verify" }).ok).toBe(true);
+    expect(signupFeeVerifyRequiresClaimed({ status: "unpaid", action: "verify" }).ok).toBe(false);
+    expect(signupFeeVerifyRequiresClaimed({ status: "unpaid", action: "waive" }).ok).toBe(true);
+  });
+
+  it("sums outstanding amounts from unpaid, claimed, and rejected rows only", () => {
+    expect(
+      aggregateOutstandingByCurrency(
+        [
+          { status: "unpaid", amount: 1000, currency: "PKR" },
+          { status: "claimed", amount: 500, currency: "PKR" },
+          { status: "verified", amount: 9000, currency: "PKR" },
+          { status: "waived", amount: 200, currency: "PKR" },
+          { status: "rejected", amount: 250, currency: "PKR" },
+        ],
+        "signup",
+      ),
+    ).toEqual([{ currency: "PKR", total: 1750 }]);
   });
 });

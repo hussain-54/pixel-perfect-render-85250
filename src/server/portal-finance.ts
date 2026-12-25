@@ -29,6 +29,7 @@ import {
 } from "@/lib/university-fee-queue";
 import { toCsv, toExcelCsv } from "@/lib/export-formats";
 import {
+  aggregateOutstandingByCurrency,
   signupFeeStatusesForLedgerFilter,
   type SignupFeeLedgerStatusFilter,
 } from "@/lib/signup-fee-ledger";
@@ -458,7 +459,27 @@ export const portalListUniversityFeeQueue = createServerFn({ method: "GET" })
       const session = await requireTrustedSession();
       requireRoles(session, ["consultant", "admin", "super_admin"]);
       await requireModulePermission(session, "fees_payments", 1, "university fee queue");
-      return { ok: true as const, fees: await loadUniversityFeeQueue(session, data) };
+      const fees = await loadUniversityFeeQueue(session, data);
+      const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
+      let outstandingByCurrency: { currency: string; total: number }[] = [];
+      if (usesSupabaseDataPlane(session)) {
+        const client = requireAoSupabaseClient();
+        const { data: snaps, error } = await client
+          .from("university_fee_obligations")
+          .select("status, amount, currency")
+          .in("status", ["due", "claimed", "rejected"])
+          .limit(5000);
+        if (error) throw new Error(error.message);
+        outstandingByCurrency = aggregateOutstandingByCurrency(
+          (snaps ?? []).map((row) => ({
+            status: row.status,
+            amount: Number(row.amount),
+            currency: row.currency ?? "PKR",
+          })),
+          "university",
+        );
+      }
+      return { ok: true as const, fees, outstandingByCurrency };
     } catch (error) {
       toError(error);
     }
@@ -606,6 +627,83 @@ export const portalExportSignupFeeQueue = createServerFn({ method: "GET" })
         fileName: `signup-fees.${format === "xlsx" ? "xls" : "csv"}`,
         mimeType: "text/csv;charset=utf-8",
         contentBase64: Buffer.from(text, "utf8").toString("base64"),
+      };
+    } catch (error) {
+      toError(error);
+    }
+  });
+
+export const portalListFeeDecisionHistory = createServerFn({ method: "GET" })
+  .validator(
+    (data: { ledger: "signup" | "university"; entityId: string; studentId: string }) => data,
+  )
+  .handler(async ({ data }) => {
+    try {
+      const session = await requireTrustedSession();
+      requireRoles(session, ["consultant", "admin", "super_admin"]);
+      const entityId = data.entityId.trim();
+      const studentId = data.studentId.trim();
+      if (!entityId || !studentId) throw new AuthError("Fee and student ids are required.", 400);
+
+      if (data.ledger === "signup") {
+        const { denyFrontDeskConsultantWorkflows, requireSignupFeeVerifyPermission } =
+          await import("@/server/staff-access");
+        denyFrontDeskConsultantWorkflows(session, "signup fee decision history");
+        requireSignupFeeVerifyPermission(session);
+      } else {
+        await requireModulePermission(
+          session,
+          "fees_payments",
+          1,
+          "university fee decision history",
+        );
+      }
+
+      const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
+      if (!usesSupabaseDataPlane(session)) {
+        throw new AuthError("Fee decision history requires the live data plane.", 400);
+      }
+      const client = requireAoSupabaseClient();
+      if (data.ledger === "signup") {
+        const { data: fee, error: feeErr } = await client
+          .from("signup_fee_payments")
+          .select("id, student_id")
+          .eq("id", entityId)
+          .eq("student_id", studentId)
+          .maybeSingle();
+        if (feeErr) throw new Error(feeErr.message);
+        if (!fee) throw new AuthError("Signup fee record not found.", 404);
+      } else {
+        const { data: fee, error: feeErr } = await client
+          .from("university_fee_obligations")
+          .select("id, student_id")
+          .eq("id", entityId)
+          .eq("student_id", studentId)
+          .maybeSingle();
+        if (feeErr) throw new Error(feeErr.message);
+        if (!fee) throw new AuthError("University fee record not found.", 404);
+        await assertUniversityFeeStudentAccess(client, session, studentId);
+      }
+      const entityType =
+        data.ledger === "signup" ? "signup_fee_payments" : "university_fee_obligations";
+      const { data: rows, error } = await client
+        .from("audit_events")
+        .select("id, actor_id, action, entity_type, entity_id, student_id, metadata, created_at")
+        .eq("entity_id", entityId)
+        .eq("entity_type", entityType)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw new Error(error.message);
+
+      return {
+        ok: true as const,
+        events: (rows ?? []).map((row) => ({
+          id: row.id,
+          action: row.action,
+          actorId: row.actor_id,
+          createdAt: row.created_at,
+          metadata: row.metadata ?? null,
+        })),
       };
     } catch (error) {
       toError(error);

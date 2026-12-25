@@ -106,6 +106,7 @@ import {
   portalCreateUniversityFeeObligation,
   portalExportSignupFeeQueue,
   portalExportUniversityFeeQueue,
+  portalListFeeDecisionHistory,
   portalListUniversityFeeQueue,
   portalSearchFinanceStudents,
   portalVerifyUniversityFeePayment,
@@ -859,6 +860,12 @@ export const getSignupFeeStatus = (studentId: string) =>
 
 /** Link CRM student row to the signed-in Auth profile (email match only). */
 export const claimOwnStudentRecord = () => withAuth((opts) => portalClaimOwnStudentRecord(opts));
+
+export const listFeeDecisionHistory = (data: {
+  ledger: "signup" | "university";
+  entityId: string;
+  studentId: string;
+}) => withAuth((opts) => portalListFeeDecisionHistory({ ...opts, data }));
 
 export const listUniversityFeeQueue = (filters?: {
   status?: UniversityFeeStatusDb;

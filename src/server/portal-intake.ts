@@ -41,9 +41,11 @@ import {
   aggregateVerifiedSignupFeeCash,
   clampSignupFeeLedgerPage,
   expectedStatusForSignupFeeAction,
+  aggregateOutstandingByCurrency,
   isTerminalSignupFeeStatus,
   sanitizeSignupFeeSearchTerm,
   signupFeeStatusesForLedgerFilter,
+  signupFeeVerifyRequiresClaimed,
   type SignupFeeLedgerStatusFilter,
 } from "@/lib/signup-fee-ledger";
 
@@ -309,13 +311,14 @@ export const portalIntakeRegisterStudent = createServerFn({ method: "POST" })
         try {
           await requireSignupFeeRecordPermission(session);
           const status = data.signupFee.markClaimed ? "claimed" : "unpaid";
+          const { stripFeeProofMeta } = await import("@/lib/signup-fee-voucher-pdf");
           const { error: feeErr } = await client.from("signup_fee_payments").insert({
             student_id: created.id,
             amount: data.signupFee.amount,
             currency: data.signupFee.currency?.trim() || "PKR",
             payment_method: data.signupFee.paymentMethod?.trim() || null,
             reference_receipt: data.signupFee.referenceReceipt?.trim() || null,
-            notes: data.signupFee.notes?.trim() || null,
+            notes: stripFeeProofMeta(data.signupFee.notes).trim() || null,
             status,
             recorded_by: session.userId ?? null,
           });
@@ -516,18 +519,12 @@ export const portalRecordSignupFee = createServerFn({ method: "POST" })
           if (upErr) throw new Error(upErr.message);
           uploaded = true;
         } catch (storageErr) {
-          try {
-            const { writePrivateDocumentBlob } = await import("@/server/document-blob-store");
-            await writePrivateDocumentBlob(storagePath, bytes);
-            uploaded = true;
-          } catch {
-            throw new AuthError(
-              storageErr instanceof Error
-                ? `Could not store payment proof: ${storageErr.message}`
-                : "Could not store payment proof.",
-              503,
-            );
-          }
+          throw new AuthError(
+            storageErr instanceof Error
+              ? `Could not store payment proof: ${storageErr.message}`
+              : "Could not store payment proof in Supabase Storage.",
+            503,
+          );
         }
         if (!uploaded) throw new AuthError("Could not store payment proof.", 503);
         proofMeta = {
@@ -591,23 +588,19 @@ export const portalRecordSignupFee = createServerFn({ method: "POST" })
         }
       }
 
-      try {
-        const { writeAudit } = await import("@/services/db");
-        await writeAudit(client, {
-          action: data.markClaimed ? "signup_fee.proof_submitted" : "signup_fee.voucher_issued",
-          entity_type: "signup_fee_payments",
-          entity_id: row.id,
-          student_id: row.student_id,
-          metadata: {
-            status: row.status,
-            amount: row.amount,
-            currency: row.currency,
-            hasProofFile: Boolean(proofMeta && data.markClaimed),
-          },
-        });
-      } catch {
-        /* best-effort */
-      }
+      const { writeAudit } = await import("@/services/db");
+      await writeAudit(client, {
+        action: data.markClaimed ? "signup_fee.proof_submitted" : "signup_fee.voucher_issued",
+        entity_type: "signup_fee_payments",
+        entity_id: row.id,
+        student_id: row.student_id,
+        metadata: {
+          status: row.status,
+          amount: row.amount,
+          currency: row.currency,
+          hasProofFile: Boolean(proofMeta && data.markClaimed),
+        },
+      });
 
       // Notify Finance once when proof is claimed (not on unpaid voucher issue).
       if (data.markClaimed) {
@@ -820,20 +813,13 @@ export const portalGetSignupFeeProofUrl = createServerFn({ method: "POST" })
           mimeType: meta.mimeType,
           expiresInSec: DOCUMENT_PREVIEW_TTL_SEC,
         };
-      } catch {
-        const { readPrivateDocumentBlob } = await import("@/server/document-blob-store");
-        const bytes = await readPrivateDocumentBlob(meta.path);
-        if (!bytes) {
-          throw new AuthError("Payment proof file is missing from storage.", 404);
-        }
-        return {
-          ok: true as const,
-          mode: "base64" as const,
-          contentBase64: bytes.toString("base64"),
-          fileName: meta.fileName,
-          mimeType: meta.mimeType,
-          expiresInSec: DOCUMENT_PREVIEW_TTL_SEC,
-        };
+      } catch (storageErr) {
+        throw new AuthError(
+          storageErr instanceof Error
+            ? `Payment proof preview is unavailable: ${storageErr.message}`
+            : "Payment proof preview requires Supabase Storage.",
+          503,
+        );
       }
     } catch (error) {
       toError(error);
@@ -930,10 +916,11 @@ export const portalListSignupFeeQueue = createServerFn({ method: "GET" })
       let waivedCount = 0;
       let verifiedByCurrency: { currency: string; total: number }[] = [];
       let verifiedTodayByCurrency: { currency: string; total: number }[] = [];
+      let outstandingByCurrency: { currency: string; total: number }[] = [];
       try {
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
-        const [p, claimed, unpaid, v, r, w, verifiedSnaps] = await Promise.all([
+        const [p, claimed, unpaid, v, r, w, verifiedSnaps, outstandingSnaps] = await Promise.all([
           countFor(["unpaid", "claimed"]),
           countFor(["claimed"]),
           countFor(["unpaid"]),
@@ -945,6 +932,11 @@ export const portalListSignupFeeQueue = createServerFn({ method: "GET" })
             .select("status, amount, currency, verified_at")
             .eq("status", "verified")
             .limit(5000),
+          client
+            .from("signup_fee_payments")
+            .select("status, amount, currency")
+            .in("status", ["unpaid", "claimed", "rejected"])
+            .limit(5000),
         ]);
         pendingCount = p;
         claimedCount = claimed;
@@ -953,6 +945,7 @@ export const portalListSignupFeeQueue = createServerFn({ method: "GET" })
         rejectedCount = r;
         waivedCount = w;
         if (verifiedSnaps.error) throw new Error(verifiedSnaps.error.message);
+        if (outstandingSnaps.error) throw new Error(outstandingSnaps.error.message);
         const cash = aggregateVerifiedSignupFeeCash(
           (verifiedSnaps.data ?? []).map((row) => ({
             status: row.status,
@@ -964,6 +957,14 @@ export const portalListSignupFeeQueue = createServerFn({ method: "GET" })
         );
         verifiedByCurrency = cash.verifiedByCurrency;
         verifiedTodayByCurrency = cash.verifiedTodayByCurrency;
+        outstandingByCurrency = aggregateOutstandingByCurrency(
+          (outstandingSnaps.data ?? []).map((row) => ({
+            status: row.status,
+            amount: Number(row.amount),
+            currency: row.currency ?? "PKR",
+          })),
+          "signup",
+        );
       } catch (countErr) {
         if (
           countErr instanceof Error &&
@@ -1115,6 +1116,7 @@ export const portalListSignupFeeQueue = createServerFn({ method: "GET" })
         waivedCount,
         verifiedByCurrency,
         verifiedTodayByCurrency,
+        outstandingByCurrency,
         matchedCount: matchedCount ?? rows.length,
         limit,
         offset,
@@ -1198,6 +1200,12 @@ export const portalVerifySignupFee = createServerFn({ method: "POST" })
           409,
         );
       }
+
+      const claimedCheck = signupFeeVerifyRequiresClaimed({
+        status: existingFee.status,
+        action: data.action,
+      });
+      if (!claimedCheck.ok) throw new AuthError(claimedCheck.error, 400);
 
       if (
         (data.action === "reject" || data.action === "waive") &&
@@ -2235,18 +2243,14 @@ export const portalRequestFeeVerification = createServerFn({ method: "POST" })
         /* notification best-effort — request row is already persisted */
       }
 
-      try {
-        const { writeAudit } = await import("@/services/db");
-        await writeAudit(client, {
-          action: "student.fee_verification_requested",
-          entity_type: "counselling_fee_verification_requests",
-          entity_id: created.id,
-          student_id: data.studentId,
-          metadata: { status: created.status },
-        });
-      } catch {
-        /* audit best-effort */
-      }
+      const { writeAudit } = await import("@/services/db");
+      await writeAudit(client, {
+        action: "student.fee_verification_requested",
+        entity_type: "counselling_fee_verification_requests",
+        entity_id: created.id,
+        student_id: data.studentId,
+        metadata: { status: created.status },
+      });
 
       logFeeRequestDiag("request_persisted", {
         userId: session.userId ?? null,

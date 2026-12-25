@@ -9,6 +9,17 @@ import { STUDENT_DOCUMENTS_BUCKET } from "@/lib/document-storage";
 
 const ROOT = path.join(process.cwd(), ".data", STUDENT_DOCUMENTS_BUCKET);
 
+/** Local/demo disk only. Vercel isolates must not depend on `.data/`. */
+export function localPrivateDiskAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
+  return !env["VERCEL"];
+}
+
+function assertLocalDiskAllowed() {
+  if (!localPrivateDiskAllowed()) {
+    throw new Error("Local disk blobs are unavailable on Vercel. Use Supabase Storage.");
+  }
+}
+
 function assertSafeRelativePath(storagePath: string) {
   const normalized = storagePath.replace(/\\/g, "/").replace(/^\/+/, "");
   if (!normalized || normalized.includes("..") || path.isAbsolute(normalized)) {
@@ -21,6 +32,7 @@ export async function writePrivateDocumentBlob(
   storagePath: string,
   bytes: Buffer,
 ): Promise<{ storageBucket: string; storagePath: string; sha256: string }> {
+  assertLocalDiskAllowed();
   const relative = assertSafeRelativePath(storagePath);
   const full = path.join(ROOT, relative);
   await mkdir(path.dirname(full), { recursive: true });
@@ -39,6 +51,7 @@ export async function writePrivateDocumentBlob(
 }
 
 export async function readPrivateDocumentBlob(storagePath: string): Promise<Buffer | null> {
+  if (!localPrivateDiskAllowed()) return null;
   const relative = assertSafeRelativePath(storagePath);
   const full = path.join(ROOT, relative);
   try {

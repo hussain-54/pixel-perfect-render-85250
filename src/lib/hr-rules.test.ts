@@ -9,8 +9,11 @@ import {
   isValidEmploymentTransition,
   summarizeAttendance,
   validateAttendanceDate,
+  validateAttendanceStatus,
   validateEmployeeCreate,
   validateLeaveRange,
+  buildDailyAttendanceOverview,
+  employeeMatchesDirectorySearch,
 } from "./hr-rules";
 
 describe("HR access and employment rules", () => {
@@ -44,6 +47,41 @@ describe("HR attendance rules", () => {
   it("rejects future dates and accepts today", () => {
     expect(validateAttendanceDate("2026-12-31", "2026-03-01T00:00:00Z").ok).toBe(false);
     expect(validateAttendanceDate("2026-03-01", "2026-03-01T12:00:00Z").ok).toBe(true);
+  });
+
+  it("allowlists attendance statuses before record or correct", () => {
+    expect(validateAttendanceStatus("present").ok).toBe(true);
+    expect(validateAttendanceStatus("holiday").ok).toBe(true);
+    expect(validateAttendanceStatus("remote").ok).toBe(false);
+  });
+
+  it("searches designation and leaves unmarked attendance as unmarked", () => {
+    expect(
+      employeeMatchesDirectorySearch(
+        {
+          fullName: "Amina Khan",
+          employeeCode: "E12",
+          department: "Admissions",
+          jobTitle: "Counsellor",
+        },
+        "couns",
+      ),
+    ).toBe(true);
+    const overview = buildDailyAttendanceOverview(
+      [
+        { id: "e1", fullName: "Amina Khan", employeeCode: "E12", status: "active" },
+        { id: "e2", fullName: "Old Staff", employeeCode: "E01", status: "terminated" },
+      ],
+      [{ employeeId: "e1", status: "present" }],
+    );
+    expect(overview).toHaveLength(1);
+    expect(overview[0]?.attendanceStatus).toBe("present");
+    expect(
+      buildDailyAttendanceOverview(
+        [{ id: "e1", fullName: "Amina Khan", employeeCode: "E12", status: "active" }],
+        [],
+      )[0]?.attendanceStatus,
+    ).toBeNull();
   });
 
   it("detects duplicate employee/date keys", () => {

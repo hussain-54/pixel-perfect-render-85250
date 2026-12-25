@@ -22,6 +22,8 @@ export function getTaskAutomationSchedulerError(): string | null {
 export function startTaskAutomationScheduler(): void {
   if (started) return;
   if (typeof setInterval !== "function") return;
+  // Serverless isolates freeze; Vercel should use portalRunTaskAutomation, not an in-process timer.
+  if (process.env["VERCEL"]) return;
   started = true;
 
   const tick = () => {
