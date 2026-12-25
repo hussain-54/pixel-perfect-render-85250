@@ -121,9 +121,11 @@ function AdminWebsiteCms() {
           <p className="text-sm text-muted-foreground">
             {overviewQ.data.note || "Apply the website CMS migration before editing."}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            <code>20261108120000_website_cms_foundation.sql</code>
-          </p>
+          {/live data plane/i.test(overviewQ.data.note || "") ? null : (
+            <p className="mt-1 text-xs text-muted-foreground">
+              <code>20261108120000_website_cms_foundation.sql</code>
+            </p>
+          )}
         </Panel>
       ) : null}
 
@@ -171,12 +173,16 @@ function statusBadge(doc: { publishedVersion: number; hasUnpublishedChanges: boo
 
 function OverviewTab({ data }: { data: Awaited<ReturnType<typeof getCmsAdminOverview>> }) {
   const pending = data.documents.filter((d) => d.hasUnpublishedChanges).length;
+  const unavailable = !data.schemaReady;
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Content areas" value={String(data.documents.length)} />
-        <StatCard label="Drafts pending publish" value={String(pending)} />
-        <StatCard label="Live announcements" value={String(data.announcementCount.published)} />
+        <StatCard label="Content areas" value={unavailable ? "—" : String(data.documents.length)} />
+        <StatCard label="Drafts pending publish" value={unavailable ? "—" : String(pending)} />
+        <StatCard
+          label="Live announcements"
+          value={unavailable ? "—" : String(data.announcementCount.published)}
+        />
       </div>
       <Panel compact title="Status by area">
         <ul className="divide-y border-y border-border text-sm">

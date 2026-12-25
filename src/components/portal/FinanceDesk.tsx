@@ -134,6 +134,10 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
   const data = deskQ.data;
   const entries = filterEntriesForTab(data.entries, tab);
   const title = FINANCE_DESK_TITLES[tab];
+  const unavailable = !data.schemaReady;
+  const money = (value: number) => (unavailable ? "—" : formatPkr(value));
+  const count = (value: number) => (unavailable ? "—" : String(value));
+  const livePlaneRequired = /live data plane/i.test(data.note);
 
   return (
     <PortalPage>
@@ -161,6 +165,14 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
         <InlineFeedback kind="err">{portalErrorMessage(actionError)}</InlineFeedback>
       ) : null}
 
+      {!data.schemaReady && livePlaneRequired ? (
+        <Panel compact title="Live data plane required">
+          <p className="text-sm text-muted-foreground">
+            {data.note} Figures below are unavailable, not a zero-balance ledger.
+          </p>
+        </Panel>
+      ) : null}
+
       {!data.schemaReady &&
       /20261108160000|finance desk tables are not available/i.test(data.note) ? (
         <Panel compact title="Office ledger setup">
@@ -178,14 +190,14 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
 
       {tab === "tax" ? (
         <StatGrid className="sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3">
-          <StatCard label="Tax payable on the books" value={formatPkr(data.taxPayable)} />
+          <StatCard label="Tax payable on the books" value={money(data.taxPayable)} />
           <StatCard
             label="Typed challans"
-            value={String(data.entries.filter((e) => e.kind === "tax-challan").length)}
+            value={count(data.entries.filter((e) => e.kind === "tax-challan").length)}
           />
           <StatCard
             label="Typed withholding"
-            value={String(data.entries.filter((e) => e.kind === "withholding").length)}
+            value={count(data.entries.filter((e) => e.kind === "withholding").length)}
           />
         </StatGrid>
       ) : null}
@@ -194,7 +206,7 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
         <StatGrid className="sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3">
           <StatCard
             label="Asset purchases"
-            value={formatPkr(
+            value={money(
               data.entries
                 .filter((e) => e.kind === "asset-buy")
                 .reduce((sum, e) => sum + e.amount, 0),
@@ -202,13 +214,13 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
           />
           <StatCard
             label="Depreciation typed"
-            value={formatPkr(
+            value={money(
               data.entries
                 .filter((e) => e.kind === "depreciation")
                 .reduce((sum, e) => sum + e.amount, 0),
             )}
           />
-          <StatCard label="Pay orders not cleared" value={formatPkr(data.clearing)} />
+          <StatCard label="Pay orders not cleared" value={money(data.clearing)} />
         </StatGrid>
       ) : null}
 
@@ -390,7 +402,9 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
           body={
             data.schemaReady
               ? "Save a draft below, or open Fees & Payments for student fee work."
-              : "Apply the finance desk migration to create office ledger drafts."
+              : livePlaneRequired
+                ? "Office ledger records are unavailable until the live data plane is connected."
+                : "Apply the finance desk migration to create office ledger drafts."
           }
         />
       ) : null}
@@ -399,30 +413,36 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
 }
 
 function StatementsView({ data }: { data: Awaited<ReturnType<typeof getFinanceDesk>> }) {
+  const unavailable = !data.schemaReady;
+  const money = (value: number) => (unavailable ? "—" : formatPkr(value));
+  const count = (value: number) => (unavailable ? "—" : String(value));
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Student receivable" value={formatPkr(data.receivable)} />
-        <StatCard label="Ops payables (open)" value={formatPkr(data.payable)} />
-        <StatCard label="Signup fees pending" value={String(data.pendingSignupFees)} />
-        <StatCard label="University fees pending" value={String(data.pendingUniversityFees)} />
-        <StatCard label="Office cash (posted)" value={formatPkr(data.cash)} />
-        <StatCard label="Petty cash" value={formatPkr(data.petty)} />
-        <StatCard label="Loan payable" value={formatPkr(data.loanPayable)} />
-        <StatCard label="Pending ops expenses" value={String(data.pendingOpsExpenses)} />
+        <StatCard label="Student receivable" value={money(data.receivable)} />
+        <StatCard label="Ops payables (open)" value={money(data.payable)} />
+        <StatCard label="Signup fees pending" value={count(data.pendingSignupFees)} />
+        <StatCard label="University fees pending" value={count(data.pendingUniversityFees)} />
+        <StatCard label="Office cash (posted)" value={money(data.cash)} />
+        <StatCard label="Petty cash" value={money(data.petty)} />
+        <StatCard label="Loan payable" value={money(data.loanPayable)} />
+        <StatCard label="Pending ops expenses" value={count(data.pendingOpsExpenses)} />
       </div>
       <Panel compact title="Books snapshot (office ledger)">
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <MiniKpi label="Assets" value={formatPkr(data.books.assets)} />
-          <MiniKpi label="Liabilities" value={formatPkr(data.books.liabilities)} />
-          <MiniKpi label="Equity" value={formatPkr(data.books.equity)} />
-          <MiniKpi label="Income" value={formatPkr(data.books.income)} />
-          <MiniKpi label="Expenses" value={formatPkr(data.books.expenses)} />
-          <MiniKpi label="Profit" value={formatPkr(data.books.profit)} />
+          <MiniKpi label="Assets" value={money(data.books.assets)} />
+          <MiniKpi label="Liabilities" value={money(data.books.liabilities)} />
+          <MiniKpi label="Equity" value={money(data.books.equity)} />
+          <MiniKpi label="Income" value={money(data.books.income)} />
+          <MiniKpi label="Expenses" value={money(data.books.expenses)} />
+          <MiniKpi label="Profit" value={money(data.books.profit)} />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Debit {formatPkr(data.books.debit)} · Credit {formatPkr(data.books.credit)} · Equation{" "}
-          {data.books.equation ? "balanced" : "check entries"}
+          {unavailable
+            ? "Ledger totals are unavailable until the live data plane is connected."
+            : `Debit ${formatPkr(data.books.debit)} · Credit ${formatPkr(data.books.credit)} · Equation ${
+                data.books.equation ? "balanced" : "check entries"
+              }`}
         </p>
       </Panel>
       <Panel compact title="Related modules">

@@ -688,44 +688,56 @@ export function FinanceModulePage(props?: {
                         Clear
                       </Button>
                     ) : null}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        void exportSignupFeeQueue({
-                          status: signupStatus,
-                          ...(signupSearchApplied ? { search: signupSearchApplied } : {}),
-                          format: "csv",
-                        })
-                          .then((file) =>
-                            downloadBase64File(file.fileName, file.mimeType, file.contentBase64),
-                          )
-                          .catch((err) =>
-                            setMsg(portalErrorMessage(err, "Signup fee export failed.")),
-                          );
-                      }}
-                    >
-                      Export CSV
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        void exportSignupFeeQueue({
-                          status: signupStatus,
-                          ...(signupSearchApplied ? { search: signupSearchApplied } : {}),
-                          format: "xlsx",
-                        })
-                          .then((file) =>
-                            downloadBase64File(file.fileName, file.mimeType, file.contentBase64),
-                          )
-                          .catch((err) =>
-                            setMsg(portalErrorMessage(err, "Signup fee export failed.")),
-                          );
-                      }}
-                    >
-                      Export Excel
-                    </Button>
+                    {!signupQ.isError ? (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            void exportSignupFeeQueue({
+                              status: signupStatus,
+                              ...(signupSearchApplied ? { search: signupSearchApplied } : {}),
+                              format: "csv",
+                            })
+                              .then((file) =>
+                                downloadBase64File(
+                                  file.fileName,
+                                  file.mimeType,
+                                  file.contentBase64,
+                                ),
+                              )
+                              .catch((err) =>
+                                setMsg(portalErrorMessage(err, "Signup fee export failed.")),
+                              );
+                          }}
+                        >
+                          Export CSV
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            void exportSignupFeeQueue({
+                              status: signupStatus,
+                              ...(signupSearchApplied ? { search: signupSearchApplied } : {}),
+                              format: "xlsx",
+                            })
+                              .then((file) =>
+                                downloadBase64File(
+                                  file.fileName,
+                                  file.mimeType,
+                                  file.contentBase64,
+                                ),
+                              )
+                              .catch((err) =>
+                                setMsg(portalErrorMessage(err, "Signup fee export failed.")),
+                              );
+                          }}
+                        >
+                          Export Excel
+                        </Button>
+                      </>
+                    ) : null}
                   </div>
                 </FilterToolbar>
 
@@ -1224,7 +1236,7 @@ export function FinanceModulePage(props?: {
               value={uniReference}
               onChange={(e) => setUniReference(e.target.value)}
             />
-            {canMutateUniversityFees ? (
+            {canMutateUniversityFees && !feesQ.isError ? (
               <>
                 <Button
                   size="sm"
@@ -1260,7 +1272,7 @@ export function FinanceModulePage(props?: {
             ) : null}
           </FilterToolbar>
 
-          {canMutateUniversityFees ? (
+          {canMutateUniversityFees && !feesQ.isError ? (
             <div className="mb-6 grid gap-4 lg:grid-cols-2">
               <Panel title="Create university fee obligation">
                 <div className="grid gap-2 text-sm">

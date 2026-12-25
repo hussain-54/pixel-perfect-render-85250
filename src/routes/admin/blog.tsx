@@ -113,9 +113,11 @@ function AdminBlogPage() {
           <p className="text-sm text-muted-foreground">
             {dashQ.data.note || "Apply the blog platform migration before managing articles."}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            <code>20261108140000_blog_platform_foundation.sql</code>
-          </p>
+          {/live data plane/i.test(dashQ.data.note || "") ? null : (
+            <p className="mt-1 text-xs text-muted-foreground">
+              <code>20261108140000_blog_platform_foundation.sql</code>
+            </p>
+          )}
         </Panel>
       ) : null}
 
@@ -141,23 +143,31 @@ function DashboardTab({ data }: { data: Awaited<ReturnType<typeof getBlogDashboa
     queryFn: () => listBlogPosts({ page: 1, pageSize: 8 }),
     enabled: data.schemaReady,
   });
+  const unavailable = !data.schemaReady;
+  const count = (value: number) => (unavailable ? "—" : String(value));
 
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Total articles" value={String(data.total)} />
-        <StatCard label="Published" value={String(data.published)} />
-        <StatCard label="Drafts" value={String(data.drafts)} />
-        <StatCard label="Scheduled" value={String(data.scheduled)} />
-        <StatCard label="Archived" value={String(data.archived)} />
+        <StatCard label="Total articles" value={count(data.total)} />
+        <StatCard label="Published" value={count(data.published)} />
+        <StatCard label="Drafts" value={count(data.drafts)} />
+        <StatCard label="Scheduled" value={count(data.scheduled)} />
+        <StatCard label="Archived" value={count(data.archived)} />
       </div>
       <Panel compact title="Recently updated">
-        {recentQ.isLoading ? <LoadingRows rows={4} /> : null}
-        {recentQ.data?.rows.length === 0 ? (
+        {unavailable ? (
+          <p className="text-sm text-muted-foreground">
+            Article list is unavailable until the live data plane is connected.
+          </p>
+        ) : null}
+        {!unavailable && recentQ.isLoading ? <LoadingRows rows={4} /> : null}
+        {!unavailable && recentQ.data?.rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No articles yet. Create your first article.
           </p>
-        ) : (
+        ) : null}
+        {!unavailable && recentQ.data?.rows.length ? (
           <ul className="divide-y border-y border-border text-sm">
             {(recentQ.data?.rows ?? []).map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -175,7 +185,7 @@ function DashboardTab({ data }: { data: Awaited<ReturnType<typeof getBlogDashboa
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
       </Panel>
     </div>
   );

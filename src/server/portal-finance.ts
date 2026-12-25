@@ -408,7 +408,9 @@ async function loadUniversityFeeQueue(
   data: UniversityFeeQueueFilters,
 ): Promise<UniversityFeeView[]> {
   const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
-  if (!usesSupabaseDataPlane(session)) return [];
+  if (!usesSupabaseDataPlane(session)) {
+    throw new AuthError("University fee queue requires the live data plane.", 400);
+  }
   const client = requireAoSupabaseClient();
   if (data.studentId?.trim()) {
     await assertUniversityFeeStudentAccess(client, session, data.studentId.trim());
@@ -571,12 +573,7 @@ export const portalExportSignupFeeQueue = createServerFn({ method: "GET" })
       requireSignupFeeVerifyPermission(session);
       const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
       if (!usesSupabaseDataPlane(session)) {
-        return {
-          ok: true as const,
-          fileName: "signup-fees.csv",
-          mimeType: "text/csv;charset=utf-8",
-          contentBase64: Buffer.from(toCsv(signupFeeExportRows([])), "utf8").toString("base64"),
-        };
+        throw new AuthError("Signup fee export requires the live data plane.", 400);
       }
       const client = requireAoSupabaseClient();
       let q = client
