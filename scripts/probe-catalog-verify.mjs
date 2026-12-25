@@ -11,10 +11,7 @@ function loadEnv(path) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (!m) continue;
     let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
       v = v.slice(1, -1);
     }
     out[m[1]] = v;
@@ -29,11 +26,7 @@ function log(k, v) {
 const env = { ...loadEnv(".env"), ...process.env };
 const url = (env.VITE_SUPABASE_URL || env.SUPABASE_URL || "").replace(/\/$/, "");
 const anon = (env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || "").trim();
-const staffJwt = (
-  env.STAGING_ADMIN_JWT ||
-  env.STAGING_CONSULTANT_JWT ||
-  ""
-).trim();
+const staffJwt = (env.STAGING_ADMIN_JWT || env.STAGING_CONSULTANT_JWT || "").trim();
 
 let host = "";
 try {
@@ -166,10 +159,7 @@ if (staffJwt) {
   log("STAFF_CRUD", "BLOCKED_no_staff_jwt");
 }
 
-log(
-  "OVERALL_ANON_READ",
-  uniCount.status === 200 ? "pass_or_empty" : "fail",
-);
+log("OVERALL_ANON_READ", uniCount.status === 200 ? "pass_or_empty" : "fail");
 log(
   "OVERALL_ANON_WRITE",
   (uniInsert.status === 401 || uniInsert.status === 403) &&

@@ -7,9 +7,9 @@ import {
   EmptyState,
   ErrorState,
   LoadingRows,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { useData } from "@/lib/useData";
 import { shouldOfferMarkAsRead } from "@/lib/notification-rules";
 import { getNotifications, markNotificationRead } from "@/services";

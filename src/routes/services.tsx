@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout, PageHero, SectionHead } from "@/components/site/SiteLayout";
 import { CtaBand } from "@/components/site/blocks";
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { services, howItWorks } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 
@@ -23,10 +24,10 @@ function Page() {
         title="Every step, handled by experts"
         body="One team, one plan, one place to track it all."
       />
-      <section className="container-page section-y">
-        <div className="divide-y border-y border-border">
+      <Reveal as="section" section className="container-page section-y">
+        <Stagger className="divide-y border-y border-border" stagger={0.04}>
           {services.map((s, i) => (
-            <div
+            <StaggerItem
               key={s.title}
               className="grid gap-2 py-6 sm:gap-3 md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1.6fr)] md:items-start md:gap-6 md:py-7"
             >
@@ -39,29 +40,29 @@ function Page() {
               <p className="text-sm leading-relaxed text-muted-foreground md:text-[0.95rem]">
                 {s.body}
               </p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
-      </section>
-      <section className="section-y bg-surface">
+        </Stagger>
+      </Reveal>
+      <Reveal as="section" section className="section-y bg-surface">
         <div className="container-page">
           <SectionHead eyebrow="Process" title="How we work together" />
-          <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 md:gap-6">
+          <Stagger className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 md:gap-6">
             {howItWorks.map((h, i) => (
-              <div
+              <StaggerItem
                 key={h.title}
-                className="rounded-lg border border-border/80 bg-white p-4 md:border-0 md:bg-transparent md:p-0"
+                className="rounded-lg border border-border/80 bg-white p-4 shadow-soft md:border-0 md:bg-transparent md:p-0 md:shadow-none"
               >
                 <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-royal">
                   Step {i + 1}
                 </span>
                 <h3 className="mt-2 font-sans text-[0.95rem] font-semibold text-navy">{h.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{h.body}</p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
-      </section>
+      </Reveal>
       <CtaBand />
     </SiteLayout>
   );

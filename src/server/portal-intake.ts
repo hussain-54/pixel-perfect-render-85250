@@ -653,7 +653,7 @@ export const portalRecordSignupFee = createServerFn({ method: "POST" })
           currency: row.currency,
           paymentMethod: row.payment_method,
           referenceReceipt: row.reference_receipt,
-          notes: row.notes,
+          notes: stripFeeProofMeta(row.notes).trim() || null,
           verifiedAt: row.verified_at,
           portalActivatedAt: null as string | null,
           recordedBy: row.recorded_by,
@@ -1075,7 +1075,7 @@ export const portalListSignupFeeQueue = createServerFn({ method: "GET" })
           currency: f.currency,
           paymentMethod: f.payment_method,
           referenceReceipt: f.reference_receipt,
-          notes: f.notes,
+          notes: notesDisplay,
           notesDisplay,
           hasProofFile: Boolean(proof?.path),
           proofFileName: proof?.fileName ?? null,
@@ -1744,6 +1744,8 @@ export const portalGetSignupFeeStatus = createServerFn({ method: "GET" })
       let studentId = data.studentId;
       if (session.role === "student") {
         const own = await resolveOwnStudentDb(client, session);
+        const { assertStudentPortalActivated } = await import("@/server/student-portal-gate");
+        await assertStudentPortalActivated(client, own.id);
         studentId = own.id;
       } else {
         await assertStudentVisibleDb(client, session, studentId);

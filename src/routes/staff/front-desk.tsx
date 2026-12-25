@@ -14,9 +14,9 @@ import {
   PermissionDenied,
   StatCard,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";

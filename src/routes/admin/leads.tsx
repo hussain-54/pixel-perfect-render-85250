@@ -4,13 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   PageHeader,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
   ErrorState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useData } from "@/lib/useData";
 import { LEAD_STATUSES } from "@/lib/lead-mappers";
@@ -86,7 +86,7 @@ function AdminLeads() {
       {leadsQ.isLoading ? (
         <LoadingRows />
       ) : leadsQ.isError ? (
-        <ErrorState body={portalErrorMessage(leadsQ.error)} />
+        <ErrorState body={portalErrorMessage(leadsQ.error)} onRetry={() => void leadsQ.refetch()} />
       ) : !leadsQ.data?.length ? (
         <EmptyState title="No leads" />
       ) : (
@@ -113,7 +113,7 @@ function AdminLeads() {
                 <td>{l.source}</td>
                 <td>
                   <select
-                    className="max-w-[11rem] rounded border border-border bg-background px-2 py-1 text-xs"
+                    className="field-control max-w-[11rem] bg-background text-xs"
                     disabled={pending && busyId === l.id}
                     value={l.consultantId ?? ""}
                     aria-label={`Assign consultant for ${l.name}`}
@@ -146,7 +146,7 @@ function AdminLeads() {
                   <div className="flex flex-col gap-1">
                     <StatusBadge status={l.status} />
                     <select
-                      className="rounded border border-border bg-background px-2 py-1 text-xs"
+                      className="field-control bg-background text-xs"
                       disabled={pending && busyId === l.id}
                       value={l.status}
                       aria-label={`Status for ${l.name}`}

@@ -4,14 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ErrorState,
   InlineFeedback,
+  LoadingRows,
   PageHeader,
   PageLoadState,
   Panel,
   StatCard,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,10 +101,12 @@ function AdminBlogPage() {
 
       {dashQ.isLoading ? (
         <PageLoadState title="Blog" subtitle="Loading…">
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <LoadingRows rows={5} />
         </PageLoadState>
       ) : null}
-      {dashQ.isError ? <ErrorState body={portalErrorMessage(dashQ.error)} /> : null}
+      {dashQ.isError ? (
+        <ErrorState body={portalErrorMessage(dashQ.error)} onRetry={() => void dashQ.refetch()} />
+      ) : null}
 
       {dashQ.data && !dashQ.data.schemaReady ? (
         <Panel compact title="Setup required">
@@ -149,7 +152,7 @@ function DashboardTab({ data }: { data: Awaited<ReturnType<typeof getBlogDashboa
         <StatCard label="Archived" value={String(data.archived)} />
       </div>
       <Panel compact title="Recently updated">
-        {recentQ.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+        {recentQ.isLoading ? <LoadingRows rows={4} /> : null}
         {recentQ.data?.rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No articles yet. Create your first article.
@@ -245,10 +248,12 @@ function ArticlesTab({
 
       {listQ.isLoading ? (
         <PageLoadState title="Articles" subtitle="Loading…">
-          <p className="text-sm text-muted-foreground">Loading articles…</p>
+          <LoadingRows rows={5} />
         </PageLoadState>
       ) : null}
-      {listQ.isError ? <ErrorState body={portalErrorMessage(listQ.error)} /> : null}
+      {listQ.isError ? (
+        <ErrorState body={portalErrorMessage(listQ.error)} onRetry={() => void listQ.refetch()} />
+      ) : null}
 
       {listQ.data ? (
         <Panel compact title={`${listQ.data.total} article${listQ.data.total === 1 ? "" : "s"}`}>
@@ -284,13 +289,13 @@ function ArticlesTab({
                       </td>
                       <td className="py-2.5">
                         <div className="flex flex-wrap gap-1">
-                          <Button asChild size="sm" variant="ghost" className="h-8 px-2">
+                          <Button asChild size="sm" variant="ghost" className="min-h-10 px-2">
                             <Link to="/admin/blog/edit" search={{ id: row.id }}>
                               Edit
                             </Link>
                           </Button>
                           {row.status === "published" ? (
-                            <Button asChild size="sm" variant="ghost" className="h-8 px-2">
+                            <Button asChild size="sm" variant="ghost" className="min-h-10 px-2">
                               <a href={`/blog/${row.slug}`} target="_blank" rel="noreferrer">
                                 View
                               </a>
@@ -300,7 +305,7 @@ function ArticlesTab({
                             type="button"
                             size="sm"
                             variant="ghost"
-                            className="h-8 px-2 text-destructive"
+                            className="min-h-10 px-2 text-destructive"
                             disabled={deleteMut.isPending}
                             onClick={() => {
                               if (
@@ -409,6 +414,7 @@ function CategoriesTab({ enabled }: { enabled: boolean }) {
       enabled={enabled}
       loading={taxQ.isLoading}
       error={taxQ.error}
+      onRetry={() => void taxQ.refetch()}
       items={(taxQ.data?.categories ?? []).map((c) => ({
         id: c.id,
         label: c.name,
@@ -458,6 +464,7 @@ function TagsTab({ enabled }: { enabled: boolean }) {
       enabled={enabled}
       loading={taxQ.isLoading}
       error={taxQ.error}
+      onRetry={() => void taxQ.refetch()}
       items={(taxQ.data?.tags ?? []).map((t) => ({ id: t.id, label: t.name, meta: t.slug }))}
       form={
         <form
@@ -505,6 +512,7 @@ function AuthorsTab({ enabled }: { enabled: boolean }) {
       enabled={enabled}
       loading={taxQ.isLoading}
       error={taxQ.error}
+      onRetry={() => void taxQ.refetch()}
       items={(taxQ.data?.authors ?? []).map((a) => ({
         id: a.id,
         label: a.displayName,
@@ -545,6 +553,7 @@ function TaxonomyShell({
   enabled,
   loading,
   error,
+  onRetry,
   items,
   form,
   saveError,
@@ -553,6 +562,7 @@ function TaxonomyShell({
   enabled: boolean;
   loading: boolean;
   error: unknown;
+  onRetry?: () => void;
   items: { id: string; label: string; meta: string }[];
   form: ReactNode;
   saveError: unknown;
@@ -574,8 +584,13 @@ function TaxonomyShell({
         ) : null}
       </Panel>
       <Panel compact title={title}>
-        {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-        {error ? <InlineFeedback kind="err">{portalErrorMessage(error)}</InlineFeedback> : null}
+        {loading ? <LoadingRows rows={4} /> : null}
+        {error ? (
+          <ErrorState
+            body={portalErrorMessage(error, `Could not load ${title.toLowerCase()}.`)}
+            onRetry={onRetry}
+          />
+        ) : null}
         {!loading && items.length === 0 ? (
           <p className="text-sm text-muted-foreground">None yet.</p>
         ) : (

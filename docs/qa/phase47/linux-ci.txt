@@ -1,0 +1,10 @@
+Linux/CI evaluation 2026-12-24 05:44 PKT
+
+WSL: not usable. `wsl --status` produced no distribution status. `wsl -l -v` previously printed usage help, which means no installed distro.
+Docker: not installed.
+GitHub Actions workflows: none in repo.
+Action taken: did not install WSL, did not add a workflow, did not push.
+
+Linux/CI production build: NOT TESTED.
+Owner action: provide a clean Linux runner, npm ci from the lockfile, npm run build, then the same Nitro artifact and / + /sign-in smoke checks.
+A future Linux pass would not automatically prove Windows compatibility.

@@ -1,11 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  LoadingRows,
-  ErrorState,
-  EmptyState,
-  PermissionDenied,
-  portalErrorMessage,
-} from "@/components/common";
+import { LoadingRows, ErrorState, EmptyState, PermissionDenied } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StudentProfileWorkspaceView } from "@/components/portal/StudentProfileWorkspace";
 import { useData } from "@/lib/useData";
 import { getStudentProfile } from "@/services";
@@ -43,7 +38,7 @@ function StaffStudentProfile() {
     if (String(profileQ.error).includes("403") || msg.toLowerCase().includes("permission")) {
       return <PermissionDenied body={msg} />;
     }
-    return <ErrorState body={msg} />;
+    return <ErrorState body={msg} onRetry={() => void profileQ.refetch()} />;
   }
 
   const workspace = profileQ.data;

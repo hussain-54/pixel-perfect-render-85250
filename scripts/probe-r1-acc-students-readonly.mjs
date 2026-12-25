@@ -31,8 +31,7 @@
 import { readFileSync, existsSync } from "node:fs";
 
 const EXPECTED_HOST = "gjasuvlqfofpvrqvvnyz.supabase.co";
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function loadEnv(path) {
   if (!existsSync(path)) return {};
@@ -41,10 +40,7 @@ function loadEnv(path) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (!m) continue;
     let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
       v = v.slice(1, -1);
     }
     out[m[1]] = v;
@@ -59,8 +55,7 @@ function log(k, v) {
 function sanitizeErrorCategory(status, text) {
   const t = (text || "").slice(0, 400);
   if (status === 401 || /JWT|PGRST301|not authenticated/i.test(t)) return "auth";
-  if (status === 403 || /42501|permission denied|RLS|row-level/i.test(t))
-    return "permission";
+  if (status === 403 || /42501|permission denied|RLS|row-level/i.test(t)) return "permission";
   if (status === 404 || /PGRST116/i.test(t)) return "not_found";
   if (status >= 500) return "server";
   if (status >= 400) return "client_error";

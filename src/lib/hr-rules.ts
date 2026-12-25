@@ -100,6 +100,39 @@ export function validateAttendanceDate(
   return { ok: true, date: trimmed };
 }
 
+export function leaveRangesOverlap(
+  aStart: string,
+  aEnd: string,
+  bStart: string,
+  bEnd: string,
+): boolean {
+  return aStart <= bEnd && bStart <= aEnd;
+}
+
+export function canSubmitLeaveForEmployee(
+  status: string,
+): { ok: true } | { ok: false; error: string } {
+  if (status === "terminated") {
+    return { ok: false, error: "Cannot submit leave for a terminated employee." };
+  }
+  return { ok: true };
+}
+
+export function isStaffProfileRole(role: string | null | undefined): boolean {
+  return role === "consultant" || role === "admin" || role === "super_admin";
+}
+
+export function shouldRestoreActiveAfterLeave(input: {
+  employmentStatus: string;
+  today: string;
+  approvedLeaves: Array<{ startDate: string; endDate: string }>;
+}): boolean {
+  if (input.employmentStatus !== "on_leave") return false;
+  return !input.approvedLeaves.some(
+    (leave) => leave.startDate <= input.today && input.today <= leave.endDate,
+  );
+}
+
 export function validateLeaveRange(
   startDate: string,
   endDate: string,
@@ -132,6 +165,9 @@ export function canDecideLeaveRequest(input: {
   }
   if (!input.canDecide) {
     return { ok: false, error: "Only HR/Manager/Admin may approve or reject leave." };
+  }
+  if (input.isOwner) {
+    return { ok: false, error: "You cannot approve or reject your own leave request." };
   }
   return { ok: true, next: input.action === "approve" ? "approved" : "rejected" };
 }

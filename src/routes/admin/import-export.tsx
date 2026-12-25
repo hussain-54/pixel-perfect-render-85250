@@ -2,14 +2,8 @@ import { useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { Upload, Download, FileSpreadsheet } from "lucide-react";
-import {
-  PageHeader,
-  Panel,
-  TableWrap,
-  EmptyState,
-  portalErrorMessage,
-  PortalPage,
-} from "@/components/common";
+import { PageHeader, Panel, TableWrap, EmptyState, PortalPage } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import {
   CATALOG_EXPORT_ENTITIES,
@@ -190,7 +184,7 @@ function AdminImportExport() {
           </label>
           <select
             id="import-entity"
-            className="mt-1 h-9 w-full max-w-xs rounded-md border border-border bg-background px-2 text-sm"
+            className="field-control mt-1 w-full max-w-xs"
             value={importEntity}
             onChange={(e) => {
               setImportEntity(e.target.value as CatalogImportEntity);

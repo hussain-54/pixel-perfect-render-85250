@@ -69,6 +69,8 @@ export const DEFAULT_CMS_FOOTER: CmsFooterSettings = {
       visible: true,
       links: [
         { label: "Destinations", href: "/destinations" },
+        { label: "Universities", href: "/universities" },
+        { label: "Programs", href: "/programs" },
         { label: "Scholarships", href: "/scholarships" },
       ],
     },

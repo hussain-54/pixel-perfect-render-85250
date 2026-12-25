@@ -4,15 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   PageHeader,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
   ErrorState,
   Panel,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -129,11 +129,15 @@ function AdminScholarships() {
     if (text.includes("403") || text.toLowerCase().includes("permission")) {
       return <PermissionDenied body={text} />;
     }
-    return <ErrorState body={text} />;
+    return <ErrorState body={text} onRetry={() => void listQ.refetch()} />;
   }
 
   const data = listQ.data;
-  if (!data) return <ErrorState body="Scholarship catalog unavailable." />;
+  if (!data) {
+    return (
+      <ErrorState body="Scholarship catalog unavailable." onRetry={() => void listQ.refetch()} />
+    );
+  }
 
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
@@ -220,7 +224,7 @@ function AdminScholarships() {
               onChange={(e) => setForm((f) => ({ ...f, fieldOfStudy: e.target.value }))}
             />
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={form.funding}
               disabled={!data.canMutate}
               onChange={(e) => setForm((f) => ({ ...f, funding: e.target.value as FundingType }))}
@@ -271,7 +275,7 @@ function AdminScholarships() {
               onChange={(e) => setForm((f) => ({ ...f, applicationUrl: e.target.value }))}
             />
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={form.status}
               disabled={!data.canMutate}
               onChange={(e) =>
@@ -319,7 +323,7 @@ function AdminScholarships() {
               }}
             />
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={status}
               onChange={(e) => {
                 setPage(1);

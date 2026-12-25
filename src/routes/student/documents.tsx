@@ -5,15 +5,16 @@ import {
   PageHeader,
   PageLoadState,
   TableWrap,
-  fmtDate,
   ErrorState,
   LoadingRows,
   EmptyState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
-import { ActionRequiredBanner, isActionRequired } from "@/components/portal/ActionRequiredDocs";
+import { ActionRequiredBanner } from "@/components/portal/ActionRequiredDocs";
+import { isActionRequired } from "@/lib/action-required-docs";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useData } from "@/lib/useData";

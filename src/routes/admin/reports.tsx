@@ -11,9 +11,9 @@ import {
   PermissionDenied,
   StatCard,
   TableWrap,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,8 +27,7 @@ export const Route = createFileRoute("/admin/reports")({
   component: AdminReports,
 });
 
-const selectClass =
-  "flex h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-navy";
+const selectClass = "field-control w-full";
 
 function stageLabel(key: string) {
   return key
@@ -217,11 +216,7 @@ function AdminReports() {
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           Window: {data.filters.startDate ?? "—"} → {data.filters.endDate ?? "—"} · Plane:{" "}
-          {data.dataPlane}. Officer funnel analytics remain on{" "}
-          <Link to="/staff/reports" className="font-semibold text-royal hover:underline">
-            Staff Reports
-          </Link>
-          .
+          {data.dataPlane}. Officer funnel analytics stay on the staff Reports workspace.
         </p>
       </Panel>
 

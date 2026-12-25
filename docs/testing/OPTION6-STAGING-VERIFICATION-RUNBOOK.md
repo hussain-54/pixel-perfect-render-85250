@@ -11,13 +11,13 @@
 
 ## Migration ordering (apply only after Step A PASS)
 
-| Order | File | Purpose |
-| --- | --- | --- |
-| 1 | `20261014020000_front_desk_intake_ownership.sql` | `registered_by`, registrar SELECT (to be dropped later), FD RPCs |
-| 2 | `20261014030000_front_desk_fee_and_business_role_guard.sql` | `is_intake_registrar`, fee RLS arm (later narrowed) |
-| 3 | `20261014040000_signup_fee_fd_registrar_only.sql` | `is_front_desk_fee_registrar` |
-| 4 | `20261014050000_intake_register_student_rpc.sql` | Narrow registration RPC |
-| 5 | `20261014060000_drop_students_select_intake_registrar.sql` | Drop registrar table SELECT |
+| Order | File                                                        | Purpose                                                          |
+| ----- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1     | `20261014020000_front_desk_intake_ownership.sql`            | `registered_by`, registrar SELECT (to be dropped later), FD RPCs |
+| 2     | `20261014030000_front_desk_fee_and_business_role_guard.sql` | `is_intake_registrar`, fee RLS arm (later narrowed)              |
+| 3     | `20261014040000_signup_fee_fd_registrar_only.sql`           | `is_front_desk_fee_registrar`                                    |
+| 4     | `20261014050000_intake_register_student_rpc.sql`            | Narrow registration RPC                                          |
+| 5     | `20261014060000_drop_students_select_intake_registrar.sql`  | Drop registrar table SELECT                                      |
 
 Do **not** skip ahead. Do **not** edit historical migrations.
 
@@ -101,15 +101,15 @@ order by 1;
 
 **Apply rules:**
 
-| Situation | Action |
-| --- | --- |
-| File absent on remote (A) | Apply that file only, in order B1→B5 |
-| File already present (A) | **Skip** — do not re-paste full SQL “just in case” |
-| Remote state unknown | **Stop** — finish A; do not guess |
-| `supabase db push` | Allowed only if CLI migration history matches A; review pending set before push |
-| Dashboard SQL Editor | Paste **one missing file at a time**; record filename + UTC time after each |
+| Situation                 | Action                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| File absent on remote (A) | Apply that file only, in order B1→B5                                            |
+| File already present (A)  | **Skip** — do not re-paste full SQL “just in case”                              |
+| Remote state unknown      | **Stop** — finish A; do not guess                                               |
+| `supabase db push`        | Allowed only if CLI migration history matches A; review pending set before push |
+| Dashboard SQL Editor      | Paste **one missing file at a time**; record filename + UTC time after each     |
 
-These migrations use `create or replace` / `drop … if exists` in places, so a mistaken re-run may be *syntactically* idempotent — that is **not** permission to skip A or to apply without authorization. Local files are **not** proof of remote apply.
+These migrations use `create or replace` / `drop … if exists` in places, so a mistaken re-run may be _syntactically_ idempotent — that is **not** permission to skip A or to apply without authorization. Local files are **not** proof of remote apply.
 
 Record B1–B5 outcomes in [`OPTION7-STAGING-EVIDENCE-LEDGER.md`](./OPTION7-STAGING-EVIDENCE-LEDGER.md). **B5** = `…14060000` confirmed (registrar policy absent).
 
@@ -119,14 +119,14 @@ Record B1–B5 outcomes in [`OPTION7-STAGING-EVIDENCE-LEDGER.md`](./OPTION7-STAG
 
 Use FD-A JWT (Front Desk business role). Prefer PostgREST `rpc/intake_register_student`.
 
-| # | Action | Expected |
-| --- | --- | --- |
-| C1 | Anon / no JWT call RPC | deny |
-| C2 | Student JWT call RPC | deny (`not authorized to register intake`) |
-| C3 | FD-A valid payload | success; `registered_by` = FD-A uid |
-| C4 | Response keys | **no** `dob`, `registration_notes`, `portal_activated_at`, `archived_at`, `profile_id`, `last_activity_at` |
-| C5 | Duplicate email | `duplicate student email` / 409-class |
-| C6 | Client cannot set another `registered_by` | RPC has no ownership arg; stamp is `auth.uid()` |
+| #   | Action                                    | Expected                                                                                                   |
+| --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| C1  | Anon / no JWT call RPC                    | deny                                                                                                       |
+| C2  | Student JWT call RPC                      | deny (`not authorized to register intake`)                                                                 |
+| C3  | FD-A valid payload                        | success; `registered_by` = FD-A uid                                                                        |
+| C4  | Response keys                             | **no** `dob`, `registration_notes`, `portal_activated_at`, `archived_at`, `profile_id`, `last_activity_at` |
+| C5  | Duplicate email                           | `duplicate student email` / 409-class                                                                      |
+| C6  | Client cannot set another `registered_by` | RPC has no ownership arg; stamp is `auth.uid()`                                                            |
 
 ---
 
@@ -134,22 +134,22 @@ Use FD-A JWT (Front Desk business role). Prefer PostgREST `rpc/intake_register_s
 
 Postgres permissive policies **OR**. After `…14060000`, remaining `students` SELECT policies:
 
-| Policy | USING | FD typical? |
-| --- | --- | --- |
-| `students_select_access` | self / assigned consultant / admin | Only if FD is also `assigned_consultant_id` or admin |
-| `students_select_fee_verifier` | `can_verify_signup_fee()` | Normally **false** for Front Desk |
+| Policy                         | USING                              | FD typical?                                          |
+| ------------------------------ | ---------------------------------- | ---------------------------------------------------- |
+| `students_select_access`       | self / assigned consultant / admin | Only if FD is also `assigned_consultant_id` or admin |
+| `students_select_fee_verifier` | `can_verify_signup_fee()`          | Normally **false** for Front Desk                    |
 
 **E1 is invalid unless all of the following are evidenced (ledger D0–D6):**
 
-| ID | Precondition | How to prove (no PII / no tokens in ledger) |
-| --- | --- | --- |
-| D0 | Synthetic row **exists** | Admin (or approved read) `select id` returns exactly that id |
-| D1 | `registered_by` = FD-A | Admin boolean/uuid match to FD-A label (not raw email) |
-| D2 | `assigned_consultant_id` is null or ≠ FD-A | Admin check |
-| D3 | `profile_id` is null or ≠ FD-A | Admin check (blocks self-profile SELECT path) |
-| D4 | FD-A is **not** admin | `profiles.role` / app_role for FD-A ≠ admin/super_admin |
-| D5 | FD-A is **not** fee verifier | As FD-A, `can_verify_signup_fee()` is false (or role matrix shows no verifier) |
-| D6 | **B5** done — `students_select_intake_registrar` **absent** | `pg_policy` list from A/B re-check |
+| ID  | Precondition                                                | How to prove (no PII / no tokens in ledger)                                    |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| D0  | Synthetic row **exists**                                    | Admin (or approved read) `select id` returns exactly that id                   |
+| D1  | `registered_by` = FD-A                                      | Admin boolean/uuid match to FD-A label (not raw email)                         |
+| D2  | `assigned_consultant_id` is null or ≠ FD-A                  | Admin check                                                                    |
+| D3  | `profile_id` is null or ≠ FD-A                              | Admin check (blocks self-profile SELECT path)                                  |
+| D4  | FD-A is **not** admin                                       | `profiles.role` / app_role for FD-A ≠ admin/super_admin                        |
+| D5  | FD-A is **not** fee verifier                                | As FD-A, `can_verify_signup_fee()` is false (or role matrix shows no verifier) |
+| D6  | **B5** done — `students_select_intake_registrar` **absent** | `pg_policy` list from A/B re-check                                             |
 
 Mirror: `fdOwnedRestSelectShouldDeny({ isAdmin:false, canVerifySignupFee:false, isAssignedConsultantOnRow:false, isStudentSelfProfile:false }) === true`.
 
@@ -157,11 +157,11 @@ Mirror: `fdOwnedRestSelectShouldDeny({ isAdmin:false, canVerifySignupFee:false, 
 
 ## Step E — Direct REST `select=*` (M1 PASS gate)
 
-| # | Actor | Request | Expected |
-| --- | --- | --- | --- |
-| E1 | FD-A | `GET /rest/v1/students?select=*&id=eq.<Stu-Pending-A>` | Explicit deny **or** `200`+`[]` **only if D0–D6 PASS**; must not return full row / `dob` |
-| E2 | FD-B | `GET /rest/v1/students?select=*&id=eq.<Stu-Pending-A>` | empty/deny |
-| E3 | Anon | `GET /rest/v1/students?select=*` | deny |
+| #   | Actor | Request                                                | Expected                                                                                 |
+| --- | ----- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| E1  | FD-A  | `GET /rest/v1/students?select=*&id=eq.<Stu-Pending-A>` | Explicit deny **or** `200`+`[]` **only if D0–D6 PASS**; must not return full row / `dob` |
+| E2  | FD-B  | `GET /rest/v1/students?select=*&id=eq.<Stu-Pending-A>` | empty/deny                                                                               |
+| E3  | Anon  | `GET /rest/v1/students?select=*`                       | deny                                                                                     |
 
 **HTTP `200` + `[]` alone does not close M1** — see ledger “Empty result vs denial”.  
 **M1 closed on staging only if E1 PASS with D PASS and B5 confirmed.** Unit tests / UI never close M1.  
@@ -171,12 +171,12 @@ Closing M1 does **not** resolve R1/R2/R3.
 
 ## Step F — Preserved legitimate access
 
-| # | Actor | Action | Expected |
-| --- | --- | --- | --- |
-| F1 | Admin | `GET students?select=*` (or scoped) | allow |
-| F2 | Assigned counsellor | `GET students?id=eq.<assigned>` | allow |
-| F3 | Student | own row via `profile_id` | allow |
-| F4 | Officer / counsellor | app register (`createStudentRecord` + `assigned_consultant_id=self`) | success + RETURNING |
+| #   | Actor                | Action                                                               | Expected            |
+| --- | -------------------- | -------------------------------------------------------------------- | ------------------- |
+| F1  | Admin                | `GET students?select=*` (or scoped)                                  | allow               |
+| F2  | Assigned counsellor  | `GET students?id=eq.<assigned>`                                      | allow               |
+| F3  | Student              | own row via `profile_id`                                             | allow               |
+| F4  | Officer / counsellor | app register (`createStudentRecord` + `assigned_consultant_id=self`) | success + RETURNING |
 
 ---
 
@@ -184,12 +184,12 @@ Closing M1 does **not** resolve R1/R2/R3.
 
 With FD-A JWT on an owned, unassigned student id:
 
-| # | Request | Expected |
-| --- | --- | --- |
-| G1 | `GET /rest/v1/applications?student_id=eq.<id>` | empty/deny (no `can_access_student` via `registered_by`) |
-| G2 | `GET /rest/v1/student_documents?student_id=eq.<id>` | empty/deny |
-| G3 | `GET /rest/v1/offers?student_id=eq.<id>` | empty/deny |
-| G4 | `GET /rest/v1/internal_notes?student_id=eq.<id>` | empty/deny |
+| #   | Request                                             | Expected                                                 |
+| --- | --------------------------------------------------- | -------------------------------------------------------- |
+| G1  | `GET /rest/v1/applications?student_id=eq.<id>`      | empty/deny (no `can_access_student` via `registered_by`) |
+| G2  | `GET /rest/v1/student_documents?student_id=eq.<id>` | empty/deny                                               |
+| G3  | `GET /rest/v1/offers?student_id=eq.<id>`            | empty/deny                                               |
+| G4  | `GET /rest/v1/internal_notes?student_id=eq.<id>`    | empty/deny                                               |
 
 Fee table may still allow FD via `is_front_desk_fee_registrar` (intentional Option 3) — that is **not** students PII SELECT.
 
@@ -197,11 +197,11 @@ Fee table may still allow FD via `is_front_desk_fee_registrar` (intentional Opti
 
 ## Separate residuals (NOT closed by M1 / Options 5–8)
 
-| ID | Residual | Why open after M1 closure |
-| --- | --- | --- |
-| **R1** | `students_select_fee_verifier` | Org-wide `select *` for `can_verify_signup_fee()` actors |
-| **R2** | `front_desk_assign_counsellor` | `returns public.students` full row (DEFINER), including `dob` |
-| **R3** | Permissive OR paths | FD still SELECTs if admin, fee-verifier, assigned-to-self, or self-profile — Gate D only scopes E1 |
+| ID     | Residual                       | Why open after M1 closure                                                                          |
+| ------ | ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| **R1** | `students_select_fee_verifier` | Org-wide `select *` for `can_verify_signup_fee()` actors                                           |
+| **R2** | `front_desk_assign_counsellor` | `returns public.students` full row (DEFINER), including `dob`                                      |
+| **R3** | Permissive OR paths            | FD still SELECTs if admin, fee-verifier, assigned-to-self, or self-profile — Gate D only scopes E1 |
 
 Catalog / migration parity is a **prerequisite (Gate A)**, not closed by E1. Keep R1–R3 **OPEN** even if M1 closes.
 
@@ -209,8 +209,8 @@ Catalog / migration parity is a **prerequisite (Gate A)**, not closed by E1. Kee
 
 ## Claim language
 
-| Evidence | Allowed statement |
-| --- | --- |
-| Local unit/tsc/eslint only | “Locally prepared; M1 OPEN” |
+| Evidence                      | Allowed statement                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| Local unit/tsc/eslint only    | “Locally prepared; M1 OPEN”                                                            |
 | A–G with **E1 PASS** + D + B5 | “M1 registrar table SELECT residual closed on staging (evidence …); R1–R3 remain OPEN” |
-| Without E1 | **Never** “M1 fixed” |
+| Without E1                    | **Never** “M1 fixed”                                                                   |

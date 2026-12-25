@@ -4,13 +4,13 @@
 
 ## Schema
 
-| Object | Present? |
-| --- | --- |
-| `public.universities` | Yes (anon SELECT may need `20261016030000` for marketing rows) |
-| `public.programs` | Yes |
-| `public.scholarships` | Yes (`20261016010000`) |
-| SELECT RLS fix | `20261016020000` (split published vs staff) — **applied / probe PASS** |
-| Offer `scholarship_note` | Unchanged text note |
+| Object                   | Present?                                                               |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `public.universities`    | Yes (anon SELECT may need `20261016030000` for marketing rows)         |
+| `public.programs`        | Yes                                                                    |
+| `public.scholarships`    | Yes (`20261016010000`)                                                 |
+| SELECT RLS fix           | `20261016020000` (split published vs staff) — **applied / probe PASS** |
+| Offer `scholarship_note` | Unchanged text note                                                    |
 
 ## Behaviour
 

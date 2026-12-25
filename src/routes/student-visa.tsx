@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { CtaBand } from "@/components/site/blocks";
 import { Button } from "@/components/ui/button";
 import { visaSteps } from "@/data/site";
@@ -29,10 +30,14 @@ function Page() {
           <Link to="/contact">Talk to a Visa Consultant</Link>
         </Button>
       </PageHero>
-      <section className="container-page section-y grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
-        <ol className="divide-y border-y border-border">
+      <Reveal
+        as="section"
+        section
+        className="container-page section-y grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14"
+      >
+        <Stagger as="ol" className="divide-y border-y border-border" stagger={0.04}>
           {visaSteps.map((v, i) => (
-            <li key={v.title} className="py-5 md:py-6">
+            <StaggerItem key={v.title} as="li" className="py-5 md:py-6">
               <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-royal">
                 Step {i + 1}
               </span>
@@ -40,9 +45,9 @@ function Page() {
                 {v.title}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{v.body}</p>
-            </li>
+            </StaggerItem>
           ))}
-        </ol>
+        </Stagger>
         <aside className="h-fit bg-navy p-6 text-navy-foreground md:p-7">
           <h2 className="font-sans text-[1.05rem] font-semibold">What's included</h2>
           <ul className="mt-5 space-y-2.5 text-sm text-navy-foreground/85">
@@ -61,7 +66,7 @@ function Page() {
             ))}
           </ul>
         </aside>
-      </section>
+      </Reveal>
       <CtaBand />
     </SiteLayout>
   );

@@ -5,13 +5,13 @@ import {
   PageHeader,
   PageLoadState,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
   ErrorState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useData } from "@/lib/useData";
 import { LEAD_STATUSES } from "@/lib/lead-mappers";
@@ -69,9 +69,12 @@ function StaffLeads() {
         </p>
       ) : null}
       {leadsQ.isError ? (
-        <ErrorState body={portalErrorMessage(leadsQ.error)} />
+        <ErrorState body={portalErrorMessage(leadsQ.error)} onRetry={() => void leadsQ.refetch()} />
       ) : !rows.length ? (
-        <EmptyState title="No leads assigned" body="Try the admin leads view for all enquiries." />
+        <EmptyState
+          title="No leads assigned"
+          body="New enquiries assigned to your desk will appear here."
+        />
       ) : (
         <TableWrap>
           <thead>
@@ -95,7 +98,7 @@ function StaffLeads() {
                   <div className="flex flex-col gap-1">
                     <StatusBadge status={l.status} />
                     <select
-                      className="rounded border border-border bg-background px-2 py-1 text-xs"
+                      className="field-control bg-background text-xs"
                       disabled={statusM.isPending && busyId === l.id}
                       value={l.status}
                       aria-label={`Status for ${l.name}`}

@@ -1,0 +1,21 @@
+Phase 5.1 static gates — 2026-12-24
+
+npx tsc --noEmit
+TSC_EXIT=0
+
+npm run lint
+LINT_EXIT=0
+
+npm test
+125 files, 684/684 tests
+TEST_EXIT=0
+
+Targeted:
+phase51-security-regression 6/6
+phase46-security-regression 9/9
+phase5-security-regression 6/6
+hr-rules 8/8
+finance-desk 5/5
+finance-hr-completion 8/8
+
+These results are regression evidence only. They are not live database security PASS.

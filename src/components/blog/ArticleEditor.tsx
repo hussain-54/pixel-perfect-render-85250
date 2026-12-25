@@ -69,7 +69,7 @@ function ToolBtn({
       type="button"
       size="sm"
       variant={active ? "navy" : "ghost"}
-      className="h-8 w-8 p-0"
+      className="h-10 w-10 p-0"
       title={label}
       aria-label={label}
       disabled={disabled}
@@ -121,8 +121,7 @@ export function ArticleEditor({ initialJson, onChange, onUploadImage, className 
         : { type: "doc", content: [{ type: "paragraph" }] },
     editorProps: {
       attributes: {
-        class:
-          "prose prose-navy max-w-none min-h-[420px] px-6 py-5 focus:outline-none prose-headings:font-display prose-img:max-w-full prose-img:h-auto",
+        class: "article-body max-w-none min-h-[420px] px-6 py-5 focus:outline-none",
       },
     },
     onUpdate: ({ editor: ed }) => {

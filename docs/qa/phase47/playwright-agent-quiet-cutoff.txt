@@ -1,0 +1,6 @@
+Two agent-hosted sign-in smoke attempts returned after ~50-54s with only PW_SIGNIN_START printed.
+PW_SIGNIN_EXIT was never printed.
+Playwright --list succeeded and printed immediately.
+Actual test runs stayed quiet long enough for the agent shell cutoff.
+Piping to Tee-Object also hid stream output.
+These interrupted attempts are not smoke results.

@@ -1,0 +1,22 @@
+Agent-hosted harness run, 2026-12-24 05:35 PKT.
+
+Harness started with streamed 5s heartbeats.
+npm printed only:
+  > build
+  > vite build && node scripts/assert-production-build.mjs
+
+The agent shell returned after about 70s with tool exit 0.
+HARNESS_EXIT was never printed.
+meta.json was not written.
+Lock file remained: PID 197288 at 2026-12-24T00:35:23.537Z
+stdout.log length 67 bytes; stderr.log empty.
+No vite/npm build process remained at 05:36:40 PKT.
+
+JPEG rewrite observed at 05:36:20 PKT:
+  consult-Pa3JauXz.jpg
+  dest-canada-CO5czpua.jpg
+  dest-finland-BYd_AAWn.jpg
+  dest-france-CQnTI-2r.jpg
+
+.output/server/index.mjs remained absent.
+This interrupted run is not a completed production build.

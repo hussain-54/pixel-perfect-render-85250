@@ -239,6 +239,15 @@ export function filterEntriesForTab(
   return entries.filter((e) => kinds.includes(e.kind));
 }
 
+export function assertFinanceDeskPostStatus(status: string): void {
+  if (status !== "draft") throw new Error("Only drafts can be posted.");
+}
+
+export function assertFinanceDeskReverseStatus(status: string, kind: string): void {
+  if (status !== "posted") throw new Error("Only posted entries can be reversed.");
+  if (kind === "reversal") throw new Error("Cannot reverse a reversal.");
+}
+
 export function validateFinanceDeskWrite(input: {
   kind: string;
   title: string;

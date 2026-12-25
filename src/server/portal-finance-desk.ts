@@ -6,6 +6,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { AuthError, requireRoles, requireTrustedSession } from "@/server/portal-auth";
 import { denyFrontDeskConsultantWorkflows, requireModulePermission } from "@/server/staff-access";
 import {
+  assertFinanceDeskPostStatus,
+  assertFinanceDeskReverseStatus,
   computeBooks,
   isMissingFinanceDeskRelation,
   NON_POSTABLE_KINDS,
@@ -402,13 +404,14 @@ export const portalSaveFinanceDeskEntry = createServerFn({ method: "POST" })
         throw new AuthError(error.message, 500);
       }
 
-      await client.from("finance_desk_audits").insert({
+      const { error: auditErr } = await client.from("finance_desk_audits").insert({
         action: "entry.draft",
         target: kind,
         detail: data.title.trim(),
         entry_id: row.id,
         created_by: session.userId ?? null,
       });
+      if (auditErr) throw new AuthError(auditErr.message, 500);
 
       return { ok: true as const, id: row.id as string };
     } catch (error) {
@@ -432,20 +435,35 @@ export const portalPostFinanceDeskEntry = createServerFn({ method: "POST" })
         .maybeSingle();
       if (curErr) throw new AuthError(curErr.message, 500);
       if (!current) throw new AuthError("Entry not found.", 404);
-      if (current.status !== "draft") throw new AuthError("Only drafts can be posted.", 400);
+      try {
+        assertFinanceDeskPostStatus(String(current.status));
+      } catch (statusErr) {
+        throw new AuthError(
+          statusErr instanceof Error ? statusErr.message : "Only drafts can be posted.",
+          400,
+        );
+      }
       if (NON_POSTABLE_KINDS.has(String(current.kind))) {
         throw new AuthError("This kind is a plan or working paper and cannot be posted.", 400);
       }
 
-      const { error } = await client
+      const { data: posted, error } = await client
         .from("finance_desk_entries")
         .update({
           status: "posted",
           posted_by: session.userId ?? null,
           posted_at: new Date().toISOString(),
         })
-        .eq("id", data.id);
+        .eq("id", data.id)
+        .eq("status", "draft")
+        .select("id")
+        .maybeSingle();
       if (error) throw new AuthError(error.message, 500);
+      if (!posted)
+        throw new AuthError(
+          "This draft was already posted or changed. Refresh and try again.",
+          409,
+        );
 
       if (
         (current.kind === "payorder-clear" || current.kind === "payorder-cancel") &&
@@ -474,13 +492,14 @@ export const portalPostFinanceDeskEntry = createServerFn({ method: "POST" })
         }
       }
 
-      await client.from("finance_desk_audits").insert({
+      const { error: auditErr } = await client.from("finance_desk_audits").insert({
         action: "entry.post",
         target: String(current.kind),
         detail: String(current.title),
         entry_id: data.id,
         created_by: session.userId ?? null,
       });
+      if (auditErr) throw new AuthError(auditErr.message, 500);
 
       return { ok: true as const };
     } catch (error) {
@@ -507,11 +526,16 @@ export const portalReverseFinanceDeskEntry = createServerFn({ method: "POST" })
         .maybeSingle();
       if (curErr) throw new AuthError(curErr.message, 500);
       if (!current) throw new AuthError("Entry not found.", 404);
-      if (current.status !== "posted")
-        throw new AuthError("Only posted entries can be reversed.", 400);
-      if (current.kind === "reversal") throw new AuthError("Cannot reverse a reversal.", 400);
+      try {
+        assertFinanceDeskReverseStatus(String(current.status), String(current.kind));
+      } catch (statusErr) {
+        throw new AuthError(
+          statusErr instanceof Error ? statusErr.message : "Only posted entries can be reversed.",
+          400,
+        );
+      }
 
-      const { error: updErr } = await client
+      const { data: reversed, error: updErr } = await client
         .from("finance_desk_entries")
         .update({
           status: "reversed",
@@ -519,10 +543,19 @@ export const portalReverseFinanceDeskEntry = createServerFn({ method: "POST" })
           reversed_at: new Date().toISOString(),
           reverse_reason: reason,
         })
-        .eq("id", data.id);
+        .eq("id", data.id)
+        .eq("status", "posted")
+        .select("id")
+        .maybeSingle();
       if (updErr) throw new AuthError(updErr.message, 500);
+      if (!reversed) {
+        throw new AuthError(
+          "This entry was already reversed or changed. Refresh and try again.",
+          409,
+        );
+      }
 
-      await client.from("finance_desk_entries").insert({
+      const { error: reversalErr } = await client.from("finance_desk_entries").insert({
         kind: "reversal",
         title: `Reversal · ${current.title}`,
         amount: Number(current.amount ?? 0),
@@ -535,14 +568,16 @@ export const portalReverseFinanceDeskEntry = createServerFn({ method: "POST" })
         posted_by: session.userId ?? null,
         posted_at: new Date().toISOString(),
       });
+      if (reversalErr) throw new AuthError(reversalErr.message, 500);
 
-      await client.from("finance_desk_audits").insert({
+      const { error: auditErr } = await client.from("finance_desk_audits").insert({
         action: "entry.reverse",
         target: String(current.kind),
         detail: reason,
         entry_id: data.id,
         created_by: session.userId ?? null,
       });
+      if (auditErr) throw new AuthError(auditErr.message, 500);
 
       return { ok: true as const };
     } catch (error) {

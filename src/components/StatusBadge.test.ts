@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { StatusBadge, formatStatusLabel } from "./StatusBadge";
+import { formatStatusLabel } from "@/lib/status-label";
+import { StatusBadge } from "./StatusBadge";
 
 describe("StatusBadge", () => {
   it("humanizes fee statuses without inventing verification", () => {

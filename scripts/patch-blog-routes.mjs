@@ -35,7 +35,11 @@ for (const [needle, replacement] of imports) {
     }
     continue;
   }
-  if (!s.includes(replacement.split("\n").pop()) && s.includes(needle) && !s.includes(replacement.slice(0, 40))) {
+  if (
+    !s.includes(replacement.split("\n").pop()) &&
+    s.includes(needle) &&
+    !s.includes(replacement.slice(0, 40))
+  ) {
     s = s.replace(needle, replacement);
   }
 }
@@ -112,20 +116,32 @@ function ensureMap(after, insert) {
 }
 
 ensureMap("'/admin/website': typeof AdminWebsiteRoute", "'/admin/blog': typeof AdminBlogRoute");
-ensureMap("'/admin/website': typeof AdminWebsiteRoute", "'/admin/blog/edit': typeof AdminBlogEditRoute");
+ensureMap(
+  "'/admin/website': typeof AdminWebsiteRoute",
+  "'/admin/blog/edit': typeof AdminBlogEditRoute",
+);
 ensureMap(
   "'/admin/website': typeof AdminWebsiteRoute",
   "'/admin/blog/edit/$postId': typeof AdminBlogEditPostIdRoute",
 );
 ensureMap("'/about': typeof AboutRoute", "'/blog': typeof BlogRoute");
 ensureMap("'/about': typeof AboutRoute", "'/blog/$slug': typeof BlogSlugRoute");
-ensureMap("'/about': typeof AboutRoute", "'/sitemap-articles.xml': typeof SitemapArticlesDotXmlRoute");
+ensureMap(
+  "'/about': typeof AboutRoute",
+  "'/sitemap-articles.xml': typeof SitemapArticlesDotXmlRoute",
+);
 
 if (!s.includes("| '/admin/blog'")) {
-  s = s.replace("| '/admin/website'", "| '/admin/blog'\n    | '/admin/blog/edit'\n    | '/admin/blog/edit/$postId'\n    | '/admin/website'");
+  s = s.replace(
+    "| '/admin/website'",
+    "| '/admin/blog'\n    | '/admin/blog/edit'\n    | '/admin/blog/edit/$postId'\n    | '/admin/website'",
+  );
 }
 if (!s.includes("| '/blog/$slug'")) {
-  s = s.replace("| '/about'", "| '/about'\n    | '/blog'\n    | '/blog/$slug'\n    | '/sitemap-articles.xml'");
+  s = s.replace(
+    "| '/about'",
+    "| '/about'\n    | '/blog'\n    | '/blog/$slug'\n    | '/sitemap-articles.xml'",
+  );
 }
 
 if (!s.includes("'/admin/blog': {")) {
@@ -153,9 +169,7 @@ if (!s.includes("'/blog/$slug': {")) {
   const aboutBlock = s.match(/'\/about': \{[\s\S]*?\n    \}/);
   if (aboutBlock) {
     const extras = [
-      aboutBlock[0]
-        .replaceAll("/about", "/blog")
-        .replaceAll("AboutRouteImport", "BlogRouteImport"),
+      aboutBlock[0].replaceAll("/about", "/blog").replaceAll("AboutRouteImport", "BlogRouteImport"),
       aboutBlock[0]
         .replaceAll("/about", "/blog/$slug")
         .replaceAll("AboutRouteImport", "BlogSlugRouteImport"),

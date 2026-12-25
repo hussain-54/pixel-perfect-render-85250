@@ -27,6 +27,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+!.env.e2e.example
 
 # Local temp / verification artifacts
 .tmp-*
@@ -49,3 +50,17 @@ test-out.txt
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/test-results-locked/
+/playwright-report-locked/
+/playwright-report-stale-*/
+/test-results-stale-*/
+/playwright/.cache/
+/playwright/.auth/
+
+# Local Vercel link metadata
+.vercel

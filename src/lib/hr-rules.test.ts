@@ -100,6 +100,23 @@ describe("HR leave decisions", () => {
         canDecide: true,
       }),
     ).toEqual({ ok: true, next: "approved" });
+
+    expect(
+      canDecideLeaveRequest({
+        currentStatus: "pending",
+        action: "approve",
+        isOwner: true,
+        canDecide: true,
+      }).ok,
+    ).toBe(false);
+    expect(
+      canDecideLeaveRequest({
+        currentStatus: "pending",
+        action: "reject",
+        isOwner: true,
+        canDecide: true,
+      }).ok,
+    ).toBe(false);
   });
 
   it("validates leave date range", () => {

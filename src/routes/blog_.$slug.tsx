@@ -2,8 +2,9 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Facebook, Linkedin, Link2, Twitter } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { Reveal } from "@/components/site/motion";
 import { CtaBand } from "@/components/site/blocks";
-import { fmtDate } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
 import { getPublishedBlogPost, listPublishedBlogPosts } from "@/services";
 import { SITE_NAME, SITE_OG_IMAGE, absoluteUrl, pageHead } from "@/lib/seo";
 
@@ -106,7 +107,7 @@ function BlogArticlePage() {
 
   return (
     <SiteLayout>
-      <article className="container-page section-y">
+      <Reveal as="article" section className="container-page section-y">
         <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
           <Link to="/" className="hover:text-royal">
             Home
@@ -156,7 +157,7 @@ function BlogArticlePage() {
         ) : null}
 
         <div
-          className="prose prose-navy mx-auto mt-10 max-w-3xl prose-headings:font-display prose-img:mx-auto prose-img:max-w-full prose-img:h-auto prose-table:block prose-table:overflow-x-auto"
+          className="article-body mx-auto mt-10 max-w-3xl"
           dangerouslySetInnerHTML={{ __html: article.contentHtml }}
         />
 
@@ -204,7 +205,7 @@ function BlogArticlePage() {
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
             aria-label="Share on Facebook"
           >
             <Facebook className="h-4 w-4" />
@@ -213,7 +214,7 @@ function BlogArticlePage() {
             href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${shareText}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
             aria-label="Share on X"
           >
             <Twitter className="h-4 w-4" />
@@ -222,14 +223,14 @@ function BlogArticlePage() {
             href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
             aria-label="Share on LinkedIn"
           >
             <Linkedin className="h-4 w-4" />
           </a>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-navy hover:bg-accent"
             aria-label="Copy link"
             onClick={() => void navigator.clipboard.writeText(shareUrl)}
           >
@@ -276,7 +277,7 @@ function BlogArticlePage() {
         {relatedQ.isLoading ? (
           <p className="mt-10 text-sm text-muted-foreground">Loading related articles…</p>
         ) : null}
-      </article>
+      </Reveal>
       <CtaBand />
     </SiteLayout>
   );

@@ -1,0 +1,7 @@
+CUTOFF_PROBE_START=2026-12-24T05:33:43.8741136+05:00
+Streamed Node heartbeat every 5s for 70s.
+CUTOFF_PROBE_DONE elapsedMs=70010
+CUTOFF_PROBE_EXIT=0
+CUTOFF_PROBE_END=2026-12-24T05:34:58.2089996+05:00
+CURRENT_SHELL_IN_JOB=True
+NOTE=A streamed 70s process survived in this agent session. Phase 4.6 quiet builds often died around 45-55s.

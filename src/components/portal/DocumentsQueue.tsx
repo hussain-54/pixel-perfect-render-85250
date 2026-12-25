@@ -4,16 +4,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   EmptyState,
   ErrorState,
+  FilterToolbar,
   LoadingRows,
   PageHeader,
   PageLoadState,
   Panel,
   PermissionDenied,
+  StatCard,
+  StatGrid,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DocumentSecurePreview } from "@/components/portal/DocumentSecurePreview";
 import { Button } from "@/components/ui/button";
@@ -159,7 +162,7 @@ export function DocumentsQueue(props?: {
     }
     return (
       <PageLoadState title="Documents">
-        <ErrorState body={msg} />
+        <ErrorState body={msg} onRetry={() => void queueQ.refetch()} />
       </PageLoadState>
     );
   }
@@ -189,26 +192,20 @@ export function DocumentsQueue(props?: {
         }
       />
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <StatGrid className="lg:grid-cols-5">
         {DOCUMENT_QUEUE_TABS.map((item) => (
-          <button
+          <StatCard
             key={item.key}
-            type="button"
+            label={item.label}
+            value={data.counts[item.key]}
+            tone={tab === item.key ? "royal" : "neutral"}
+            selected={tab === item.key}
             onClick={() => setTab(item.key)}
-            className={cn(
-              "rounded-xl border bg-white px-4 py-3 text-left transition-colors",
-              tab === item.key
-                ? "border-royal ring-2 ring-royal/30"
-                : "border-border hover:border-royal/40",
-            )}
-          >
-            <span className="text-xs text-muted-foreground">{item.label}</span>
-            <b className="mt-1 block text-2xl font-semibold text-navy">{data.counts[item.key]}</b>
-          </button>
+          />
         ))}
-      </div>
+      </StatGrid>
 
-      <div className="mb-4">
+      <FilterToolbar className="mb-4">
         <Input
           placeholder="Search student, document, or category..."
           aria-label="Search documents"
@@ -216,7 +213,7 @@ export function DocumentsQueue(props?: {
           onChange={(e) => setQ(e.target.value)}
           className="max-w-md"
         />
-      </div>
+      </FilterToolbar>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.85fr)]">
         {!data.rows.length ? (
@@ -285,6 +282,7 @@ export function DocumentsQueue(props?: {
           ) : inspectionQ.isError ? (
             <ErrorState
               body={portalErrorMessage(inspectionQ.error, "Could not load this document.")}
+              onRetry={() => void inspectionQ.refetch()}
             />
           ) : doc ? (
             <div className="space-y-4">
@@ -499,7 +497,10 @@ export function DocumentsQueue(props?: {
             ) : checklistQ.isLoading ? (
               <LoadingRows rows={4} />
             ) : checklistQ.isError ? (
-              <ErrorState body={portalErrorMessage(checklistQ.error)} />
+              <ErrorState
+                body={portalErrorMessage(checklistQ.error)}
+                onRetry={() => void checklistQ.refetch()}
+              />
             ) : !checklistQ.data?.items.length ? (
               <p className="text-sm text-muted-foreground">
                 No checklist is configured for {checklistQ.data?.destination ?? "this destination"}.

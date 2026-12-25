@@ -1598,6 +1598,21 @@ export type Database = {
           portal_activated_at: string | null;
         }[];
       };
+      verify_university_fee_obligation: {
+        Args: {
+          p_obligation_id: string;
+          p_action: string;
+          p_notes?: string | null;
+          p_expected_status?: UniversityFeeStatusDb | null;
+        };
+        Returns: {
+          obligation_id: string;
+          student_id: string;
+          status: UniversityFeeStatusDb;
+          kind: UniversityFeeKindDb;
+          verified_at: string | null;
+        }[];
+      };
       reconcile_counselling_fee_request_from_fee: {
         Args: { p_student_id: string };
         Returns: {

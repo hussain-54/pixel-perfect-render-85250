@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal } from "@/components/site/motion";
 import { siteContact } from "@/data/contact";
 import { pageHead } from "@/lib/seo";
 
@@ -22,7 +23,11 @@ function Page() {
         title="Terms of Use"
         body="These terms govern use of the Global Roots Consultants public website. They are a practical baseline and should be reviewed by the business owner or counsel before launch."
       />
-      <section className="container-page section-y max-w-3xl space-y-8 text-sm leading-relaxed text-muted-foreground">
+      <Reveal
+        as="section"
+        section
+        className="container-page section-y max-w-3xl space-y-8 text-sm leading-relaxed text-muted-foreground"
+      >
         <p className="border border-border bg-surface px-4 py-3 text-navy">
           <strong className="font-semibold">Owner review required:</strong> confirm governing law,
           company legal entity name, fee/refund language, and any regulated-service disclaimers
@@ -97,7 +102,7 @@ function Page() {
             Faisalabad — after legal review.]
           </p>
         </div>
-      </section>
+      </Reveal>
     </SiteLayout>
   );
 }

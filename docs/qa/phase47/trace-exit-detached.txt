@@ -1,0 +1,18 @@
+Waited traced Vite build
+- PID 200936 start 2026-12-24T00:42:50.000Z
+- Trace contains START only; no exit/beforeExit/uncaughtException/signal event
+- stdout/stderr empty
+- JPEG rewrite 05:43:26 PKT
+- Process dead by 05:43:34 PKT
+- index.mjs absent
+
+Detached traced Vite build after launcher exited
+- PID 202868 start 2026-12-24T00:43:50.628Z ppid=203384
+- Launcher shell had already returned
+- Trace contains START only; no Node exit handlers ran
+- stdout/stderr length 0
+- Dead by 05:44:29 PKT
+- JPEG rewrite 05:44:27-28 PKT
+- index.mjs absent
+
+Interpretation: Node did not shut down normally. On Windows, missing 'exit' handlers means the process was hard-terminated. No Application Error and no new node.exe dump were found, so a logged native crash is not proven. A rolldown compiler abort is not proven.

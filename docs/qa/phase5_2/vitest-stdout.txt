@@ -1,0 +1,141 @@
+
+> test
+> vitest run
+
+
+ RUN  v3.2.7 C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main
+
+ ✓ src/lib/signup-fee-voucher.test.ts (4 tests) 161ms
+ ✓ src/lib/security-rules.test.ts (8 tests) 247ms
+ ✓ src/lib/notification-mappers.test.ts (5 tests) 177ms
+ ✓ src/components/portal/CounsellingAssessmentFormA4.test.ts (1 test) 204ms
+ ✓ src/lib/finance-desk.test.ts (5 tests) 148ms
+ ✓ src/lib/notification-rules.test.ts (6 tests) 133ms
+ ✓ src/lib/front-desk-workspace.test.ts (13 tests) 99ms
+ ✓ src/lib/leaderboard-rules.test.ts (8 tests) 77ms
+ ✓ src/lib/signup-fee-voucher-pdf.test.ts (3 tests) 152ms
+ ✓ src/lib/counsellor-workspace.test.ts (13 tests) 154ms
+ ✓ src/lib/admission-workspace.test.ts (8 tests) 58ms
+ ✓ src/lib/business-permissions.test.ts (21 tests) 85ms
+ ✓ src/lib/student-journey-timeline.test.ts (7 tests) 84ms
+ ✓ src/components/StatusBadge.test.ts (2 tests) 71ms
+ ✓ src/lib/report-rules.test.ts (7 tests) 72ms
+ ✓ src/lib/signup-fee-ledger-cash.test.ts (5 tests) 78ms
+ ✓ src/lib/catalog-mappers.test.ts (3 tests) 67ms
+ ✓ src/lib/blog-rules.test.ts (5 tests) 69ms
+ ✓ src/lib/consultation.test.ts (11 tests) 46ms
+ ✓ src/data/explore-universities.test.ts (5 tests) 41ms
+ ✓ src/lib/module-permission-gate.test.ts (17 tests) 66ms
+ ✓ src/lib/portal-session-unsigned.test.ts (3 tests) 12ms
+ ✓ src/lib/phase2-security-regression.test.ts (13 tests) 81ms
+ ✓ src/lib/fee-workflow-sync-regression.test.ts (15 tests) 42ms
+ ✓ src/lib/permission-matrix-alignment.test.ts (10 tests) 41ms
+ ✓ src/lib/student-portal-account.test.ts (17 tests) 31ms
+ ✓ src/lib/phase46-security-regression.test.ts (9 tests) 39ms
+ ✓ src/lib/effective-staff-access.test.ts (6 tests) 27ms
+ ✓ src/lib/intake-form-options.test.ts (3 tests) 32ms
+ ✓ src/lib/phase52-regression.test.ts (9 tests) 36ms
+ ✓ src/lib/phase5-security-regression.test.ts (6 tests) 47ms
+ ✓ src/lib/finance-hr-completion.test.ts (8 tests) 30ms
+ ✓ src/lib/m1-registrar-select-rules.test.ts (9 tests) 30ms
+ ✓ src/lib/admin-permission-matrix.test.ts (7 tests) 49ms
+ ✓ src/lib/staff-business-access.test.ts (7 tests) 26ms
+ ✓ src/lib/counsellor-form-options.test.ts (2 tests) 19ms
+ ✓ src/lib/student-staff-field-rules.test.ts (11 tests) 29ms
+ ✓ src/lib/counsellor-handover-rules.test.ts (7 tests) 24ms
+ ✓ src/lib/seo.test.ts (6 tests) 25ms
+ ✓ src/lib/fee-verification-workflow.test.ts (7 tests) 85ms
+ ✓ src/lib/account-access-rules.test.ts (8 tests) 29ms
+ ✓ src/lib/admin-settings-rules.test.ts (6 tests) 24ms
+ ✓ src/lib/signup-fee-security-rules.test.ts (11 tests) 26ms
+ ✓ src/lib/account-create-rules.test.ts (4 tests) 25ms
+ ✓ src/lib/counsellor-lifecycle-next.test.ts (10 tests) 19ms
+ ✓ src/lib/role-security-regression.test.ts (9 tests) 29ms
+ ✓ src/lib/student-lifecycle-rbac.test.ts (6 tests) 24ms
+ ✓ src/lib/crm-export.test.ts (8 tests) 70ms
+ ✓ src/lib/staging-account-matrix.test.ts (4 tests) 21ms
+ ✓ src/lib/workspace-branding.test.ts (4 tests) 28ms
+ ✓ src/lib/appointment-mappers.test.ts (6 tests) 27ms
+ ✓ src/lib/appointment-booking-rules.test.ts (4 tests) 28ms
+ ✓ src/lib/intake-register-rules.test.ts (4 tests) 21ms
+ ✓ src/lib/hr-rules.test.ts (8 tests) 27ms
+ ✓ src/lib/permission-matrix-load-rules.test.ts (8 tests) 29ms
+ ✓ src/lib/portal-data-plane.test.ts (8 tests) 61ms
+ ✓ src/lib/account-provisioning.test.ts (5 tests) 20ms
+ ✓ src/lib/specialty-desk-access.test.ts (4 tests) 23ms
+ ✓ src/lib/m2-finance.test.ts (5 tests) 22ms
+ ✓ src/lib/migration-security-static.test.ts (11 tests) 27ms
+ ✓ src/lib/marketing-rules.test.ts (6 tests) 20ms
+ ✓ src/lib/phase51-security-regression.test.ts (6 tests) 78ms
+ ✓ src/lib/admin-audit-log.test.ts (3 tests) 19ms
+ ✓ src/lib/student-document-upload.test.ts (8 tests) 42ms
+ ✓ src/lib/staff-nav.test.ts (6 tests) 17ms
+ ✓ src/lib/signup-fee-gate.test.ts (8 tests) 28ms
+ ✓ src/lib/lead-mappers.test.ts (6 tests) 21ms
+ ✓ src/lib/front-desk-coordination.test.ts (5 tests) 19ms
+ ✓ src/lib/front-desk-intake-manage.test.ts (5 tests) 27ms
+ ✓ src/data/site-marketing.test.ts (3 tests) 24ms
+ ✓ src/lib/r1-fee-verifier-select-rules.test.ts (5 tests) 21ms
+ ✓ src/lib/catalog-rules.test.ts (4 tests) 17ms
+ ✓ src/lib/permission-matrix-rls-rules.test.ts (3 tests) 618ms
+   ✓ business_module_permissions SELECT for authenticated authz > migration grants SELECT to authenticated without PUBLIC/anon or write broaden  610ms
+ ✓ src/lib/r2-assign-return-rules.test.ts (4 tests) 17ms
+ ✓ src/lib/m1-workflow.test.ts (7 tests) 19ms
+ ✓ src/lib/permission-matrix-realtime-rules.test.ts (5 tests) 16ms
+ ✓ src/lib/scholarship-mutate-grants-rules.test.ts (3 tests) 22ms
+ ✓ src/lib/admin-students-roster.test.ts (4 tests) 17ms
+ ✓ src/lib/student-profile-link.test.ts (5 tests) 15ms
+ ✓ src/server/staff-access-any-module.test.ts (6 tests) 19ms
+ ✓ src/lib/specialty-desk-route-guard.test.ts (5 tests) 20ms
+ ✓ src/data/contact.test.ts (4 tests) 17ms
+ ✓ src/lib/phase3-security-regression.test.ts (6 tests) 36ms
+ ✓ src/lib/cms-rules.test.ts (5 tests) 17ms
+ ✓ src/lib/signup-fee-accounts-queue.test.ts (3 tests) 18ms
+ ✓ src/lib/student-profile-self-edit-rules.test.ts (3 tests) 19ms
+ ✓ src/server/supabase-admin.test.ts (5 tests) 17ms
+ ✓ src/lib/ops-rules.test.ts (4 tests) 20ms
+ ✓ src/types/applications-pipeline.test.ts (3 tests) 19ms
+ ✓ src/lib/student-portal-provision-rules.test.ts (5 tests) 25ms
+ ✓ src/lib/front-desk-register-checklist.test.ts (2 tests) 14ms
+ ✓ src/lib/write-audit-grants-rules.test.ts (3 tests) 15ms
+ ✓ src/lib/query-fn-args.test.ts (3 tests) 15ms
+ ✓ src/lib/profile-role-guard-rules.test.ts (5 tests) 13ms
+ ✓ src/lib/appointment-status-rules.test.ts (4 tests) 16ms
+ ✓ src/lib/portal-session-cache-rules.test.ts (2 tests) 13ms
+ ✓ src/lib/admin-sidebar-nav.test.ts (2 tests) 14ms
+ ✓ src/lib/scholarship-rules.test.ts (3 tests) 14ms
+ ✓ src/lib/fee-registrar-14040000-remediation.test.ts (4 tests) 20ms
+ ✓ src/lib/admin-ops-overview.test.ts (5 tests) 22ms
+ ✓ src/lib/password-policy.test.ts (4 tests) 11ms
+ ✓ src/lib/front-desk-intake-filters.test.ts (3 tests) 23ms
+ ✓ src/lib/session-auth.test.ts (4 tests) 10ms
+ ✓ src/lib/consultant-mappers.test.ts (3 tests) 15ms
+ ✓ src/lib/registration-form-a4.test.ts (3 tests) 12ms
+ ✓ src/lib/student-portal-workspace.test.ts (3 tests) 14ms
+ ✓ src/lib/client-abort-error.test.ts (2 tests) 17ms
+ ✓ src/lib/demo-auth.test.ts (4 tests) 15ms
+ ✓ src/lib/documents-queue-tabs.test.ts (2 tests) 9ms
+ ✓ src/lib/application-deadline.test.ts (3 tests) 17ms
+ ✓ src/lib/account-role-update-rules.test.ts (4 tests) 16ms
+ ✓ src/lib/portal-access.test.ts (3 tests) 12ms
+ ✓ src/lib/roles-resolve.test.ts (5 tests) 16ms
+ ✓ src/lib/admission-handover-access-rules.test.ts (3 tests) 14ms
+ ✓ src/lib/journey-stage.test.ts (3 tests) 13ms
+ ✓ src/lib/student-crm-scope.test.ts (2 tests) 14ms
+ ✓ src/lib/counsellor-assessment-checklist.test.ts (2 tests) 22ms
+ ✓ src/lib/crm-display-names.test.ts (2 tests) 15ms
+ ✓ src/lib/website-media-mime.test.ts (3 tests) 18ms
+ ✓ src/lib/authorization-matrix-cache-rules.test.ts (1 test) 16ms
+ ✓ src/lib/student-search-query.test.ts (2 tests) 11ms
+ ✓ src/lib/public-catalog-rules.test.ts (3 tests) 12ms
+ ✓ src/lib/auth-redirects.test.ts (2 tests) 12ms
+ ✓ src/lib/scholarship-mappers.test.ts (2 tests) 14ms
+ ✓ src/lib/ao-mappers.test.ts (2 tests) 12ms
+ ✓ src/lib/portal-session-reuse.test.ts (1 test) 11ms
+ ✓ src/lib/scholarship-offers-regression.test.ts (1 test) 10ms
+
+ Test Files  127 passed (127)
+      Tests  695 passed (695)
+   Start at  12:38:23
+   Duration  174.71s (transform 22.58s, setup 0ms, collect 108.61s, tests 5.40s, environment 154ms, prepare 109.56s)
+

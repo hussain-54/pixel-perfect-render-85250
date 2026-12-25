@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar, FileWarning, GraduationCap } from "lucide-react";
 import { JourneyTracker } from "@/components/JourneyTracker";
 import { StatusBadge } from "@/components/StatusBadge";
-import { ActionRequiredBanner, filterActionRequired } from "@/components/portal/ActionRequiredDocs";
+import { ActionRequiredBanner } from "@/components/portal/ActionRequiredDocs";
+import { filterActionRequired } from "@/lib/action-required-docs";
 import {
   PageHeader,
   PageLoadState,
@@ -13,12 +14,12 @@ import {
   StatCard,
   StatGrid,
   TableWrap,
-  fmtDate,
   EmptyState,
   ErrorState,
   LoadingRows,
-  portalErrorMessage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/lib/useData";
 import {
@@ -342,6 +343,8 @@ function StudentDashboard() {
         >
           {apptsQ.isLoading ? (
             <LoadingRows rows={2} />
+          ) : apptsQ.isError ? (
+            <ErrorState body="Could not load appointments." onRetry={() => void apptsQ.refetch()} />
           ) : upcoming ? (
             <div className="space-y-2">
               <p className="font-semibold text-navy">{upcoming.type}</p>
@@ -376,6 +379,8 @@ function StudentDashboard() {
         >
           {docsQ.isLoading ? (
             <LoadingRows rows={2} />
+          ) : docsQ.isError ? (
+            <ErrorState body="Could not load documents." onRetry={() => void docsQ.refetch()} />
           ) : actionDocs.length === 0 ? (
             <EmptyState
               title="No document actions"

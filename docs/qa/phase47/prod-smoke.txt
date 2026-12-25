@@ -1,0 +1,9 @@
+Production Nitro smoke: NOT RUN
+
+Reason: .output/server/index.mjs is absent after the Phase 4.7 Windows build attempts.
+node scripts/assert-production-build.mjs exit 1
+No placeholder server file was written.
+node .output/server/index.mjs was not started.
+
+Mode A development server on http://127.0.0.1:3000 returned HTTP 200 for / and /sign-in.
+That is not production Nitro smoke.

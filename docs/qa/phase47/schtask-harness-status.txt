@@ -1,0 +1,9 @@
+SCHTASK_START=Thu 12/24/2026  5:39:35.64
+[phase47-harness] runDir=C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase47\build-2026-12-24T00-39-36-346Z
+[phase47-harness] start=2026-12-24T00:39:36.403Z freeMb=3056
+
+> build
+> vite build && node scripts/assert-production-build.mjs
+
+[phase47-harness] hb freeMb=3007 public=140 index=false
+[phase47-harness] hb freeMb=2876 public=140 index=false

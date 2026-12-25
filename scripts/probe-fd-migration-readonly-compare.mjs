@@ -11,10 +11,7 @@ function loadEnv(path) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (!m) continue;
     let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
       v = v.slice(1, -1);
     }
     out[m[1]] = v;
@@ -25,8 +22,7 @@ function loadEnv(path) {
 const env = { ...loadEnv(".env"), ...process.env };
 const url = (env.VITE_SUPABASE_URL || env.SUPABASE_URL || "").replace(/\/$/, "");
 const anon = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || "";
-const service =
-  env.SUPABASE_SERVICE_ROLE_KEY?.trim() || env.SUPABASE_SECRET_KEY?.trim() || "";
+const service = env.SUPABASE_SERVICE_ROLE_KEY?.trim() || env.SUPABASE_SECRET_KEY?.trim() || "";
 
 function log(k, v) {
   console.log(`${k}=${v}`);
@@ -115,11 +111,9 @@ if (!service) {
 
 {
   // Column existence: HEAD/limit=0 select — never log body rows
-  const r = await rest(
-    "/rest/v1/students?select=registered_by&limit=0",
-    service,
-    { headers: { Prefer: "count=exact" } },
-  );
+  const r = await rest("/rest/v1/students?select=registered_by&limit=0", service, {
+    headers: { Prefer: "count=exact" },
+  });
   log("SVC_REGISTERED_BY_HTTP", String(r.status));
   if (r.status === 200) log("SVC_REGISTERED_BY", "COLUMN_EXISTS");
   else if (/PGRST204|column .* does not exist|registered_by/i.test(r.text))
@@ -127,10 +121,7 @@ if (!service) {
   else log("SVC_REGISTERED_BY", `ERROR_NO_PAYLOAD`);
 
   // Confirm we did not need to fetch student PII columns
-  const r2 = await rest(
-    "/rest/v1/students?select=id&limit=0",
-    service,
-  );
+  const r2 = await rest("/rest/v1/students?select=id&limit=0", service);
   log("SVC_STUDENTS_REACHABLE", r2.status === 200 ? "yes" : "no");
 }
 
@@ -142,9 +133,7 @@ for (const path of [
   const r = await rest(path, service);
   log(
     `MIGRATION_TABLE_PROBE_${path.includes("schema") ? "schema_migrations" : "supabase_migrations"}`,
-    r.status === 200
-      ? "EXPOSED_VIA_REST"
-      : `UNAVAILABLE_HTTP_${r.status}`,
+    r.status === 200 ? "EXPOSED_VIA_REST" : `UNAVAILABLE_HTTP_${r.status}`,
   );
 }
 

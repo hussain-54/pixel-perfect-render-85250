@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, Mail, MessageCircle, Clock } from "lucide-react";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
 import { ConsultationForm } from "@/components/site/blocks";
+import { Reveal } from "@/components/site/motion";
 import { siteContact } from "@/data/contact";
 import { pageHead } from "@/lib/seo";
 
@@ -55,7 +56,11 @@ function Page() {
         title="Book your free consultation"
         body="Tell us about your plans. A senior consultant will call you within one working day."
       />
-      <section className="container-page grid gap-8 py-10 md:gap-10 md:py-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:gap-14">
+      <Reveal
+        as="section"
+        section
+        className="container-page section-y grid gap-8 md:gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:gap-14"
+      >
         <ul className="space-y-4 sm:space-y-5">
           {items.map((i) => (
             <li key={i.label} className="flex gap-3.5 border-b border-border/80 pb-4 last:border-0">
@@ -84,7 +89,7 @@ function Page() {
           ))}
         </ul>
         <ConsultationForm />
-      </section>
+      </Reveal>
     </SiteLayout>
   );
 }

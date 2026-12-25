@@ -1,0 +1,12 @@
+Progress-only excerpt from vite build --debug. Full env dump was discarded.
+SOURCE_LINES=4287
+---
+START 2026-12-23T23:21:44.769Z pid=168396
+2026-12-23T23:22:10.760Z vite:config config file loaded in 4473.11ms
+[nitro] build:before: 0.108ms
+[nitro] rollup:before: 0.018ms
+2026-12-23T23:22:11.169Z vite:env env files loaded in 2.90ms
+2026-12-23T23:22:11.215Z vite:env env files loaded in 1.43ms
+Client JPEG rewrite observed at 2026-12-24 04:22:47 PKT. Process then disappeared.
+No "building client", "modules transformed", SSR, or Nitro server-success line was flushed.
+.output/server/index.mjs remained absent.

@@ -1,0 +1,248 @@
+## docs/qa/phase46/vite-build-debug-long.err.log
+KEPT=83
+2026-12-23T22:01:17.922Z vite:config config file loaded in 2668.41ms
+2026-12-23T22:01:18.365Z vite:env loading env files: [
+2026-12-23T22:01:18.366Z vite:env env files loaded in 1.96ms
+2026-12-23T22:01:18.391Z vite:env loading env files: [
+2026-12-23T22:01:18.392Z vite:env env files loaded in 1.07ms
+2026-12-23T22:01:19.785Z vite:config using resolved config: {
+    perEnvironmentStartEndDuringDev: false,
+    perEnvironmentWatchChangeDuringDev: false,
+    'vite:resolve-builtin:get-environment',
+    createEnvironment: [Function: createEnvironment],
+  environments: {
+        createEnvironment: [Function: defaultCreateClientDevEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+            applyToEnvironment: [Function: applyToEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'client',
+            environmentName: 'client',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: { order: 'post', handler: [Function: handler] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+        createEnvironment: [AsyncFunction: createEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+            applyToEnvironment: [Function: applyToEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'server',
+            environmentName: 'ssr',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: { order: 'post', handler: [Function: handler] },
+          applyToEnvironment: [Function: applyToEnvironment],
+        createEnvironment: [AsyncFunction: createEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          applyToEnvironment: [Function: applyToEnvironment],
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'server',
+            environmentName: 'nitro',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          configEnvironment: [Function: configEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          configEnvironment: [Function: configEnvironment],
+
+## docs/qa/phase46/vite-build-debug-phase46.log
+KEPT=96
+START 2026-12-23T21:59:29.030Z pid=147980
+CHILD_PID 128100
+2026-12-23T21:59:32.400Z vite:config config file loaded in 2682.88ms
+[nitro] build:before: 0.118ms
+[nitro] rollup:before: 0.019ms
+2026-12-23T21:59:32.950Z vite:env loading env files: [
+2026-12-23T21:59:32.951Z vite:env env files loaded in 1.54ms
+2026-12-23T21:59:32.987Z vite:env loading env files: [
+2026-12-23T21:59:32.988Z vite:env env files loaded in 1.15ms
+SNAP hb alive=true 2026-12-23T21:59:33.119Z index=missing server=false
+2026-12-23T21:59:34.856Z vite:config using resolved config: {
+    perEnvironmentStartEndDuringDev: false,
+    perEnvironmentWatchChangeDuringDev: false,
+    'vite:resolve-builtin:get-environment',
+    createEnvironment: [Function: createEnvironment],
+  environments: {
+        createEnvironment: [Function: defaultCreateClientDevEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+            applyToEnvironment: [Function: applyToEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'client',
+            environmentName: 'client',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: { order: 'post', handler: [Function: handler] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+        createEnvironment: [AsyncFunction: createEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+            applyToEnvironment: [Function: applyToEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'server',
+            environmentName: 'ssr',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: { order: 'post', handler: [Function: handler] },
+          applyToEnvironment: [Function: applyToEnvironment],
+        createEnvironment: [AsyncFunction: createEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          applyToEnvironment: [Function: applyToEnvironment],
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'server',
+            environmentName: 'nitro',
+          perEnvironmentWatchChangeDuringDev: true
+
+## docs/qa/phase46/vite-build-full.log
+KEPT=85
+node : 2026-12-23T20:13:21.157Z vite:config config file loaded in 2835.20ms
+[nitro] build:before: 0.072ms
+[nitro] rollup:before: 0.011ms
+2026-12-23T20:13:21.422Z vite:env loading env files: [
+2026-12-23T20:13:21.423Z vite:env env files loaded in 1.47ms
+2026-12-23T20:13:21.448Z vite:env loading env files: [
+2026-12-23T20:13:21.449Z vite:env env files loaded in 0.98ms
+2026-12-23T20:13:23.771Z vite:config using resolved config: {
+    perEnvironmentStartEndDuringDev: false,
+    perEnvironmentWatchChangeDuringDev: false,
+    'vite:resolve-builtin:get-environment',
+    createEnvironment: [Function: createEnvironment],
+  environments: {
+        createEnvironment: [Function: defaultCreateClientDevEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+            applyToEnvironment: [Function: applyToEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'client',
+            environmentName: 'client',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: { order: 'post', handler: [Function: handler] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+        createEnvironment: [AsyncFunction: createEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: [Function: applyToEnvironment],
+            applyToEnvironment: [Function: applyToEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          vite: { applyToEnvironment: [Function: applyToEnvironment] },
+          applyToEnvironment: [Function: applyToEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'server',
+            environmentName: 'ssr',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          applyToEnvironment: [Function: applyToEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: [Function: configEnvironment],
+          configEnvironment: { order: 'post', handler: [Function: handler] },
+          applyToEnvironment: [Function: applyToEnvironment],
+        createEnvironment: [AsyncFunction: createEnvironment],
+        createEnvironment: [Function: createEnvironment],
+          applyToEnvironment: undefined,
+          applyToEnvironment: undefined,
+          applyToEnvironment: [Function: applyToEnvironment],
+          name: 'vite:resolve-builtin:get-environment',
+          perEnvironmentStartEndDuringDev: true
+            environmentConsumer: 'server',
+            environmentName: 'nitro',
+          perEnvironmentWatchChangeDuringDev: true
+          perEnvironmentStartEndDuringDev: true,
+          configEnvironment: [Function: configEnvironment]
+          configEnvironment: [Function: configEnvironment],

@@ -2,14 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { ScholarshipCard, CtaBand } from "@/components/site/blocks";
-import {
-  FilterSelect,
-  EmptyState,
-  LoadingRows,
-  ErrorState,
-  portalErrorMessage,
-} from "@/components/common";
+import { FilterSelect, EmptyState, LoadingRows, ErrorState } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import type { ScholarshipListFilters } from "@/lib/scholarship-rules";
 import { listPublishedScholarships } from "@/services";
 import { pageHead } from "@/lib/seo";
@@ -27,7 +23,7 @@ export const Route = createFileRoute("/scholarships")({
 
 function Page() {
   const [f, setF] = useState({ country: "", level: "", funding: "", field: "" });
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["scholarships", "published", f.country, f.level, f.funding],
     queryFn: () => {
       const filters: ScholarshipListFilters = { pageSize: 100 };
@@ -51,7 +47,7 @@ function Page() {
         title="Scholarships and funding"
         body="Published awards and funding opportunities. Confirm eligibility and deadlines with a Global Roots consultant before applying."
       />
-      <section className="container-page section-y">
+      <Reveal as="section" section className="container-page section-y">
         {data?.source === "unavailable" ? (
           <p
             role="note"
@@ -90,7 +86,7 @@ function Page() {
         {isLoading ? (
           <LoadingRows rows={6} />
         ) : isError ? (
-          <ErrorState body={portalErrorMessage(error)} />
+          <ErrorState body={portalErrorMessage(error)} onRetry={() => void refetch()} />
         ) : list.length === 0 ? (
           <EmptyState
             title="No published scholarships"
@@ -101,13 +97,15 @@ function Page() {
             }
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((s) => (
-              <ScholarshipCard key={s.id} s={s} />
+              <StaggerItem key={s.id}>
+                <ScholarshipCard s={s} />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         )}
-      </section>
+      </Reveal>
       <CtaBand />
     </SiteLayout>
   );

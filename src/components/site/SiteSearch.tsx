@@ -1,7 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
-import { filterSearch, type SearchHit } from "@/data/navigation";
+import { filterSearch, type PublishedSearchCatalog, type SearchHit } from "@/data/navigation";
+import {
+  listPublishedPrograms,
+  listPublishedScholarships,
+  listPublishedUniversities,
+} from "@/services";
 import { cn } from "@/lib/utils";
 
 export function SiteSearch({
@@ -16,7 +22,24 @@ export function SiteSearch({
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const panelId = useId();
-  const results = useMemo(() => filterSearch(q), [q]);
+  const catalogQ = useQuery({
+    queryKey: ["public", "search-catalog"],
+    enabled: open,
+    staleTime: 60_000,
+    queryFn: async (): Promise<PublishedSearchCatalog> => {
+      const [universities, programs, scholarships] = await Promise.all([
+        listPublishedUniversities({ pageSize: 100 }),
+        listPublishedPrograms({ pageSize: 100 }),
+        listPublishedScholarships({ pageSize: 100 }),
+      ]);
+      return {
+        universities: universities.source === "live" ? universities.rows : [],
+        programs: programs.source === "live" ? programs.rows : [],
+        scholarships: scholarships.source === "live" ? scholarships.rows : [],
+      };
+    },
+  });
+  const results = useMemo(() => filterSearch(q, 12, catalogQ.data ?? {}), [q, catalogQ.data]);
 
   useEffect(() => {
     if (!open) return;
@@ -32,7 +55,7 @@ export function SiteSearch({
         aria-label="Open search"
         onClick={() => onOpenChange(true)}
         className={cn(
-          "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
       >
@@ -53,7 +76,7 @@ export function SiteSearch({
           Search universities, programs, scholarships, destinations, and resources
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-2.5 top-3.5 h-4 w-4 text-muted-foreground" />
           <input
             id={panelId}
             ref={inputRef}
@@ -63,7 +86,7 @@ export function SiteSearch({
               if (e.key === "Escape") onOpenChange(false);
             }}
             placeholder="Search…"
-            className="h-9 w-44 rounded-md border border-input bg-background pl-8 pr-3 text-sm text-navy placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring md:w-56"
+            className="h-11 w-44 rounded-md border border-input bg-background pl-8 pr-3 text-sm text-navy placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring md:w-56"
             autoComplete="off"
             aria-autocomplete="list"
             aria-controls={`${panelId}-results`}
@@ -73,7 +96,7 @@ export function SiteSearch({
           type="button"
           aria-label="Close search"
           onClick={() => onOpenChange(false)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="h-4 w-4" />
         </button>

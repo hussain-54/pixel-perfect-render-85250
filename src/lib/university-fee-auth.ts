@@ -22,6 +22,19 @@ const TERMINAL_UNIVERSITY_FEE_STATUSES: ReadonlySet<UniversityFeeStatusDb> = new
   "waived",
 ]);
 
+/** Claim is allowed from due or rejected. Already-claimed rows must not be re-claimed. */
+export function assertUniversityFeeClaimable(status: UniversityFeeStatusDb): void {
+  if (TERMINAL_UNIVERSITY_FEE_STATUSES.has(status)) {
+    throw new Error(`This fee is already finalized (${status}).`);
+  }
+  if (status === "claimed") {
+    throw new Error("This fee is already claimed and waiting for review.");
+  }
+  if (status !== "due" && status !== "rejected") {
+    throw new Error(`Cannot claim a fee in status "${status}".`);
+  }
+}
+
 /** Verify/reject require a prior claim; waive may also clear an open `due` obligation. */
 export function assertUniversityFeeVerifyTransition(input: {
   current: UniversityFeeStatusDb;
@@ -40,6 +53,19 @@ export function assertUniversityFeeVerifyTransition(input: {
   if (input.current !== "claimed") {
     throw new Error(
       `Fee must be claimed before ${input.action}. Current status: ${input.current}.`,
+    );
+  }
+}
+
+/** Waive and reject must record a reason; verify may keep existing evidence. */
+export function assertUniversityFeeDecisionNotes(input: {
+  action: "verify" | "waive" | "reject";
+  notes?: string | null | undefined;
+}): void {
+  if (input.action === "verify") return;
+  if ((input.notes ?? "").trim().length < 3) {
+    throw new Error(
+      `A note of at least 3 characters is required to ${input.action} a university fee.`,
     );
   }
 }

@@ -9,9 +9,9 @@ import {
   PageLoadState,
   Panel,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { SearchableSelect } from "@/components/portal/SearchableSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -574,7 +574,7 @@ function FrontDeskRegisterPage() {
         </p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-royal transition-[width] duration-300"
+            className="gr-progress h-full rounded-full bg-royal"
             style={{ width: `${progressPct}%` }}
             aria-hidden
           />
@@ -619,7 +619,9 @@ function FrontDeskRegisterPage() {
           {err}
         </p>
       ) : null}
-      {desksQ.isError ? <ErrorState body={portalErrorMessage(desksQ.error)} /> : null}
+      {desksQ.isError ? (
+        <ErrorState body={portalErrorMessage(desksQ.error)} onRetry={() => void desksQ.refetch()} />
+      ) : null}
 
       {/* Mobile checklist */}
       <div className="lg:hidden">
@@ -664,7 +666,7 @@ function FrontDeskRegisterPage() {
                 <Label htmlFor="fullName">Full name *</Label>
                 <Input
                   id="fullName"
-                  className="mt-1 h-9"
+                  className="mt-1 h-11"
                   value={form.fullName}
                   onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
                   required
@@ -677,7 +679,7 @@ function FrontDeskRegisterPage() {
                 <Input
                   id="email"
                   type="email"
-                  className="mt-1 h-9"
+                  className="mt-1 h-11"
                   value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                   required
@@ -689,7 +691,7 @@ function FrontDeskRegisterPage() {
                 <Label htmlFor="phone">Phone / WhatsApp *</Label>
                 <Input
                   id="phone"
-                  className="mt-1 h-9"
+                  className="mt-1 h-11"
                   value={form.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                   required
@@ -715,7 +717,7 @@ function FrontDeskRegisterPage() {
                   <Label htmlFor="whatsapp">WhatsApp (if different)</Label>
                   <Input
                     id="whatsapp"
-                    className="mt-1 h-9"
+                    className="mt-1 h-11"
                     value={form.whatsapp}
                     onChange={(e) => setForm((f) => ({ ...f, whatsapp: e.target.value }))}
                     disabled={submitting}
@@ -739,7 +741,7 @@ function FrontDeskRegisterPage() {
                   <Label htmlFor="cityOther">City name *</Label>
                   <Input
                     id="cityOther"
-                    className="mt-1 h-9"
+                    className="mt-1 h-11"
                     value={form.cityOther}
                     onChange={(e) => setForm((f) => ({ ...f, cityOther: e.target.value }))}
                     disabled={submitting}
@@ -777,7 +779,7 @@ function FrontDeskRegisterPage() {
                   <Label htmlFor="destinationOther">Destination name *</Label>
                   <Input
                     id="destinationOther"
-                    className="mt-1 h-9"
+                    className="mt-1 h-11"
                     value={form.destinationOther}
                     onChange={(e) => setForm((f) => ({ ...f, destinationOther: e.target.value }))}
                     disabled={submitting}
@@ -801,7 +803,7 @@ function FrontDeskRegisterPage() {
                   <Label htmlFor="programOther">Programme name *</Label>
                   <Input
                     id="programOther"
-                    className="mt-1 h-9"
+                    className="mt-1 h-11"
                     value={form.programOther}
                     onChange={(e) => setForm((f) => ({ ...f, programOther: e.target.value }))}
                     disabled={submitting}
@@ -827,7 +829,7 @@ function FrontDeskRegisterPage() {
                   <Label htmlFor="studyLevelOther">Study level *</Label>
                   <Input
                     id="studyLevelOther"
-                    className="mt-1 h-9"
+                    className="mt-1 h-11"
                     value={form.studyLevelOther}
                     onChange={(e) => setForm((f) => ({ ...f, studyLevelOther: e.target.value }))}
                     disabled={submitting}
@@ -899,7 +901,7 @@ function FrontDeskRegisterPage() {
                   <Label htmlFor="inquirySourceOther">Source details *</Label>
                   <Input
                     id="inquirySourceOther"
-                    className="mt-1 h-9"
+                    className="mt-1 h-11"
                     value={form.inquirySourceOther}
                     onChange={(e) => setForm((f) => ({ ...f, inquirySourceOther: e.target.value }))}
                     disabled={submitting}
@@ -949,7 +951,7 @@ function FrontDeskRegisterPage() {
                   type="number"
                   min={0}
                   step="0.01"
-                  className="mt-1 h-9"
+                  className="mt-1 h-11"
                   value={form.feeAmount}
                   onChange={(e) => setForm((f) => ({ ...f, feeAmount: e.target.value }))}
                   disabled={submitting}
@@ -971,7 +973,7 @@ function FrontDeskRegisterPage() {
                 <Label htmlFor="feeReceipt">Receipt / reference</Label>
                 <Input
                   id="feeReceipt"
-                  className="mt-1 h-9"
+                  className="mt-1 h-11"
                   value={form.feeReceipt}
                   onChange={(e) => setForm((f) => ({ ...f, feeReceipt: e.target.value }))}
                   disabled={submitting}
@@ -991,7 +993,7 @@ function FrontDeskRegisterPage() {
                 <Label htmlFor="feeNotes">Fee notes</Label>
                 <Input
                   id="feeNotes"
-                  className="mt-1 h-9"
+                  className="mt-1 h-11"
                   value={form.feeNotes}
                   onChange={(e) => setForm((f) => ({ ...f, feeNotes: e.target.value }))}
                   disabled={submitting}

@@ -4,12 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ErrorState,
   InlineFeedback,
+  LoadingRows,
   PageHeader,
   PageLoadState,
   Panel,
   StatCard,
-  portalErrorMessage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,11 +106,14 @@ function AdminWebsiteCms() {
 
       {overviewQ.isLoading ? (
         <PageLoadState title="Website" subtitle="Loading…">
-          <p className="text-sm text-muted-foreground">Please wait…</p>
+          <LoadingRows rows={5} />
         </PageLoadState>
       ) : null}
       {overviewQ.isError ? (
-        <ErrorState body={portalErrorMessage(overviewQ.error, "Could not load Website.")} />
+        <ErrorState
+          body={portalErrorMessage(overviewQ.error, "Could not load Website.")}
+          onRetry={() => void overviewQ.refetch()}
+        />
       ) : null}
 
       {overviewQ.data && !overviewQ.data.schemaReady ? (
@@ -191,7 +195,7 @@ function OverviewTab({ data }: { data: Awaited<ReturnType<typeof getCmsAdminOver
                 <div className="flex items-center gap-2">
                   {statusBadge(doc)}
                   {tab !== "overview" ? (
-                    <Button asChild size="sm" variant="ghost" className="h-8 px-2 text-xs">
+                    <Button asChild size="sm" variant="ghost" className="min-h-10 px-2 text-xs">
                       <Link to="/admin/website" search={{ tab }}>
                         Edit
                       </Link>
@@ -337,12 +341,17 @@ function DocumentEditorShell({
   if (docQ.isLoading || draft == null) {
     return (
       <PageLoadState title={title} subtitle="Loading…">
-        <p className="text-sm text-muted-foreground">Please wait…</p>
+        <LoadingRows rows={5} />
       </PageLoadState>
     );
   }
   if (docQ.isError) {
-    return <ErrorState body={portalErrorMessage(docQ.error, `Could not load ${title}.`)} />;
+    return (
+      <ErrorState
+        body={portalErrorMessage(docQ.error, `Could not load ${title}.`)}
+        onRetry={() => void docQ.refetch()}
+      />
+    );
   }
 
   return (
@@ -1059,11 +1068,14 @@ function AnnouncementsTab({ enabled }: { enabled: boolean }) {
       <Panel compact title="All announcements">
         {listQ.isLoading ? (
           <PageLoadState title="Announcements" subtitle="Loading…">
-            <p className="text-sm text-muted-foreground">Please wait…</p>
+            <LoadingRows rows={4} />
           </PageLoadState>
         ) : null}
         {listQ.isError ? (
-          <ErrorState body={portalErrorMessage(listQ.error, "Could not load announcements.")} />
+          <ErrorState
+            body={portalErrorMessage(listQ.error, "Could not load announcements.")}
+            onRetry={() => void listQ.refetch()}
+          />
         ) : null}
         <ul className="divide-y border-y border-border text-sm">
           {(listQ.data?.rows ?? []).map((row) => (
@@ -1161,8 +1173,14 @@ function PublishingTab({ enabled, onChanged }: { enabled: boolean; onChanged: ()
       {restoreErr ? <InlineFeedback kind="err">{restoreErr}</InlineFeedback> : null}
       {revQ.isLoading ? (
         <PageLoadState title="Revision history" subtitle="Loading…">
-          <p className="text-sm text-muted-foreground">Please wait…</p>
+          <LoadingRows rows={4} />
         </PageLoadState>
+      ) : null}
+      {revQ.isError ? (
+        <ErrorState
+          body={portalErrorMessage(revQ.error, "Could not load revision history.")}
+          onRetry={() => void revQ.refetch()}
+        />
       ) : null}
       <ul className="divide-y border-y border-border text-sm">
         {(revQ.data?.rows ?? []).map((row) => (

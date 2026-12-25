@@ -180,6 +180,20 @@ export async function requireModulePermission(
   assertModulePermission(session, module, minimum, actionLabel, loaded.matrix);
 }
 
+/** UI flags must match server mutate rights. Fail closed when the matrix is unavailable. */
+export async function sessionHasModulePermission(
+  session: TrustedSession,
+  module: BusinessModule,
+  minimum: PermissionLevel,
+): Promise<boolean> {
+  try {
+    await requireModulePermission(session, module, minimum);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Pass when the caller meets any of the listed module minimums.
  * Used for shared desk actions (e.g. tasks/appointments) that Admission Team

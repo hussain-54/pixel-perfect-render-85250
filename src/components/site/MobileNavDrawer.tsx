@@ -181,12 +181,39 @@ export function MobileNavDrawer({
               to={item.to}
               onClick={onClose}
               activeOptions={{ exact: item.to === "/" }}
-              activeProps={{ className: "bg-accent text-navy" }}
+              activeProps={{ className: "bg-accent text-navy", "aria-current": "page" }}
               className="block rounded-md px-3 py-3 text-[0.95rem] font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {item.label}
             </Link>
           ))}
+
+          <div className="mt-4 border-t border-border pt-3">
+            <p className="mb-2 px-3 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-royal">
+              Explore
+            </p>
+            <ul className="space-y-0.5">
+              {[
+                { to: "/universities" as const, label: "Universities" },
+                { to: "/programs" as const, label: "Programs" },
+                { to: "/scholarships" as const, label: "Scholarships" },
+                { to: "/student-visa" as const, label: "Student Visa" },
+                { to: "/blog" as const, label: "Blog" },
+                { to: "/resources" as const, label: "Resources" },
+              ].map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    {...(item.to === "/blog" ? { search: { category: "", q: "", page: 1 } } : {})}
+                    onClick={onClose}
+                    className="block rounded-md px-3 py-2.5 text-sm font-medium text-navy/90 transition-colors hover:bg-accent hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <div className="mt-5 border-t border-border pt-4">
             <p className="mb-2 px-3 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-royal">

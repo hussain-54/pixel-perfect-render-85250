@@ -1,0 +1,11 @@
+Start-Process harness PID 199336 started 2026-12-24 05:41:11 PKT.
+Alive at +12s. Dead by 05:42:32 PKT.
+Heartbeats: 8. stderr empty. meta.json absent. Lock remained.
+Public count during run dropped 140 -> 136.
+JPEG rewrite at 05:41:54 PKT:
+  consult-Pa3JauXz.jpg
+  dest-canada-CO5czpua.jpg
+  dest-finland-BYd_AAWn.jpg
+  dest-france-CQnTI-2r.jpg
+Vite stdout never flushed past the npm script header.
+.output/server/index.mjs absent.

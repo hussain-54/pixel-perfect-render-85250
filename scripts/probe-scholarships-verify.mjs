@@ -41,10 +41,7 @@ function loadEnv(path) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (!m) continue;
     let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
       v = v.slice(1, -1);
     }
     out[m[1]] = v;
@@ -59,11 +56,7 @@ function log(k, v) {
 const env = { ...loadEnv(".env"), ...process.env };
 const url = (env.VITE_SUPABASE_URL || env.SUPABASE_URL || "").replace(/\/$/, "");
 const anon = (env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || "").trim();
-const service = (
-  env.SUPABASE_SERVICE_ROLE_KEY ||
-  env.SUPABASE_SECRET_KEY ||
-  ""
-).trim();
+const service = (env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY || "").trim();
 const staffJwt = (
   env.STAGING_ADMIN_JWT ||
   env.STAGING_CONSULTANT_JWT ||
@@ -174,18 +167,15 @@ log(
 );
 
 // 4) Anon update must fail (use nil UUID)
-const anonUpdate = await rest(
-  "scholarships?id=eq.00000000-0000-0000-0000-000000000000",
-  {
-    method: "PATCH",
-    headers: {
-      ...anonHeaders,
-      "Content-Type": "application/json",
-      Prefer: "return=minimal",
-    },
-    body: { title: "PROBE_SHOULD_FAIL_ANON_UPDATE" },
+const anonUpdate = await rest("scholarships?id=eq.00000000-0000-0000-0000-000000000000", {
+  method: "PATCH",
+  headers: {
+    ...anonHeaders,
+    "Content-Type": "application/json",
+    Prefer: "return=minimal",
   },
-);
+  body: { title: "PROBE_SHOULD_FAIL_ANON_UPDATE" },
+});
 log("ANON_UPDATE_HTTP", anonUpdate.status);
 log(
   "ANON_UPDATE_DENIED",
@@ -215,7 +205,10 @@ if (service) {
   if (svc.status === 200) {
     try {
       const rows = JSON.parse(svcText);
-      log("SERVICE_SAMPLE_STATUS", Array.isArray(rows) && rows[0]?.status ? "present" : "empty_table");
+      log(
+        "SERVICE_SAMPLE_STATUS",
+        Array.isArray(rows) && rows[0]?.status ? "present" : "empty_table",
+      );
     } catch {
       log("SERVICE_SAMPLE_STATUS", "parse_error");
     }
@@ -224,10 +217,9 @@ if (service) {
   }
 
   for (const st of ["draft", "published", "archived"]) {
-    const r = await fetch(
-      `${url}/rest/v1/scholarships?select=id&status=eq.${st}&limit=0`,
-      { headers: { ...svcHeaders, Prefer: "count=exact" } },
-    );
+    const r = await fetch(`${url}/rest/v1/scholarships?select=id&status=eq.${st}&limit=0`, {
+      headers: { ...svcHeaders, Prefer: "count=exact" },
+    });
     const cr = r.headers.get("content-range") || "";
     log(`SERVICE_COUNT_${st.toUpperCase()}`, cr || `http_${r.status}`);
   }
@@ -244,10 +236,9 @@ if (staffJwt) {
     "Content-Type": "application/json",
     Prefer: "return=representation",
   };
-  const staffList = await fetch(
-    `${url}/rest/v1/scholarships?select=id,status&limit=5`,
-    { headers: staffHeaders },
-  );
+  const staffList = await fetch(`${url}/rest/v1/scholarships?select=id,status&limit=5`, {
+    headers: staffHeaders,
+  });
   const staffListText = await staffList.text();
   log("STAFF_SELECT_HTTP", staffList.status);
   if (staffList.status !== 200) {
@@ -338,7 +329,4 @@ log(
   "OVERALL_TABLE",
   anonSelect.status === 200 || hasScholarshipsDef ? "present" : "missing_or_blocked",
 );
-log(
-  "OVERALL_STAFF_CRUD",
-  staffJwt ? "attempted_see_STAFF_*" : "BLOCKED_no_staff_jwt",
-);
+log("OVERALL_STAFF_CRUD", staffJwt ? "attempted_see_STAFF_*" : "BLOCKED_no_staff_jwt");

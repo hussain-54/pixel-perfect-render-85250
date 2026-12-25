@@ -8,9 +8,9 @@ import {
   EmptyState,
   ErrorState,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import {
   LEADERBOARD_METRIC_LABELS,
   LEADERBOARD_METRICS,
@@ -44,7 +44,7 @@ function AdminLeaderboard() {
     if (text.includes("403") || text.toLowerCase().includes("permission")) {
       return <PermissionDenied body={text} />;
     }
-    return <ErrorState body={text} />;
+    return <ErrorState body={text} onRetry={() => void boardQ.refetch()} />;
   }
 
   const payload = boardQ.data;

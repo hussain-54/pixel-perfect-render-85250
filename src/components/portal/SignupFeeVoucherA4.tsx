@@ -1,5 +1,5 @@
 import { LogoMark } from "@/components/Logo";
-import { fmtDate } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
 import { siteContact } from "@/data/contact";
 import {
   SIGNUP_FEE_CATEGORY_LABEL,

@@ -24,13 +24,13 @@ import {
   StatCard,
   LiveBadge,
   TableWrap,
-  fmtDate,
   LoadingRows,
   ErrorState,
   EmptyState,
   PermissionDenied,
-  portalErrorMessage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useData } from "@/lib/useData";

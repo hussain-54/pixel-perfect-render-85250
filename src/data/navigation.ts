@@ -9,7 +9,6 @@
  * - Dedicated scholarship-type / study-level detail pages
  */
 import { destinations, topDestinations, programCategories, services } from "@/data/site";
-import { universities, scholarships } from "@/data/mock";
 
 export type AppPath =
   | "/"
@@ -159,13 +158,12 @@ export const universityMenu: { columns: MegaColumn[]; cta: MegaCta } = {
       })),
     },
     {
-      heading: "Featured Universities",
-      links: universities.slice(0, 8).map((u) => ({
-        label: u.name,
-        to: "/universities" as const,
-        search: { q: u.name },
-        description: `${u.city}, ${u.country}`,
-      })),
+      heading: "Browse",
+      links: [
+        { label: "All universities", to: "/universities" },
+        { label: "Programs", to: "/programs" },
+        { label: "Talk to a consultant", to: "/contact" },
+      ],
     },
   ],
   cta: {
@@ -190,12 +188,11 @@ export const scholarshipMenu: { columns: MegaColumn[]; cta: MegaCta } = {
       ],
     },
     {
-      heading: "Featured & Popular",
-      links: scholarships.slice(0, 8).map((s) => ({
-        label: s.name,
-        to: "/scholarships" as const,
-        description: `${s.country} · ${s.funding}`,
-      })),
+      heading: "Browse",
+      links: [
+        { label: "Published scholarships", to: "/scholarships" },
+        { label: "Talk to a consultant", to: "/contact" },
+      ],
     },
     {
       heading: "Quick Links",
@@ -347,27 +344,40 @@ export type SearchHit = {
   meta?: string;
 };
 
-/** Client-only search index over existing marketing data. */
-export function buildSearchIndex(): SearchHit[] {
+export type PublishedSearchCatalog = {
+  universities?: Array<{ name: string; city?: string | null; country?: string | null }>;
+  programs?: Array<{ name: string; universityName?: string | null }>;
+  scholarships?: Array<{ name: string; country?: string | null; funding?: string | null }>;
+};
+
+/** Client-only search index. Catalog hits come from published live data only. */
+export function buildSearchIndex(catalog: PublishedSearchCatalog = {}): SearchHit[] {
   const hits: SearchHit[] = [
-    ...universities.map((u) => ({
+    ...(catalog.universities ?? []).map((u) => ({
       label: u.name,
       group: "Universities" as const,
       to: "/universities" as const,
       search: { q: u.name },
-      meta: `${u.city}, ${u.country}`,
+      meta: [u.city, u.country].filter(Boolean).join(", "),
+    })),
+    ...(catalog.programs ?? []).map((p) => ({
+      label: p.name,
+      group: "Programs" as const,
+      to: "/programs" as const,
+      search: { q: p.name },
+      meta: p.universityName?.trim() || "Published program",
     })),
     ...programCategories.map((p) => ({
       label: p.name,
       group: "Programs" as const,
       to: "/programs" as const,
-      meta: `${p.count} programs`,
+      meta: p.examples,
     })),
-    ...scholarships.map((s) => ({
+    ...(catalog.scholarships ?? []).map((s) => ({
       label: s.name,
       group: "Scholarships" as const,
       to: "/scholarships" as const,
-      meta: `${s.country} · ${s.funding}`,
+      meta: [s.country, s.funding].filter(Boolean).join(" · "),
     })),
     ...destinations.map((d) => ({
       label: d.name,
@@ -380,7 +390,7 @@ export function buildSearchIndex(): SearchHit[] {
       label: "Guides & insights",
       group: "Resources",
       to: "/resources",
-      meta: "Articles and checklists",
+      meta: "Consultation topics",
     },
     {
       label: "Success Stories",
@@ -392,10 +402,15 @@ export function buildSearchIndex(): SearchHit[] {
   return hits;
 }
 
-export function filterSearch(query: string, limit = 12): SearchHit[] {
+export function filterSearch(
+  query: string,
+  limit = 12,
+  catalog: PublishedSearchCatalog = {},
+): SearchHit[] {
   const q = query.trim().toLowerCase();
-  if (!q) return buildSearchIndex().slice(0, limit);
-  return buildSearchIndex()
+  const index = buildSearchIndex(catalog);
+  if (!q) return index.slice(0, limit);
+  return index
     .filter(
       (h) =>
         h.label.toLowerCase().includes(q) ||

@@ -128,7 +128,7 @@ export function Header({ cmsHeader, cmsNav }: HeaderProps = {}) {
                 activeOptions={{ exact: item.to === "/" }}
                 onClick={closeMenus}
                 className={navItemClass}
-                activeProps={{ className: "bg-accent/80 text-navy" }}
+                activeProps={{ className: "bg-accent/80 text-navy", "aria-current": "page" }}
               >
                 {item.label}
               </Link>
@@ -141,7 +141,7 @@ export function Header({ cmsHeader, cmsNav }: HeaderProps = {}) {
               onOpenChange={(next) => {
                 setSearchOpen(next);
               }}
-              className="hidden 2xl:inline-flex"
+              className="hidden xl:inline-flex"
             />
 
             {showWhatsApp ? (
@@ -150,7 +150,7 @@ export function Header({ cmsHeader, cmsNav }: HeaderProps = {}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  "gr-whatsapp-help hidden h-10 items-center gap-1.5 rounded-md border border-[#25D366]/35 bg-[#25D366]/10 px-2.5 text-sm font-semibold text-[#128C7E] transition-[background-color,transform,box-shadow] duration-200",
+                  "gr-whatsapp-help hidden h-11 items-center gap-1.5 rounded-md border border-[#25D366]/35 bg-[#25D366]/10 px-2.5 text-sm font-semibold text-[#128C7E] transition-[background-color,transform,box-shadow] duration-200",
                   "hover:bg-[#25D366] hover:text-white hover:shadow-sm",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-1",
                   "motion-reduce:transition-none motion-reduce:hover:transform-none",
@@ -167,7 +167,7 @@ export function Header({ cmsHeader, cmsNav }: HeaderProps = {}) {
               asChild
               variant="default"
               size="sm"
-              className="hidden h-10 shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex xl:px-4"
+              className="hidden h-11 shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex xl:px-4"
             >
               {ctaIsHash ? (
                 <Link to="/" hash={FREE_CONSULTATION_HASH} onClick={closeMenus}>
@@ -188,7 +188,7 @@ export function Header({ cmsHeader, cmsNav }: HeaderProps = {}) {
               to="/sign-in"
               search={{}}
               onClick={closeMenus}
-              className="hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-3 text-sm font-medium text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
+              className="hidden h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-3 text-sm font-medium text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
             >
               <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden />
               Sign In

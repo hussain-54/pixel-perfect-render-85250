@@ -7,9 +7,9 @@ import {
   EmptyState,
   ErrorState,
   LoadingRows,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/lib/useData";
 import { shouldOfferMarkAsRead } from "@/lib/notification-rules";
@@ -96,38 +96,43 @@ function StudentNotifications() {
         <ul className="space-y-2">
           {notifQ.data.map((n) => (
             <li key={n.id}>
-              <button
-                type="button"
+              <div
                 className={cn(
-                  "w-full rounded-md border border-border px-3 py-3 text-left transition-colors hover:bg-accent/40 focus:outline-none focus:ring-2 focus:ring-ring",
+                  "rounded-md border border-border transition-colors hover:bg-accent/40",
                   !n.read && "border-navy/25 bg-navy/[0.03]",
                 )}
-                onClick={() => void openNotification(n)}
-                aria-label={`${n.title}${n.read ? "" : ", unread"}`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-medium text-navy">{n.title}</p>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">{n.time}</span>
-                </div>
-                {n.body ? (
-                  <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{n.body}</p>
-                ) : null}
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    {n.read ? "Read" : "Unread"}
-                  </span>
-                  {n.linkPath?.startsWith("/student/") ? (
-                    <span className="text-[11px] text-royal">Open related page</span>
+                <button
+                  type="button"
+                  className="w-full cursor-pointer rounded-md px-3 py-3 text-left focus:outline-none focus:ring-2 focus:ring-ring"
+                  onClick={() => void openNotification(n)}
+                  aria-label={`${n.title}${n.read ? "" : ", unread"}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-medium text-navy">{n.title}</p>
+                    <span className="shrink-0 text-[11px] text-muted-foreground">{n.time}</span>
+                  </div>
+                  {n.body ? (
+                    <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{n.body}</p>
                   ) : null}
-                  {shouldOfferMarkAsRead(n) ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      {n.read ? "Read" : "Unread"}
+                    </span>
+                    {n.linkPath?.startsWith("/student/") ? (
+                      <span className="text-[11px] text-royal">Open related page</span>
+                    ) : null}
+                  </div>
+                </button>
+                {shouldOfferMarkAsRead(n) ? (
+                  <div className="px-3 pb-3">
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
                       className="h-7 px-2 text-[11px]"
                       disabled={markM.isPending && busyId === n.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
+                      onClick={() => {
                         setBusyId(n.id);
                         setErr(null);
                         markM.mutate(n.id);
@@ -135,9 +140,9 @@ function StudentNotifications() {
                     >
                       {markM.isPending && busyId === n.id ? "Saving…" : "Mark read"}
                     </Button>
-                  ) : null}
-                </div>
-              </button>
+                  </div>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

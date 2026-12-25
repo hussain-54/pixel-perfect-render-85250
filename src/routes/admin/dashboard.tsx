@@ -21,9 +21,9 @@ import {
   EmptyState,
   ErrorState,
   PermissionDenied,
-  fmtDate,
-  portalErrorMessage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Input } from "@/components/ui/input";
 import { useData } from "@/lib/useData";
 import { getAdminOpsOverview } from "@/services";
@@ -189,9 +189,6 @@ function AdminDashboard() {
             <Link to="/admin/finance" className="font-semibold text-royal hover:underline">
               Finance →
             </Link>
-            <Link to="/staff/applications" className="font-semibold text-royal hover:underline">
-              Handover / apps desk →
-            </Link>
           </div>
         </Panel>
 
@@ -223,12 +220,7 @@ function AdminDashboard() {
                   className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2 first:border-0 first:pt-0"
                 >
                   <div>
-                    <Link
-                      to="/staff/students/$studentId"
-                      params={{ studentId: s.id }}
-                      search={{ tab: "assessment" }}
-                      className="font-semibold text-navy hover:underline"
-                    >
+                    <Link to="/admin/students" className="font-semibold text-navy hover:underline">
                       {s.name}
                     </Link>
                     <p className="text-xs text-muted-foreground">

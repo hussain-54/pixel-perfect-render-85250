@@ -10,10 +10,10 @@ import {
   Panel,
   PermissionDenied,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -228,8 +228,8 @@ function FrontDeskIntakeListContent() {
     },
   });
 
-  const rows = listQ.data?.rows ?? [];
-  const feeRequests = feeReqQ.data?.rows ?? [];
+  const rows = useMemo(() => listQ.data?.rows ?? [], [listQ.data?.rows]);
+  const feeRequests = useMemo(() => feeReqQ.data?.rows ?? [], [feeReqQ.data?.rows]);
   const statusCounts = useMemo(
     () => countIntakeStatusFilters({ rows, feeRequests }),
     [rows, feeRequests],
@@ -347,7 +347,7 @@ function FrontDeskIntakeListContent() {
                 <Label htmlFor="fd-search">Search</Label>
                 <Input
                   id="fd-search"
-                  className="mt-1 h-9"
+                  className="mt-1 h-11"
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
@@ -360,7 +360,7 @@ function FrontDeskIntakeListContent() {
                 <Label htmlFor="fd-sort">Sort by</Label>
                 <select
                   id="fd-sort"
-                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  className="field-control mt-1 w-full"
                   value={sortKey}
                   onChange={(e) => setSortKey(e.target.value as SortKey)}
                 >
@@ -382,7 +382,7 @@ function FrontDeskIntakeListContent() {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-7 px-2 text-xs"
+                    className="h-10 min-h-10 px-3 text-xs"
                     onClick={() => selectStatusFilter("all")}
                   >
                     Clear filter
@@ -642,7 +642,7 @@ function FrontDeskIntakeListContent() {
                             <div className="space-y-1.5">
                               <StatusBadge status="Pending" />
                               <select
-                                className="flex h-8 w-full max-w-[11rem] rounded-md border border-input bg-background px-2 text-xs"
+                                className="field-control w-full max-w-[11rem] bg-background text-xs"
                                 disabled={assignM.isPending}
                                 value=""
                                 onChange={(e) => {

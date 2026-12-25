@@ -5,13 +5,13 @@ import {
   LoadingRows,
   EmptyState,
   ErrorState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useData } from "@/lib/useData";
-import { getApplications, lookupStudent } from "@/services";
+import { getApplications } from "@/services";
 
 export const Route = createFileRoute("/admin/applications")({
   component: AdminApplications,
@@ -37,7 +37,7 @@ function AdminApplications() {
       {appsQ.isLoading ? (
         <LoadingRows />
       ) : appsQ.isError ? (
-        <ErrorState body={portalErrorMessage(appsQ.error)} />
+        <ErrorState body={portalErrorMessage(appsQ.error)} onRetry={() => void appsQ.refetch()} />
       ) : !appsQ.data?.length ? (
         <EmptyState title="No applications" body="No university applications in scope yet." />
       ) : (
@@ -56,9 +56,7 @@ function AdminApplications() {
             {appsQ.data.map((a) => (
               <tr key={a.id}>
                 <td>{a.id}</td>
-                <td className="font-medium text-navy">
-                  {a.studentName ?? lookupStudent(a.studentId)?.name ?? "—"}
-                </td>
+                <td className="font-medium text-navy">{a.studentName ?? "—"}</td>
                 <td>{a.university}</td>
                 <td>{a.program}</td>
                 <td>{a.intake}</td>

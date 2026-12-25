@@ -11,7 +11,11 @@ import {
   requireTrustedSession,
   type TrustedSession,
 } from "@/server/portal-auth";
-import { denyFrontDeskConsultantWorkflows, requireModulePermission } from "@/server/staff-access";
+import {
+  denyFrontDeskConsultantWorkflows,
+  requireModulePermission,
+  sessionHasModulePermission,
+} from "@/server/staff-access";
 import type { Application, ApplicationStatus, Student } from "@/types";
 import {
   APPLICATION_PIPELINE_STAGES,
@@ -203,7 +207,7 @@ export const portalGetApplicationsPipeline = createServerFn({ method: "GET" })
           rows,
           counts,
           students: students.map((s) => ({ id: s.id, name: s.name, caseId: s.caseId })),
-          canCreate: true,
+          canCreate: await sessionHasModulePermission(session, "admissions", 2),
         };
       }
 
@@ -262,7 +266,7 @@ export const portalGetApplicationsPipeline = createServerFn({ method: "GET" })
         rows,
         counts,
         students: students.map((s) => ({ id: s.id, name: s.name, caseId: s.caseId })),
-        canCreate: session.role === "consultant" || rolesAtLeastAdmin(session.role),
+        canCreate: await sessionHasModulePermission(session, "admissions", 2),
       };
     } catch (error) {
       toError(error);

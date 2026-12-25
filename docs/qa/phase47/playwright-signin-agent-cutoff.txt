@@ -1,0 +1,4 @@
+Agent-hosted sign-in smoke started 2026-12-24 05:45:17 PKT.
+The shell returned after about 45s with tool exit 0.
+PW_SIGNIN_EXIT was not printed.
+This interrupted attempt is not a smoke result.

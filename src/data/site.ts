@@ -226,30 +226,26 @@ export const europeanDestinations: Destination[] = EUROPEAN_FEATURED_NAMES.map((
 });
 
 export const programCategories = [
-  { name: "Business & Management", count: 1240, examples: "MBA, Finance, Marketing, Supply Chain" },
+  { name: "Business & Management", examples: "MBA, Finance, Marketing, Supply Chain" },
   {
     name: "Computer Science & IT",
-    count: 980,
     examples: "Software Engineering, Cyber Security, Cloud",
   },
-  { name: "Engineering", count: 860, examples: "Mechanical, Civil, Electrical, Robotics" },
+  { name: "Engineering", examples: "Mechanical, Civil, Electrical, Robotics" },
   {
     name: "Medicine & Health Sciences",
-    count: 540,
     examples: "MBBS, Public Health, Nursing, Pharmacy",
   },
   {
     name: "Social Sciences",
-    count: 610,
     examples: "Psychology, Economics, International Relations",
   },
-  { name: "Arts & Design", count: 320, examples: "Architecture, Graphic Design, Film" },
+  { name: "Arts & Design", examples: "Architecture, Graphic Design, Film" },
   {
     name: "Hospitality & Tourism",
-    count: 210,
     examples: "Hotel Management, Events, Culinary Arts",
   },
-  { name: "Data Science & AI", count: 450, examples: "Machine Learning, Analytics, Robotics AI" },
+  { name: "Data Science & AI", examples: "Machine Learning, Analytics, Robotics AI" },
 ];
 
 export const services = [
@@ -320,7 +316,7 @@ export const howItWorks = [
 export const whyUs = [
   {
     title: "Direct university partnerships",
-    body: "Official representation with 2,000+ institutions across 26+ countries.",
+    body: "Official representation with 2,000+ institutions across 30+ countries.",
   },
   {
     title: "SECP Registered",
@@ -459,8 +455,8 @@ export const resources = [
 /** Primary Global Roots company statistics. */
 export const stats = [
   { value: "2,000+", label: "Universities" },
-  { value: "26+", label: "Countries" },
-  { value: "250+", label: "Students Guided" },
+  { value: "30+", label: "Countries" },
+  { value: "500+", label: "Students Guided" },
   { value: "SECP", label: "Registered" },
 ];
 

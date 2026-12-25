@@ -1,0 +1,14 @@
+
+Running 43 tests using 1 worker
+
+  ok  1 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/dashboard (11.9s)
+  ok  2 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/students (7.3s)
+  ok  3 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/appointments (6.6s)
+  ok  4 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/applications (6.9s)
+  ok  5 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/documents (6.8s)
+  ok  6 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/finance (9.1s)
+  ok  7 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/banking (7.5s)
+  ok  8 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/hr (8.0s)
+  ok  9 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/marketing (8.0s)
+  ok 10 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/website (9.1s)
+  x  11 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/blog (8.4s)

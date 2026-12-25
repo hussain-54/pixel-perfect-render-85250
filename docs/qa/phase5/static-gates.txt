@@ -1,0 +1,15 @@
+Phase 5 static gates — 2026-12-24
+
+npx tsc --noEmit
+TSC_EXIT=0
+Recheck after dashboard duplicate-link removal: TSC_EXIT=0
+
+npm run lint
+First run LINT_EXIT=1 (prettier on finance.tsx, dashboard.tsx, and Phase 4.7 harness/trace files)
+After Prettier on those files: LINT_EXIT=0
+Final recheck: LINT_EXIT=0
+
+npm test
+124 files, 678/678 tests
+TEST_EXIT=0
+Phase 5 targeted recheck: phase5-security-regression 6/6

@@ -1540,7 +1540,7 @@ export async function buildStudentWorkspaceFromDb(
     offersVisa,
     canEdit,
     canAddNote: canEdit || canOperateAdmissions,
-    canCreateApplication: canEdit || canOperateAdmissions,
+    canCreateApplication: canOperateAdmissions,
     canManageAdmissionHandover: canOperateAdmissions,
     ...(isAdmissionDesk
       ? { workbenchKind: "admission" as const }

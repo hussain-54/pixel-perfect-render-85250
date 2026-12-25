@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ErrorState, LoadingRows, PermissionDenied, portalErrorMessage } from "@/components/common";
+import { ErrorState, LoadingRows, PermissionDenied } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import {
   BUSINESS_MODULE_LABELS,
@@ -142,7 +143,7 @@ export function AdminPermissionMatrix() {
         <header>
           <h2 className="text-lg font-semibold text-navy">Role permissions</h2>
         </header>
-        <ErrorState body={message} />
+        <ErrorState body={message} onRetry={() => void matrixQ.refetch()} />
       </section>
     );
   }
@@ -153,7 +154,7 @@ export function AdminPermissionMatrix() {
         <header>
           <h2 className="text-lg font-semibold text-navy">Role permissions</h2>
         </header>
-        <ErrorState body="Permission matrix unavailable." />
+        <ErrorState body="Permission matrix unavailable." onRetry={() => void matrixQ.refetch()} />
       </section>
     );
   }

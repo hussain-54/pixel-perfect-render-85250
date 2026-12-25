@@ -1,0 +1,503 @@
+{
+  "config": {
+    "argv": [
+      "D:\\node.exe",
+      "C:\\Users\\Black Scorpion\\Downloads\\pixel-perfect-render-85250-main\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "e2e/auth/sign-in.spec.ts",
+      "--project=chromium",
+      "--list"
+    ],
+    "configFile": "C:\\Users\\Black Scorpion\\Downloads\\pixel-perfect-render-85250-main\\playwright.config.ts",
+    "rootDir": "C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/Black Scorpion/Downloads/pixel-perfect-render-85250-main/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Black Scorpion\\Downloads\\pixel-perfect-render-85250-main\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "chromium",
+        "testDir": "C:\\Users\\Black Scorpion\\Downloads\\pixel-perfect-render-85250-main\\e2e",
+        "snapshotDir": "C:\\Users\\Black Scorpion\\Downloads\\pixel-perfect-render-85250-main\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3000",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 15000,
+          "navigationTimeout": 45000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "channel": "chrome"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "C:\\Users\\Black Scorpion\\Downloads\\pixel-perfect-render-85250-main\\docs\\qa\\phase46\\playwright-report-smoke"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\Black Scorpion\\Downloads\\pixel-perfect-render-85250-main\\docs\\qa\\phase46\\playwright-chromium.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npx vite --host 127.0.0.1 --port 3000",
+      "url": "http://127.0.0.1:3000/sign-in",
+      "reuseExistingServer": true,
+      "timeout": 180000
+    }
+  },
+  "suites": [
+    {
+      "title": "auth\\sign-in.spec.ts",
+      "file": "auth/sign-in.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Auth routes load",
+          "file": "auth/sign-in.spec.ts",
+          "line": 7,
+          "column": 6,
+          "specs": [
+            {
+              "title": "loads /sign-in",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-d3a5fedfc5769a94f86a",
+              "file": "auth/sign-in.spec.ts",
+              "line": 9,
+              "column": 5
+            },
+            {
+              "title": "loads /sign-up",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-672cd45407d7d7240c06",
+              "file": "auth/sign-in.spec.ts",
+              "line": 9,
+              "column": 5
+            },
+            {
+              "title": "loads /forgot-password",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-561551a15b29262365d6",
+              "file": "auth/sign-in.spec.ts",
+              "line": 9,
+              "column": 5
+            },
+            {
+              "title": "loads /reset-password",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-4e19399e33dafb8996ea",
+              "file": "auth/sign-in.spec.ts",
+              "line": 9,
+              "column": 5
+            },
+            {
+              "title": "loads /change-password",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-abfa777f342b773f4f15",
+              "file": "auth/sign-in.spec.ts",
+              "line": 9,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "Sign-in validation and flows",
+          "file": "auth/sign-in.spec.ts",
+          "line": 17,
+          "column": 6,
+          "specs": [
+            {
+              "title": "empty submit shows field errors",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-166f7a46e7066eaf6f11",
+              "file": "auth/sign-in.spec.ts",
+              "line": 18,
+              "column": 3
+            },
+            {
+              "title": "invalid email shows validation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-9781ee06475d2d90f29d",
+              "file": "auth/sign-in.spec.ts",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "incorrect password shows error",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-9e0c5b658400bf4220f3",
+              "file": "auth/sign-in.spec.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "demo student login lands on student dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-f287785a851f513ce578",
+              "file": "auth/sign-in.spec.ts",
+              "line": 45,
+              "column": 3
+            },
+            {
+              "title": "demo consultant login lands on staff dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-e94d71509b49a6c15a40",
+              "file": "auth/sign-in.spec.ts",
+              "line": 50,
+              "column": 3
+            },
+            {
+              "title": "demo admin login lands on admin dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-6d98794a4d53787d1956",
+              "file": "auth/sign-in.spec.ts",
+              "line": 55,
+              "column": 3
+            },
+            {
+              "title": "session persists after refresh",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-b06e0e85c32e59781076",
+              "file": "auth/sign-in.spec.ts",
+              "line": 60,
+              "column": 3
+            },
+            {
+              "title": "logout returns to public/auth surface",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-f0db17aec13dd42ee423",
+              "file": "auth/sign-in.spec.ts",
+              "line": 67,
+              "column": 3
+            },
+            {
+              "title": "unauthenticated student portal redirects to sign-in",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-54c70c67d3626d972504",
+              "file": "auth/sign-in.spec.ts",
+              "line": 72,
+              "column": 3
+            },
+            {
+              "title": "unauthenticated staff portal redirects to sign-in",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-0441af4ab5bd86b31acc",
+              "file": "auth/sign-in.spec.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "unauthenticated admin portal redirects to sign-in",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "69d4de2b2c4466803729-73553cf95daff0a62e6c",
+              "file": "auth/sign-in.spec.ts",
+              "line": 82,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-24T00:48:18.281Z",
+    "duration": 446.663,
+    "expected": 0,
+    "skipped": 16,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

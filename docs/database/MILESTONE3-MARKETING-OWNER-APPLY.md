@@ -5,9 +5,9 @@
 
 ## Migrations (forward-only, apply in order)
 
-| File | Depends on |
-|------|------------|
-| `supabase/migrations/20261012050000_milestone3_digital_marketing.sql` | M1 consultation / profiles / `business_role` enum patterns |
+| File                                                                          | Depends on                                                                    |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `supabase/migrations/20261012050000_milestone3_digital_marketing.sql`         | M1 consultation / profiles / `business_role` enum patterns                    |
 | `supabase/migrations/20261012051000_milestone3_marketing_archive_history.sql` | `20261012050000` (`marketing_campaigns`, `consultation_requests.campaign_id`) |
 
 ## What they add

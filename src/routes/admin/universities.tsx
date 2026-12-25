@@ -9,9 +9,9 @@ import {
   ErrorState,
   Panel,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,11 +95,15 @@ function AdminUniversities() {
     if (text.includes("403") || text.toLowerCase().includes("permission")) {
       return <PermissionDenied body={text} />;
     }
-    return <ErrorState body={text} />;
+    return <ErrorState body={text} onRetry={() => void listQ.refetch()} />;
   }
 
   const data = listQ.data;
-  if (!data) return <ErrorState body="University catalog unavailable." />;
+  if (!data) {
+    return (
+      <ErrorState body="University catalog unavailable." onRetry={() => void listQ.refetch()} />
+    );
+  }
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   const loadIntoForm = (u: University) => {

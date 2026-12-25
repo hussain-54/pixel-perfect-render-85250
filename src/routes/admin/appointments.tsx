@@ -2,16 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   PageHeader,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
   ErrorState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useData } from "@/lib/useData";
-import { getAppointments, lookupStudent, lookupConsultant } from "@/services";
+import { getAppointments } from "@/services";
 
 export const Route = createFileRoute("/admin/appointments")({
   component: AdminAppointments,
@@ -27,7 +27,7 @@ function AdminAppointments() {
       {apptsQ.isLoading ? (
         <LoadingRows />
       ) : apptsQ.isError ? (
-        <ErrorState body={portalErrorMessage(apptsQ.error)} />
+        <ErrorState body={portalErrorMessage(apptsQ.error)} onRetry={() => void apptsQ.refetch()} />
       ) : !rows.length ? (
         <EmptyState title="No appointments" body="No counselling appointments scheduled yet." />
       ) : (
@@ -47,10 +47,8 @@ function AdminAppointments() {
                 <td>
                   {fmtDate(a.date)} · {a.time}
                 </td>
-                <td className="font-medium text-navy">
-                  {a.studentName ?? lookupStudent(a.studentId)?.name ?? "—"}
-                </td>
-                <td>{a.consultantName ?? lookupConsultant(a.consultantId)?.name ?? "—"}</td>
+                <td className="font-medium text-navy">{a.studentName ?? "—"}</td>
+                <td>{a.consultantName ?? "—"}</td>
                 <td>{a.type}</td>
                 <td>
                   <StatusBadge status={a.status} />

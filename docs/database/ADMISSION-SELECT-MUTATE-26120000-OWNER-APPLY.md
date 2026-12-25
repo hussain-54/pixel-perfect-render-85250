@@ -32,13 +32,13 @@ Review the pending migration list before confirming. Do **not** force-push or re
 
 ## Post-apply JWT proof
 
-| Actor | Check | Expect |
-|---|---|---|
-| Admission Team | SELECT student after handover `submitted` | allow |
-| Admission Team | mutate / app INSERT while still `submitted` | deny |
-| Admission Team | accept handover → `to_owner_id` = self → mutate | allow |
-| Front Desk | `verify_signup_fee_and_activate` | deny |
-| Counsellor | students not assigned to them | deny |
+| Actor          | Check                                           | Expect |
+| -------------- | ----------------------------------------------- | ------ |
+| Admission Team | SELECT student after handover `submitted`       | allow  |
+| Admission Team | mutate / app INSERT while still `submitted`     | deny   |
+| Admission Team | accept handover → `to_owner_id` = self → mutate | allow  |
+| Front Desk     | `verify_signup_fee_and_activate`                | deny   |
+| Counsellor     | students not assigned to them                   | deny   |
 
 ## Production
 

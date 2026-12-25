@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Initials, fmtDate } from "@/components/common";
+import { Initials } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
 import { StatusBadge } from "@/components/StatusBadge";
 import { siteContact } from "@/data/contact";
 import { FREE_CONSULTATION_HASH } from "@/data/navigation";
@@ -16,8 +17,13 @@ import type { University, Scholarship } from "@/types";
 import { cn } from "@/lib/utils";
 
 /** Honest disclosure for mock/sample catalogue listings (not a live CMS inventory). */
-export function CatalogueSampleNotice({ kind }: { kind: "universities" | "scholarships" }) {
-  const label = kind === "universities" ? "university" : "scholarship";
+export function CatalogueSampleNotice({
+  kind,
+}: {
+  kind: "universities" | "scholarships" | "programs";
+}) {
+  const label =
+    kind === "universities" ? "university" : kind === "programs" ? "program" : "scholarship";
   return (
     <p
       role="note"

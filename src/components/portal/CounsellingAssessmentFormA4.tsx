@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/Logo";
-import { fmtDate } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
 import { displayOrBlank } from "@/lib/registration-form-a4";
 import type { StudentAssessmentRecord } from "@/types/student-profile";
 

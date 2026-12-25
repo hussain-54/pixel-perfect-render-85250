@@ -138,6 +138,13 @@ export function specialtyOnlyPathAllowed(
     return canViewModule(businessRole, module);
   }
 
+  // Digital Manager Leads is not a specialty module path, but nav exposes it
+  // when digital_marketing View is granted.
+  if (path === "/staff/leads" || path.startsWith("/staff/leads/")) {
+    if (matrix) return canViewModuleInMatrix(matrix, businessRole, "digital_marketing");
+    return canViewModule(businessRole, "digital_marketing");
+  }
+
   // Deny counsellor CRM / FD paths for specialty-only desks.
   return false;
 }

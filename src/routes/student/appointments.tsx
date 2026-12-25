@@ -5,14 +5,14 @@ import {
   PageHeader,
   PageLoadState,
   TableWrap,
-  fmtDate,
   ErrorState,
   LoadingRows,
   EmptyState,
-  portalErrorMessage,
   Panel,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -164,7 +164,7 @@ function StudentAppointments() {
               </Label>
               <select
                 id="appt-duration"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                className="field-control"
                 value={durationMinutes}
                 onChange={(ev) => setDurationMinutes(Number(ev.target.value))}
                 disabled={bookM.isPending}
@@ -214,6 +214,11 @@ function StudentAppointments() {
 
       {apptsQ.isLoading ? (
         <LoadingRows />
+      ) : apptsQ.isError ? (
+        <ErrorState
+          body={portalErrorMessage(apptsQ.error, "Could not load your appointments.")}
+          onRetry={() => void apptsQ.refetch()}
+        />
       ) : !rows.length ? (
         <EmptyState
           title="No appointments"

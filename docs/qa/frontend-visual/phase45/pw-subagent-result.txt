@@ -1,0 +1,20 @@
+command: npx playwright test --project=chromium
+mode: A (Vite on http://127.0.0.1:3000)
+PLAYWRIGHT_BROWSERS_PATH: C:\Users\Black Scorpion\AppData\Local\ms-playwright
+workers: 1
+
+Earlier subagent result: INCOMPLETE. Full-suite attempts were cut off before a reporter summary.
+
+Follow-up run: 2026-12-23T00:12:42+05:00 to 2026-12-23T00:31:45+05:00
+duration_ms: 1144686
+discovered: 156
+ok: 144
+failed: 0
+skipped: 12
+count_source: per-test list lines in playwright-chromium.txt
+trailing_summary_line: not captured
+html_report: not persisted
+shell_exit_code: 0
+
+Skipped tests were not treated as passed.
+Phase 4 baseline 144 / 0 / 12 matches these list lines.

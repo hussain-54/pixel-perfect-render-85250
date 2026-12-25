@@ -10,10 +10,10 @@ import {
   PermissionDenied,
   StatCard,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -134,11 +134,15 @@ export function MarketingModulePage() {
     if (text.includes("403") || text.toLowerCase().includes("permission")) {
       return <PermissionDenied body={text} />;
     }
-    return <ErrorState body={text} />;
+    return <ErrorState body={text} onRetry={() => void overviewQ.refetch()} />;
   }
 
   const data = overviewQ.data;
-  if (!data) return <ErrorState body="Marketing overview unavailable." />;
+  if (!data) {
+    return (
+      <ErrorState body="Marketing overview unavailable." onRetry={() => void overviewQ.refetch()} />
+    );
+  }
 
   const totalInquiries = data.campaigns.reduce((n, c) => n + c.inquiries, 0);
   const registeredKnown = data.campaigns.every((c) => c.registeredStudents !== null);
@@ -186,7 +190,7 @@ export function MarketingModulePage() {
               onChange={(e) => setForm((f) => ({ ...f, channel: e.target.value }))}
             />
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={form.status}
               disabled={!data.canMutate}
               onChange={(e) =>
@@ -246,7 +250,7 @@ export function MarketingModulePage() {
         <Panel title="Attribute inquiry to campaign">
           <div className="grid gap-2 text-sm">
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={attr.consultationRequestId}
               onChange={(e) => {
                 setAttr((f) => ({ ...f, consultationRequestId: e.target.value }));
@@ -261,7 +265,7 @@ export function MarketingModulePage() {
               ))}
             </select>
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={attr.campaignId}
               onChange={(e) => setAttr((f) => ({ ...f, campaignId: e.target.value }))}
             >
@@ -454,7 +458,10 @@ export function MarketingModulePage() {
         ) : historyQ.isLoading ? (
           <LoadingRows rows={3} />
         ) : historyQ.isError ? (
-          <ErrorState body={portalErrorMessage(historyQ.error)} />
+          <ErrorState
+            body={portalErrorMessage(historyQ.error)}
+            onRetry={() => void historyQ.refetch()}
+          />
         ) : !historyQ.data?.history.length ? (
           <EmptyState title="No history yet" body="Changes appear after re-attribution." />
         ) : (

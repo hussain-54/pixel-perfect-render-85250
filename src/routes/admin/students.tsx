@@ -3,14 +3,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   PageHeader,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
   ErrorState,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
+import { StatusBadge } from "@/components/StatusBadge";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/lib/useData";
@@ -67,7 +68,9 @@ function AdminStudents() {
 
       {view.kind === "permission" ? <PermissionDenied body={view.message} /> : null}
 
-      {view.kind === "error" ? <ErrorState body={view.message} /> : null}
+      {view.kind === "error" ? (
+        <ErrorState body={view.message} onRetry={() => void studentsQ.refetch()} />
+      ) : null}
 
       {view.kind === "empty" ? (
         <EmptyState title="No students" body="No active students match this roster yet." />
@@ -75,28 +78,36 @@ function AdminStudents() {
 
       {view.kind === "rows" ? (
         <>
-          <TableWrap>
+          <TableWrap compact>
             <thead>
               <tr>
                 <th>Case</th>
                 <th>Name</th>
-                <th>Destination</th>
-                <th>Intake</th>
-                <th>Consultant</th>
+                <th className="hidden md:table-cell">Destination</th>
+                <th className="hidden lg:table-cell">Intake</th>
+                <th className="hidden xl:table-cell">Consultant</th>
                 <th>Stage</th>
-                <th>Last activity</th>
+                <th className="hidden sm:table-cell">Last activity</th>
               </tr>
             </thead>
             <tbody>
               {view.result.rows.map((s) => (
                 <tr key={s.id}>
                   <td>{s.caseId}</td>
-                  <td className="font-medium text-navy">{s.name}</td>
-                  <td>{s.destination}</td>
-                  <td>{s.intake}</td>
-                  <td>{s.consultantName || "—"}</td>
-                  <td>{s.stageLabel}</td>
-                  <td>{fmtDate(s.lastActivity)}</td>
+                  <td className="font-medium text-navy">
+                    <span className="block">{s.name}</span>
+                    <span className="mt-0.5 block text-xs font-normal text-muted-foreground md:hidden">
+                      {s.destination}
+                      {s.intake ? ` · ${s.intake}` : ""}
+                    </span>
+                  </td>
+                  <td className="hidden md:table-cell">{s.destination}</td>
+                  <td className="hidden lg:table-cell">{s.intake}</td>
+                  <td className="hidden xl:table-cell">{s.consultantName || "—"}</td>
+                  <td>
+                    <StatusBadge status={s.stageLabel} />
+                  </td>
+                  <td className="hidden sm:table-cell">{fmtDate(s.lastActivity)}</td>
                 </tr>
               ))}
             </tbody>

@@ -7,10 +7,7 @@ function loadEnv(path) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (!m) continue;
     let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
       v = v.slice(1, -1);
     }
     out[m[1]] = v;
@@ -34,8 +31,7 @@ console.log(`OPENAPI_HAS_REGISTERED_BY=${/registered_by/.test(text)}`);
 try {
   const j = JSON.parse(text);
   const props =
-    j?.definitions?.students?.properties ||
-    j?.components?.schemas?.students?.properties;
+    j?.definitions?.students?.properties || j?.components?.schemas?.students?.properties;
   if (props) {
     console.log(
       `STUDENTS_PROPS_HAS_REGISTERED_BY=${Object.prototype.hasOwnProperty.call(props, "registered_by")}`,

@@ -3,13 +3,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   EmptyState,
   ErrorState,
+  FilterToolbar,
   LoadingRows,
   PageHeader,
   PageLoadState,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { downloadBase64File } from "@/lib/export-formats";
@@ -24,9 +25,6 @@ import {
   type ActivityFilters,
   type ActivityTone,
 } from "@/types/activity-ops";
-
-const selectClass =
-  "flex h-11 w-full rounded-md border border-input bg-white px-3 text-sm text-navy";
 
 const toneClass: Record<ActivityTone, string> = {
   success: "border-success/40 bg-success-soft/40",
@@ -102,7 +100,7 @@ export function ActivityAuditLog() {
     }
     return (
       <PageLoadState title={activityTitle}>
-        <ErrorState body={msg} />
+        <ErrorState body={msg} onRetry={() => void listQ.refetch()} />
       </PageLoadState>
     );
   }
@@ -134,8 +132,8 @@ export function ActivityAuditLog() {
         }
       />
 
-      <div className="mb-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <FilterToolbar className="mb-4 items-end">
+        <label className="min-w-[9rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Date from
           <Input
             type="date"
@@ -147,7 +145,7 @@ export function ActivityAuditLog() {
             }}
           />
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label className="min-w-[9rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Date to
           <Input
             type="date"
@@ -159,10 +157,10 @@ export function ActivityAuditLog() {
             }}
           />
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label className="min-w-[9rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Action type
           <select
-            className={cn(selectClass, "mt-1")}
+            className="field-control mt-1 w-full bg-white"
             value={actionType}
             onChange={(e) => {
               setActionType(e.target.value as ActivityActionFilter);
@@ -176,10 +174,10 @@ export function ActivityAuditLog() {
             ))}
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label className="min-w-[9rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Student
           <select
-            className={cn(selectClass, "mt-1")}
+            className="field-control mt-1 w-full bg-white"
             value={studentId}
             onChange={(e) => {
               setStudentId(e.target.value);
@@ -195,10 +193,10 @@ export function ActivityAuditLog() {
             ))}
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label className="min-w-[9rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Application
           <select
-            className={cn(selectClass, "mt-1")}
+            className="field-control mt-1 w-full bg-white"
             value={applicationId}
             onChange={(e) => {
               setApplicationId(e.target.value);
@@ -215,7 +213,7 @@ export function ActivityAuditLog() {
               ))}
           </select>
         </label>
-      </div>
+      </FilterToolbar>
 
       <Input
         className="mb-4 max-w-xl"

@@ -8,9 +8,7 @@ function loadEnv(filePath) {
   for (const line of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
     const m = line.match(/^([^#=]+)=(.*)$/);
     if (!m) continue;
-    out[m[1].trim()] = m[2]
-      .trim()
-      .replace(/^["']|["']$/g, "");
+    out[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, "");
   }
   return out;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ErrorState, LoadingRows, portalErrorMessage } from "@/components/common";
+import { ErrorState, LoadingRows } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { fetchDocumentPreview, issueDocumentPreview } from "@/services";
 
@@ -31,15 +32,15 @@ export function DocumentSecurePreview({
 
   useEffect(() => {
     setError(null);
-    if (objectUrl) {
-      URL.revokeObjectURL(objectUrl);
-      setObjectUrl(null);
-    }
     setMimeType(null);
     setExpiresAt(null);
-    if (!hasPrivateFile) return;
+    if (!hasPrivateFile) {
+      setObjectUrl(null);
+      return;
+    }
 
     let cancelled = false;
+    let blobUrl: string | null = null;
     (async () => {
       setLoading(true);
       try {
@@ -59,7 +60,8 @@ export function DocumentSecurePreview({
         const bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
         const blob = new Blob([bytes], { type: payload.mimeType });
-        setObjectUrl(URL.createObjectURL(blob));
+        blobUrl = URL.createObjectURL(blob);
+        setObjectUrl(blobUrl);
         setMimeType(payload.mimeType);
         setExpiresAt(payload.expiresAt);
       } catch (err) {
@@ -71,6 +73,7 @@ export function DocumentSecurePreview({
 
     return () => {
       cancelled = true;
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
   }, [documentId, hasPrivateFile, refreshKey]);
 

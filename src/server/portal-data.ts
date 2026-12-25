@@ -424,6 +424,8 @@ export const portalGetAppointments = createServerFn({ method: "GET" })
         if (session.role === "student") {
           // Client studentId is ignored for authorization — profile link only.
           ownStudent = await resolveOwnStudentDb(client, session);
+          const { assertStudentPortalActivated } = await import("@/server/student-portal-gate");
+          await assertStudentPortalActivated(client, ownStudent.id);
           studentFilter = ownStudent.id;
         } else if (data.studentId?.trim()) {
           await assertStudentVisibleDb(client, session, data.studentId.trim());
@@ -496,7 +498,18 @@ export const portalGetAppointments = createServerFn({ method: "GET" })
         assertStudentVisible(session, data.studentId);
         rows = rows.filter((a) => a.studentId === data.studentId);
       }
-      return crmListOrEmpty(session.source, rows);
+      const { attachStudentNames, studentNameByIdFromRows } =
+        await import("@/lib/crm-display-names");
+      const consultantNameById = new Map(db.consultants.map((c) => [c.id, c.name]));
+      return crmListOrEmpty(
+        session.source,
+        attachStudentNames(rows, studentNameByIdFromRows(filterStudentsForSession(session))).map(
+          (row) => ({
+            ...row,
+            consultantName: consultantNameById.get(row.consultantId) ?? row.consultantName,
+          }),
+        ),
+      );
     } catch (error) {
       toError(error);
     }
@@ -715,6 +728,8 @@ export const portalGetDocuments = createServerFn({ method: "GET" })
         let visibleStudentIds: string[] = [];
         if (session.role === "student") {
           const own = await resolveOwnStudentDb(client, session);
+          const { assertStudentPortalActivated } = await import("@/server/student-portal-gate");
+          await assertStudentPortalActivated(client, own.id);
           ownStudentId = own.id;
         } else {
           denyFrontDeskConsultantWorkflows(session, "document lists");
@@ -792,6 +807,8 @@ export const portalGetApplications = createServerFn({ method: "GET" })
         let visibleStudentIds: string[] = [];
         if (session.role === "student") {
           const own = await resolveOwnStudentDb(client, session);
+          const { assertStudentPortalActivated } = await import("@/server/student-portal-gate");
+          await assertStudentPortalActivated(client, own.id);
           ownStudentId = own.id;
         } else {
           denyFrontDeskConsultantWorkflows(session, "application lists");

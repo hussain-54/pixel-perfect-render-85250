@@ -3,14 +3,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Search } from "lucide-react";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { CtaBand, CatalogueSampleNotice } from "@/components/site/blocks";
-import {
-  FilterSelect,
-  EmptyState,
-  LoadingRows,
-  ErrorState,
-  portalErrorMessage,
-} from "@/components/common";
+import { FilterSelect, EmptyState, LoadingRows, ErrorState } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import type { CatalogListFilters } from "@/lib/catalog-rules";
 import { listPublishedPrograms } from "@/services";
@@ -32,7 +28,7 @@ function Page() {
   const [level, setLevel] = useState("");
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["programs", "public", q, level, page],
     queryFn: () => {
       const filters: CatalogListFilters = { page, pageSize: 24 };
@@ -53,8 +49,8 @@ function Page() {
         title="Programs and fields of study"
         body="Browse partner programs from our live catalog. Confirm fit, intake and fees with a Global Roots consultant."
       />
-      <section className="container-page section-y">
-        {data?.source === "demo" ? <CatalogueSampleNotice kind="universities" /> : null}
+      <Reveal as="section" section className="container-page section-y">
+        {data?.source === "demo" ? <CatalogueSampleNotice kind="programs" /> : null}
         {data?.source === "unavailable" ? (
           <p
             role="note"
@@ -96,7 +92,7 @@ function Page() {
         {isLoading ? (
           <LoadingRows rows={6} />
         ) : isError ? (
-          <ErrorState body={portalErrorMessage(error)} />
+          <ErrorState body={portalErrorMessage(error)} onRetry={() => void refetch()} />
         ) : rows.length === 0 ? (
           <EmptyState
             title="No programs"
@@ -108,9 +104,9 @@ function Page() {
           />
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {rows.map((p) => (
-                <article key={p.id} className="panel flex flex-col p-5">
+                <StaggerItem key={p.id} as="article" className="panel flex flex-col p-5">
                   <h2 className="font-sans text-[0.95rem] font-semibold text-navy">{p.name}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{p.universityName}</p>
                   <p className="mt-3 text-sm text-foreground/80">
@@ -126,9 +122,9 @@ function Page() {
                   >
                     Enquire <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                </article>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
             {totalPages > 1 ? (
               <div className="mt-8 flex flex-wrap items-center gap-2">
                 <Button
@@ -154,7 +150,7 @@ function Page() {
             ) : null}
           </>
         )}
-      </section>
+      </Reveal>
       <CtaBand />
     </SiteLayout>
   );

@@ -1,0 +1,62 @@
+[
+    {
+        "Source":  "src\\assets\\consult.jpg",
+        "Hashed":  ".output\\public\\assets\\consult-Pa3JauXz.jpg",
+        "HashedExists":  true,
+        "SrcBytes":  124492,
+        "SrcMagic":  "FF D8 FF",
+        "SrcWxH":  "176x144",
+        "SrcReadOnly":  false,
+        "FilenameAscii":  true,
+        "HashedBytes":  124492,
+        "HashedMatchesSource":  true,
+        "CopyItemMatch":  true,
+        "CopyItemError":  "",
+        "NodeCopy":  "NODE_COPY_MATCH"
+    },
+    {
+        "Source":  "src\\assets\\dest-canada.jpg",
+        "Hashed":  ".output\\public\\assets\\dest-canada-CO5czpua.jpg",
+        "HashedExists":  true,
+        "SrcBytes":  125114,
+        "SrcMagic":  "FF D8 FF",
+        "SrcWxH":  "66x252",
+        "SrcReadOnly":  false,
+        "FilenameAscii":  true,
+        "HashedBytes":  125114,
+        "HashedMatchesSource":  true,
+        "CopyItemMatch":  true,
+        "CopyItemError":  "",
+        "NodeCopy":  "NODE_COPY_MATCH"
+    },
+    {
+        "Source":  "src\\assets\\dest-finland.jpg",
+        "Hashed":  ".output\\public\\assets\\dest-finland-BYd_AAWn.jpg",
+        "HashedExists":  true,
+        "SrcBytes":  127668,
+        "SrcMagic":  "FF D8 FF",
+        "SrcWxH":  "0x192",
+        "SrcReadOnly":  false,
+        "FilenameAscii":  true,
+        "HashedBytes":  127668,
+        "HashedMatchesSource":  true,
+        "CopyItemMatch":  true,
+        "CopyItemError":  "",
+        "NodeCopy":  "NODE_COPY_MATCH"
+    },
+    {
+        "Source":  "src\\assets\\dest-france.jpg",
+        "Hashed":  ".output\\public\\assets\\dest-france-CQnTI-2r.jpg",
+        "HashedExists":  true,
+        "SrcBytes":  123517,
+        "SrcMagic":  "FF D8 FF",
+        "SrcWxH":  "0x192",
+        "SrcReadOnly":  false,
+        "FilenameAscii":  true,
+        "HashedBytes":  123517,
+        "HashedMatchesSource":  true,
+        "CopyItemMatch":  true,
+        "CopyItemError":  "",
+        "NodeCopy":  "NODE_COPY_MATCH"
+    }
+]

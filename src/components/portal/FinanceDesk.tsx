@@ -7,14 +7,16 @@ import {
   InlineFeedback,
   PageHeader,
   PageLoadState,
+  LoadingRows,
   Panel,
   PortalPage,
   PermissionDenied,
   StatCard,
   StatGrid,
   TableWrap,
-  portalErrorMessage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
+import { StatusBadge } from "@/components/StatusBadge";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,11 +98,14 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
 
   const busy = saveMut.isPending || postMut.isPending || reverseMut.isPending;
   const actionError = saveMut.error || postMut.error || reverseMut.error;
+  const [reverseTarget, setReverseTarget] = useState<FinanceDeskEntry | null>(null);
+  const [reverseReason, setReverseReason] = useState("");
+  const [postTarget, setPostTarget] = useState<FinanceDeskEntry | null>(null);
 
   if (deskQ.isLoading) {
     return (
       <PageLoadState title="Banking & Finance" subtitle="Loading desk…">
-        <p className="text-sm text-muted-foreground">Loading the books…</p>
+        <LoadingRows rows={5} />
       </PageLoadState>
     );
   }
@@ -121,7 +126,7 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
     return (
       <div className="space-y-4">
         <PageHeader title="Banking & Finance" subtitle="Could not load the finance desk." />
-        <ErrorState body={portalErrorMessage(deskQ.error)} />
+        <ErrorState body={portalErrorMessage(deskQ.error)} onRetry={() => void deskQ.refetch()} />
       </div>
     );
   }
@@ -235,6 +240,79 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
         </p>
       ) : null}
 
+      {postTarget ? (
+        <Panel compact title={`Post ${postTarget.title}`}>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Posting updates the office ledger. It does not verify student fees. Posted rows can
+            later be reversed with a reason; they are not deleted.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="navy"
+              disabled={busy}
+              onClick={() => {
+                postMut.mutate(postTarget.id, {
+                  onSuccess: () => setPostTarget(null),
+                });
+              }}
+            >
+              Confirm post
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => setPostTarget(null)}>
+              Cancel
+            </Button>
+          </div>
+        </Panel>
+      ) : null}
+
+      {reverseTarget ? (
+        <Panel compact title={`Reverse ${reverseTarget.title}`}>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Reversal keeps the original posted row and writes a reversing ledger entry. It does not
+            delete history.
+          </p>
+          <Input
+            placeholder="Reversal reason (min 3 characters)"
+            value={reverseReason}
+            onChange={(e) => setReverseReason(e.target.value)}
+          />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="navy"
+              disabled={busy || reverseReason.trim().length < 3}
+              onClick={() => {
+                reverseMut.mutate(
+                  { id: reverseTarget.id, reason: reverseReason.trim() },
+                  {
+                    onSuccess: () => {
+                      setReverseTarget(null);
+                      setReverseReason("");
+                    },
+                  },
+                );
+              }}
+            >
+              Confirm reversal
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setReverseTarget(null);
+                setReverseReason("");
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </Panel>
+      ) : null}
+
       {entries.length > 0 ? (
         <Panel compact title={`${entries.length} record${entries.length === 1 ? "" : "s"}`}>
           <TableWrap>
@@ -254,9 +332,17 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
                   <td className="text-muted-foreground">{entry.kind}</td>
                   <td className="tabular-nums">{formatPkr(entry.amount)}</td>
                   <td>
-                    {entry.status}
-                    {entry.detail.state ? ` · ${String(entry.detail.state)}` : ""}
-                    {entry.detail.external === false ? " · not filed" : ""}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge status={entry.status} />
+                      {entry.detail.state ? (
+                        <span className="text-xs text-muted-foreground">
+                          {String(entry.detail.state)}
+                        </span>
+                      ) : null}
+                      {entry.detail.external === false ? (
+                        <span className="text-xs text-muted-foreground">not filed</span>
+                      ) : null}
+                    </div>
                   </td>
                   <td>
                     <div className="flex flex-wrap gap-1">
@@ -265,9 +351,8 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
                           type="button"
                           size="sm"
                           variant="navy"
-                          className="h-8"
                           disabled={busy}
-                          onClick={() => postMut.mutate(entry.id)}
+                          onClick={() => setPostTarget(entry)}
                         >
                           Post
                         </Button>
@@ -277,13 +362,10 @@ export function FinanceDesk({ tab, onTabChange, staffShell = false, basePath }: 
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="h-8"
                           disabled={busy}
                           onClick={() => {
-                            const reason = window.prompt("Reason for the reversal");
-                            if (reason?.trim()) {
-                              reverseMut.mutate({ id: entry.id, reason: reason.trim() });
-                            }
+                            setReverseTarget(entry);
+                            setReverseReason("");
                           }}
                         >
                           Reverse
@@ -548,7 +630,7 @@ function EntryForm({
           <Label htmlFor="fd-kind">Kind</Label>
           <select
             id="fd-kind"
-            className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="field-control w-full"
             value={kind}
             onChange={(e) => set("kind", e.target.value)}
           >
@@ -604,7 +686,7 @@ function EntryForm({
             <Label htmlFor="fd-bill">Fee / invoice row</Label>
             <select
               id="fd-bill"
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="field-control w-full"
               required={kind !== "receipt"}
               value={form.billId || ""}
               onChange={(e) => set("billId", e.target.value)}
@@ -624,7 +706,7 @@ function EntryForm({
             <Label htmlFor="fd-fund">Received into</Label>
             <select
               id="fd-fund"
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="field-control w-full"
               value={form.fund || "bank"}
               onChange={(e) => set("fund", e.target.value)}
             >
@@ -739,7 +821,7 @@ function EntryForm({
             <select
               id="fd-parent"
               required
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="field-control w-full"
               value={form.parentId || ""}
               onChange={(e) => set("parentId", e.target.value)}
             >

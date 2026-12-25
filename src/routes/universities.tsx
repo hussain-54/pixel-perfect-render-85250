@@ -4,14 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Search } from "lucide-react";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { UniversityCard, CtaBand, CatalogueSampleNotice } from "@/components/site/blocks";
-import {
-  FilterSelect,
-  EmptyState,
-  LoadingRows,
-  ErrorState,
-  portalErrorMessage,
-} from "@/components/common";
+import { FilterSelect, EmptyState, LoadingRows, ErrorState } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import type { CatalogListFilters } from "@/lib/catalog-rules";
 import { listPublishedUniversities } from "@/services";
@@ -35,7 +31,7 @@ function Page() {
   const [level, setLevel] = useState("");
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["universities", "public", q, country, level, page],
     queryFn: () => {
       const filters: CatalogListFilters = { page, pageSize: 24 };
@@ -57,7 +53,7 @@ function Page() {
         title="Find your university"
         body="Search partner listings and filter by what matters to you — then confirm options with a consultant."
       />
-      <section className="container-page section-y">
+      <Reveal as="section" section className="container-page section-y">
         {data?.source === "demo" ? <CatalogueSampleNotice kind="universities" /> : null}
         {data?.source === "unavailable" ? (
           <p
@@ -107,7 +103,7 @@ function Page() {
         {isLoading ? (
           <LoadingRows rows={6} />
         ) : isError ? (
-          <ErrorState body={portalErrorMessage(error)} />
+          <ErrorState body={portalErrorMessage(error)} onRetry={() => void refetch()} />
         ) : all.length === 0 ? (
           <EmptyState
             title="No universities"
@@ -119,11 +115,13 @@ function Page() {
           />
         ) : (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+            <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
               {all.map((u) => (
-                <UniversityCard key={u.id} u={u} />
+                <StaggerItem key={u.id}>
+                  <UniversityCard u={u} />
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
             {totalPages > 1 ? (
               <div className="mt-8 flex flex-wrap items-center gap-2">
                 <Button
@@ -149,7 +147,7 @@ function Page() {
             ) : null}
           </>
         )}
-      </section>
+      </Reveal>
       <CtaBand />
     </SiteLayout>
   );

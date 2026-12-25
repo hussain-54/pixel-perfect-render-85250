@@ -20,10 +20,7 @@ function loadEnv(path) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (!m) continue;
     let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
       v = v.slice(1, -1);
     }
     out[m[1]] = v;
@@ -84,8 +81,7 @@ async function rpc(name, headers = anonHeaders, body = {}) {
 
 function classifyRpc(res) {
   const missing =
-    res.status === 404 ||
-    /could not find|PGRST202|does not exist|schema cache/i.test(res.text);
+    res.status === 404 || /could not find|PGRST202|does not exist|schema cache/i.test(res.text);
   const denied =
     res.status === 401 ||
     res.status === 403 ||
@@ -130,17 +126,67 @@ if (!grantsFnPresent) {
 // Role credentials (JWT preferred; email/password optional)
 // ---------------------------------------------------------------------------
 const ROLE_SPECS = [
-  { id: "student", jwt: "STAGING_STUDENT_JWT", email: "STAGING_STUDENT_EMAIL", password: "STAGING_STUDENT_PASSWORD" },
-  { id: "front_desk", jwt: "STAGING_FD_JWT", email: "STAGING_FD_EMAIL", password: "STAGING_FD_PASSWORD" },
-  { id: "counsellor", jwt: "STAGING_CONSULTANT_JWT", email: "STAGING_COUNSELLOR_EMAIL", password: "STAGING_COUNSELLOR_PASSWORD" },
-  { id: "admission", jwt: "STAGING_ADMISSION_JWT", email: "STAGING_ADMISSION_EMAIL", password: "STAGING_ADMISSION_PASSWORD" },
-  { id: "accounts", jwt: "STAGING_ACC_JWT", email: "STAGING_ACCOUNTS_EMAIL", password: "STAGING_ACCOUNTS_PASSWORD" },
+  {
+    id: "student",
+    jwt: "STAGING_STUDENT_JWT",
+    email: "STAGING_STUDENT_EMAIL",
+    password: "STAGING_STUDENT_PASSWORD",
+  },
+  {
+    id: "front_desk",
+    jwt: "STAGING_FD_JWT",
+    email: "STAGING_FD_EMAIL",
+    password: "STAGING_FD_PASSWORD",
+  },
+  {
+    id: "counsellor",
+    jwt: "STAGING_CONSULTANT_JWT",
+    email: "STAGING_COUNSELLOR_EMAIL",
+    password: "STAGING_COUNSELLOR_PASSWORD",
+  },
+  {
+    id: "admission",
+    jwt: "STAGING_ADMISSION_JWT",
+    email: "STAGING_ADMISSION_EMAIL",
+    password: "STAGING_ADMISSION_PASSWORD",
+  },
+  {
+    id: "accounts",
+    jwt: "STAGING_ACC_JWT",
+    email: "STAGING_ACCOUNTS_EMAIL",
+    password: "STAGING_ACCOUNTS_PASSWORD",
+  },
   { id: "hr", jwt: "STAGING_HR_JWT", email: "STAGING_HR_EMAIL", password: "STAGING_HR_PASSWORD" },
-  { id: "marketing", jwt: "STAGING_MKT_JWT", email: "STAGING_MKT_EMAIL", password: "STAGING_MKT_PASSWORD" },
-  { id: "ops", jwt: "STAGING_OPS_JWT", email: "STAGING_OPS_EMAIL", password: "STAGING_OPS_PASSWORD" },
-  { id: "manager", jwt: "STAGING_MANAGER_JWT", email: "STAGING_MANAGER_EMAIL", password: "STAGING_MANAGER_PASSWORD" },
-  { id: "admin", jwt: "STAGING_ADMIN_JWT", email: "STAGING_ADMIN_EMAIL", password: "STAGING_ADMIN_PASSWORD" },
-  { id: "super_admin", jwt: "STAGING_SUPERADMIN_JWT", email: "STAGING_SUPERADMIN_EMAIL", password: "STAGING_SUPERADMIN_PASSWORD" },
+  {
+    id: "marketing",
+    jwt: "STAGING_MKT_JWT",
+    email: "STAGING_MKT_EMAIL",
+    password: "STAGING_MKT_PASSWORD",
+  },
+  {
+    id: "ops",
+    jwt: "STAGING_OPS_JWT",
+    email: "STAGING_OPS_EMAIL",
+    password: "STAGING_OPS_PASSWORD",
+  },
+  {
+    id: "manager",
+    jwt: "STAGING_MANAGER_JWT",
+    email: "STAGING_MANAGER_EMAIL",
+    password: "STAGING_MANAGER_PASSWORD",
+  },
+  {
+    id: "admin",
+    jwt: "STAGING_ADMIN_JWT",
+    email: "STAGING_ADMIN_EMAIL",
+    password: "STAGING_ADMIN_PASSWORD",
+  },
+  {
+    id: "super_admin",
+    jwt: "STAGING_SUPERADMIN_JWT",
+    email: "STAGING_SUPERADMIN_EMAIL",
+    password: "STAGING_SUPERADMIN_PASSWORD",
+  },
 ];
 
 async function signIn(email, password) {
@@ -208,10 +254,7 @@ const authTokenForMutate =
   "";
 
 if (authTokenForMutate) {
-  const authMutate = await rpc(
-    "can_mutate_scholarships_catalog",
-    authHeaders(authTokenForMutate),
-  );
+  const authMutate = await rpc("can_mutate_scholarships_catalog", authHeaders(authTokenForMutate));
   const authClass = classifyRpc(authMutate);
   log("MUTATE_FN_AUTH_HTTP", authMutate.status);
   log("MUTATE_FN_AUTH_CLASS", authClass);
@@ -232,10 +275,7 @@ if (authTokenForMutate) {
 } else {
   log("MUTATE_FN_AUTH", "BLOCKED_no_authenticated_session");
   log("ITEM2_AUTH_CAN_EXECUTE_MUTATE_FN", "BLOCKED");
-  log(
-    "ITEM2_ANON_DENY_AND_AUTH_ALLOW",
-    grantsAnonDeny ? "BLOCKED_auth_half" : verdict(false),
-  );
+  log("ITEM2_ANON_DENY_AND_AUTH_ALLOW", grantsAnonDeny ? "BLOCKED_auth_half" : verdict(false));
 }
 
 // ---------------------------------------------------------------------------
@@ -252,14 +292,11 @@ log(
   verdict(anonInsert.status === 401 || anonInsert.status === 403),
 );
 
-const anonUpdate = await rest(
-  "scholarships?id=eq.00000000-0000-0000-0000-000000000000",
-  {
-    method: "PATCH",
-    headers: { ...anonHeaders, Prefer: "return=minimal" },
-    body: { title: "PROBE_ANON_UPDATE_SHOULD_FAIL" },
-  },
-);
+const anonUpdate = await rest("scholarships?id=eq.00000000-0000-0000-0000-000000000000", {
+  method: "PATCH",
+  headers: { ...anonHeaders, Prefer: "return=minimal" },
+  body: { title: "PROBE_ANON_UPDATE_SHOULD_FAIL" },
+});
 const anonUpdateDenied =
   anonUpdate.status === 401 ||
   anonUpdate.status === 403 ||
@@ -268,13 +305,10 @@ const anonUpdateDenied =
 log("SCHOLARSHIP_ANON_UPDATE_HTTP", anonUpdate.status);
 log("SCHOLARSHIP_ANON_UPDATE_DENIED", verdict(anonUpdateDenied));
 
-const anonDelete = await rest(
-  "scholarships?id=eq.00000000-0000-0000-0000-000000000000",
-  {
-    method: "DELETE",
-    headers: { ...anonHeaders, Prefer: "return=minimal" },
-  },
-);
+const anonDelete = await rest("scholarships?id=eq.00000000-0000-0000-0000-000000000000", {
+  method: "DELETE",
+  headers: { ...anonHeaders, Prefer: "return=minimal" },
+});
 const anonDeleteDenied =
   anonDelete.status === 401 ||
   anonDelete.status === 403 ||
@@ -306,7 +340,15 @@ log(
 );
 
 // Unauthorized role: counsellor/FD/student attempting insert (if sessions exist)
-const unauthorizedRoles = ["student", "front_desk", "counsellor", "accounts", "hr", "marketing", "ops"];
+const unauthorizedRoles = [
+  "student",
+  "front_desk",
+  "counsellor",
+  "accounts",
+  "hr",
+  "marketing",
+  "ops",
+];
 let unauthorizedMutateResults = [];
 for (const rid of unauthorizedRoles) {
   const tok = sessions[rid]?.token;
@@ -328,14 +370,11 @@ for (const rid of unauthorizedRoles) {
   log(`SCHOLARSHIP_UNAUTH_INSERT_${rid.toUpperCase()}_DENIED`, verdict(denied));
 }
 const unauthAttempted = unauthorizedMutateResults.filter((r) => r.http !== undefined);
-const unauthAllDenied =
-  unauthAttempted.length > 0 && unauthAttempted.every((r) => r.denied);
+const unauthAllDenied = unauthAttempted.length > 0 && unauthAttempted.every((r) => r.denied);
 log(
   "ITEM3_ANON_UNAUTHORIZED_MUTATION_PROBES",
   unauthAttempted.length === 0
-    ? verdict(
-        (anonInsert.status === 401 || anonInsert.status === 403) && anonUpdateDenied,
-      )
+    ? verdict((anonInsert.status === 401 || anonInsert.status === 403) && anonUpdateDenied)
       ? "PASS_anon_only_roles_BLOCKED"
       : "FAIL"
     : verdict(
@@ -397,9 +436,7 @@ if (adminTok) {
     log("CATALOG_ADMIN_UNI_DELETE_HTTP", del.status);
     const deleteOk = del.status === 200 || del.status === 204;
     const privilegeDenied =
-      del.status === 401 ||
-      del.status === 403 ||
-      /permission denied|42501/i.test(delText);
+      del.status === 401 || del.status === 403 || /permission denied|42501/i.test(delText);
     log(
       "ITEM4B_CATALOG_DELETE_GRANTS_16040000",
       deleteOk
@@ -481,10 +518,7 @@ async function studentsOther(token, otherId) {
 
 const readyRoles = ROLE_SPECS.filter((s) => sessions[s.id]?.status === "ready");
 log("ROLE_MATRIX_READY_COUNT", readyRoles.length);
-log(
-  "ROLE_MATRIX_READY_IDS",
-  readyRoles.map((s) => s.id).join(",") || "none",
-);
+log("ROLE_MATRIX_READY_IDS", readyRoles.map((s) => s.id).join(",") || "none");
 
 const profileByRole = {};
 for (const spec of readyRoles) {
@@ -495,10 +529,7 @@ for (const spec of readyRoles) {
     `http_${p.status}_app_${p.role || "null"}_biz_${p.business || "null"}`,
   );
   const stu = await studentsSample(sessions[spec.id].token);
-  log(
-    `MATRIX_${spec.id.toUpperCase()}_STUDENTS_SAMPLE`,
-    `http_${stu.status}_count_${stu.count}`,
-  );
+  log(`MATRIX_${spec.id.toUpperCase()}_STUDENTS_SAMPLE`, `http_${stu.status}_count_${stu.count}`);
 }
 
 // Cross-student: if student session + another student id from admin listing
@@ -559,9 +590,7 @@ for (const spec of readyRoles) {
     continue;
   }
   const appOk = exp.app.includes(p.role);
-  const bizOk =
-    exp.biz.includes(p.business) ||
-    (p.business === null && exp.biz.includes(null));
+  const bizOk = exp.biz.includes(p.business) || (p.business === null && exp.biz.includes(null));
   const ok = appOk && bizOk;
   if (ok) matrixRoleOk += 1;
   else matrixRoleFail += 1;

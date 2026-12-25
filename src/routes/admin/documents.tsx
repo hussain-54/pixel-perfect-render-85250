@@ -2,17 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   PageHeader,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
   ErrorState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
-import { isActionRequired } from "@/components/portal/ActionRequiredDocs";
+import { isActionRequired } from "@/lib/action-required-docs";
 import { useData } from "@/lib/useData";
-import { getDocuments, lookupStudent } from "@/services";
+import { getDocuments } from "@/services";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/documents")({
@@ -28,7 +28,7 @@ function AdminDocuments() {
       {docsQ.isLoading ? (
         <LoadingRows />
       ) : docsQ.isError ? (
-        <ErrorState body={portalErrorMessage(docsQ.error)} />
+        <ErrorState body={portalErrorMessage(docsQ.error)} onRetry={() => void docsQ.refetch()} />
       ) : !docsQ.data?.length ? (
         <EmptyState title="No documents" body="No student documents in scope yet." />
       ) : (
@@ -46,9 +46,7 @@ function AdminDocuments() {
           <tbody>
             {docsQ.data.map((d) => (
               <tr key={d.id} className={cn(isActionRequired(d) && "bg-warning-soft/50")}>
-                <td className="font-medium text-navy">
-                  {d.studentName ?? lookupStudent(d.studentId)?.name ?? "—"}
-                </td>
+                <td className="font-medium text-navy">{d.studentName ?? "—"}</td>
                 <td>{d.name}</td>
                 <td>{d.category}</td>
                 <td>{fmtDate(d.uploaded)}</td>

@@ -1,0 +1,10 @@
+WMI launch 2026-12-24 05:39:34 PKT
+WMI_RETURN=0 PID=198124
+Harness started: docs/qa/phase47/build-2026-12-24T00-39-36-346Z
+Heartbeats observed: 2
+At 05:40:43 PKT: WMI cmd dead, lock still present (PID 198892), meta.json absent
+No Application/System events since 05:39
+No new node.exe crash dump
+JPEG files were not rewritten by this short run; last rewrite remains 05:36:20 from the interrupted agent harness
+.output/server/index.mjs absent
+schtasks /Create earlier failed: Access is denied

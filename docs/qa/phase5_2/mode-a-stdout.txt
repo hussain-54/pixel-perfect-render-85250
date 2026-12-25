@@ -1,0 +1,159 @@
+
+  VITE v8.3.8  ready in 10480 ms
+
+  ➜  Local:   http://127.0.0.1:3000/
+3:33:27 PM [vite] (client) hmr update /src/styles.css?direct
+3:33:28 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/route.tsx, /src/routes/student/route.tsx, /src/routes/staff/route.tsx, /src/routes/admin/finance.tsx, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx and 60 more
+3:33:28 PM [vite] (ssr) page reload src/server/portal-data.ts
+3:33:29 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/route.tsx, /src/routes/student/route.tsx, /src/routes/staff/route.tsx, /src/routes/admin/finance.tsx, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx and 60 more
+3:33:29 PM [vite] (ssr) page reload src/server/portal-data.ts
+3:33:29 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/route.tsx, /src/routes/student/route.tsx, /src/routes/staff/route.tsx, /src/routes/admin/finance.tsx, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx and 60 more
+3:33:29 PM [vite] (ssr) page reload src/server/portal-data.ts
+3:33:30 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/route.tsx, /src/routes/student/route.tsx, /src/routes/staff/route.tsx, /src/routes/admin/finance.tsx, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx and 60 more
+3:33:30 PM [vite] (ssr) page reload src/server/portal-data.ts
+3:33:30 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:30 PM [vite] (ssr) page reload src/server/portal-documents.ts
+3:33:31 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:31 PM [vite] (ssr) page reload src/server/portal-documents.ts
+3:33:31 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:31 PM [vite] (ssr) page reload src/server/portal-intake.ts
+3:33:32 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:32 PM [vite] (ssr) page reload src/server/portal-intake.ts
+3:33:33 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:33 PM [vite] (ssr) page reload src/server/portal-front-desk.ts
+3:33:36 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:36 PM [vite] (ssr) page reload src/server/portal-finance-desk.ts
+3:33:36 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:36 PM [vite] (ssr) page reload src/server/portal-finance-desk.ts
+3:33:36 PM [vite] (client) hmr update /src/styles.css?direct
+3:33:36 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:36 PM [vite] (ssr) page reload src/server/portal-applications.ts
+3:33:36 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:36 PM [vite] (ssr) page reload src/server/portal-officer.ts
+3:33:37 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:37 PM [vite] (ssr) page reload src/server/portal-officer.ts
+3:33:37 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:37 PM [vite] (ssr) page reload src/server/portal-applications.ts
+3:33:38 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:38 PM [vite] (ssr) page reload src/server/portal-finance-desk.ts
+3:33:38 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:38 PM [vite] (ssr) page reload src/server/portal-finance-desk.ts
+3:33:38 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:38 PM [vite] (ssr) page reload src/server/portal-officer.ts
+3:33:38 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:38 PM [vite] (ssr) page reload src/server/portal-applications.ts
+3:33:39 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:39 PM [vite] (ssr) page reload src/server/portal-officer.ts
+3:33:49 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:51 PM [vite] (ssr) page reload src/server/portal-officer.ts
+3:33:51 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx, /src/routes/about.tsx?tsr-split=component, /src/routes/services.tsx?tsr-split=component, /src/routes/destinations.tsx?tsr-split=component and 3 more
+3:33:51 PM [vite] (ssr) page reload src/data/site.ts
+3:33:51 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx, /src/routes/about.tsx?tsr-split=component, /src/routes/services.tsx?tsr-split=component, /src/routes/destinations.tsx?tsr-split=component and 3 more
+3:33:51 PM [vite] (ssr) page reload src/data/site.ts
+3:33:53 PM [vite] (client) hmr update /src/styles.css?direct
+3:33:53 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/about.tsx, /src/routes/about.tsx?tsr-split=component
+3:33:53 PM [vite] (ssr) page reload src/routes/about.tsx
+3:33:53 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/staff/leads.tsx
+3:33:53 PM [vite] (ssr) page reload src/routes/staff/leads.tsx
+3:33:53 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/programs.tsx, /src/routes/programs.tsx?tsr-split=component
+3:33:53 PM [vite] (ssr) page reload src/routes/programs.tsx
+3:33:53 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/programs.tsx, /src/routes/programs.tsx?tsr-split=component
+3:33:53 PM [vite] (ssr) page reload src/routes/programs.tsx
+3:33:53 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/blocks.tsx
+3:33:53 PM [vite] (ssr) page reload src/components/site/blocks.tsx
+3:33:54 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/blocks.tsx
+3:33:54 PM [vite] (ssr) page reload src/components/site/blocks.tsx
+3:33:54 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:33:54 PM [vite] (ssr) page reload src/server/portal-officer.ts
+3:33:54 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx, /src/routes/about.tsx?tsr-split=component, /src/routes/services.tsx?tsr-split=component, /src/routes/destinations.tsx?tsr-split=component and 3 more
+3:33:54 PM [vite] (ssr) page reload src/data/site.ts
+3:33:55 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog.tsx, /src/routes/blog.tsx?tsr-split=component
+3:33:55 PM [vite] (ssr) page reload src/routes/blog.tsx
+3:33:55 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/appointments.tsx, /src/routes/admin/appointments.tsx?tsr-split=component
+3:33:55 PM [vite] (ssr) page reload src/routes/admin/appointments.tsx
+3:33:55 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/appointments.tsx, /src/routes/admin/appointments.tsx?tsr-split=component
+3:33:55 PM [vite] (ssr) page reload src/routes/admin/appointments.tsx
+3:33:55 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/applications.tsx, /src/routes/admin/applications.tsx?tsr-split=component
+3:33:55 PM [vite] (ssr) page reload src/routes/admin/applications.tsx
+3:33:55 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/applications.tsx, /src/routes/admin/applications.tsx?tsr-split=component
+3:33:55 PM [vite] (ssr) page reload src/routes/admin/applications.tsx
+3:33:55 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/documents.tsx, /src/routes/admin/documents.tsx?tsr-split=component
+3:33:55 PM [vite] (ssr) page reload src/routes/admin/documents.tsx
+3:33:55 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/staff/appointments.tsx, /src/routes/staff/appointments.tsx?tsr-split=component
+3:33:55 PM [vite] (ssr) page reload src/routes/staff/appointments.tsx
+3:33:56 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/appointments.tsx, /src/routes/admin/appointments.tsx?tsr-split=component
+3:33:56 PM [vite] (ssr) page reload src/routes/admin/appointments.tsx
+3:33:56 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx, /src/routes/about.tsx?tsr-split=component, /src/routes/services.tsx?tsr-split=component, /src/routes/destinations.tsx?tsr-split=component and 3 more
+3:33:56 PM [vite] (ssr) page reload src/data/site.ts
+3:33:56 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/applications.tsx, /src/routes/admin/applications.tsx?tsr-split=component
+3:33:56 PM [vite] (ssr) page reload src/routes/admin/applications.tsx
+3:33:56 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/documents.tsx, /src/routes/admin/documents.tsx?tsr-split=component
+3:33:56 PM [vite] (ssr) page reload src/routes/admin/documents.tsx
+3:33:56 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/documents.tsx, /src/routes/admin/documents.tsx?tsr-split=component
+3:33:56 PM [vite] (ssr) page reload src/routes/admin/documents.tsx
+3:33:56 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/staff/appointments.tsx, /src/routes/staff/appointments.tsx?tsr-split=component
+3:33:56 PM [vite] (ssr) page reload src/routes/staff/appointments.tsx
+3:33:57 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/staff/appointments.tsx, /src/routes/staff/appointments.tsx?tsr-split=component
+3:33:57 PM [vite] (ssr) page reload src/routes/staff/appointments.tsx
+3:34:07 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx
+3:34:07 PM [vite] (ssr) page reload src/data/navigation.ts
+3:34:08 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx
+3:34:08 PM [vite] (ssr) page reload src/data/navigation.ts
+3:34:08 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx
+3:34:08 PM [vite] (ssr) page reload src/data/navigation.ts
+3:34:10 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/website.tsx?tsr-split=component, /src/routes/index.tsx?tsr-split=component, /src/components/site/SiteLayout.tsx, /src/components/site/blocks.tsx, /src/components/site/Header.tsx, /src/components/site/SiteSearch.tsx, /src/components/site/UtilityBar.tsx, /src/components/site/MobileNavDrawer.tsx
+3:34:10 PM [vite] (ssr) page reload src/data/navigation.ts
+3:34:15 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/SiteSearch.tsx
+3:34:15 PM [vite] (ssr) page reload src/components/site/SiteSearch.tsx
+3:34:24 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/index.tsx, /src/routes/index.tsx?tsr-split=component
+3:34:24 PM [vite] (ssr) page reload src/routes/index.tsx
+3:34:24 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/index.tsx, /src/routes/index.tsx?tsr-split=component
+3:34:24 PM [vite] (ssr) page reload src/routes/index.tsx
+3:34:24 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/index.tsx, /src/routes/index.tsx?tsr-split=component
+3:34:24 PM [vite] (ssr) page reload src/routes/index.tsx
+3:34:25 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/SiteLayout.tsx
+3:34:25 PM [vite] (ssr) page reload src/components/site/SiteLayout.tsx
+3:34:25 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/SiteLayout.tsx
+3:34:25 PM [vite] (ssr) page reload src/components/site/SiteLayout.tsx
+3:34:26 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/SiteLayout.tsx
+3:34:26 PM [vite] (ssr) page reload src/components/site/SiteLayout.tsx
+3:34:27 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/SiteLayout.tsx
+3:34:27 PM [vite] (ssr) page reload src/components/site/SiteLayout.tsx
+3:34:27 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/resources.tsx, /src/routes/resources.tsx?tsr-split=component
+3:34:27 PM [vite] (ssr) page reload src/routes/resources.tsx
+3:34:27 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/resources.tsx, /src/routes/resources.tsx?tsr-split=component
+3:34:27 PM [vite] (ssr) page reload src/routes/resources.tsx
+3:34:28 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/resources.tsx, /src/routes/resources.tsx?tsr-split=component
+3:34:28 PM [vite] (ssr) page reload src/routes/resources.tsx
+3:34:29 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog.tsx, /src/routes/blog.tsx?tsr-split=component
+3:34:29 PM [vite] (ssr) page reload src/routes/blog.tsx
+3:34:43 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/resources.tsx, /src/routes/resources.tsx?tsr-split=component
+3:34:43 PM [vite] (ssr) page reload src/routes/resources.tsx
+3:34:43 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:34:43 PM [vite] (ssr) page reload src/server/portal-officer.ts
+3:34:44 PM [vite] (client) hmr update /src/styles.css?direct, /src/components/site/blocks.tsx
+3:34:44 PM [vite] (ssr) page reload src/components/site/blocks.tsx
+3:34:44 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog.tsx, /src/routes/blog.tsx?tsr-split=component
+3:34:44 PM [vite] (ssr) page reload src/routes/blog.tsx
+3:39:00 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx, /src/routes/staff/banking.tsx, /src/routes/staff/documents.tsx, /src/routes/staff/offers.tsx, /src/routes/staff/tasks.tsx and 58 more
+3:39:00 PM [vite] (ssr) page reload src/server/portal-intake.ts
+3:46:44 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/route.tsx, /src/routes/student/route.tsx, /src/routes/staff/route.tsx, /src/routes/admin/finance.tsx, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx and 62 more
+3:46:44 PM [vite] (ssr) page reload src/server/portal-data.ts
+3:46:44 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/route.tsx, /src/routes/student/route.tsx, /src/routes/staff/route.tsx, /src/routes/admin/finance.tsx, /src/routes/blog_.$slug.tsx, /src/routes/staff/applications.tsx, /src/routes/staff/activity.tsx, /src/routes/staff/appointments.tsx, /src/routes/staff/finance.tsx, /src/routes/staff/hr.tsx, /src/routes/staff/marketing.tsx, /src/routes/staff/operations.tsx, /src/routes/staff/leads.tsx, /src/routes/staff/reports.tsx, /src/routes/staff/students.tsx and 62 more
+3:46:44 PM [vite] (ssr) page reload src/server/portal-data.ts
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/applications.tsx, /src/routes/admin/applications.tsx?tsr-split=component
+3:47:21 PM [vite] (ssr) page reload src/routes/admin/applications.tsx
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/staff/appointments.tsx, /src/routes/staff/appointments.tsx?tsr-split=component
+3:47:21 PM [vite] (ssr) page reload src/routes/staff/appointments.tsx
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/appointments.tsx, /src/routes/admin/appointments.tsx?tsr-split=component
+3:47:21 PM [vite] (ssr) page reload src/routes/admin/appointments.tsx
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/documents.tsx, /src/routes/admin/documents.tsx?tsr-split=component
+3:47:21 PM [vite] (ssr) page reload src/routes/admin/documents.tsx
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/staff/appointments.tsx, /src/routes/staff/appointments.tsx?tsr-split=component
+3:47:21 PM [vite] (ssr) page reload src/routes/staff/appointments.tsx
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/applications.tsx, /src/routes/admin/applications.tsx?tsr-split=component
+3:47:21 PM [vite] (ssr) page reload src/routes/admin/applications.tsx
+3:47:21 PM [vite] (client) hmr update /src/styles.css?direct, /src/routes/admin/documents.tsx, /src/routes/admin/documents.tsx?tsr-split=component
+3:47:21 PM [vite] (ssr) page reload src/routes/admin/documents.tsx

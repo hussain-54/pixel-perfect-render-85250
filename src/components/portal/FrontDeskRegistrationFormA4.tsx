@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/Logo";
-import { fmtDate } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
 import { intakeDateToSeasonYear } from "@/lib/front-desk-intake-manage";
 import { describePersistedSignupFeeStatus, displayOrBlank } from "@/lib/registration-form-a4";
 import type { FrontDeskIntakeRow } from "@/server/portal-front-desk";

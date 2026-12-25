@@ -1,0 +1,9 @@
+INTERRUPTED — this file is not a completed counted suite.
+
+Later Phase 4.6 recovery attempts died before the list reporter finished.
+See playwright-recovery-attempts.md.
+
+The only completed counted Chromium run is recorded in playwright-first-counted-run.md:
+156 discovered / 143 passed / 1 failed / 12 skipped.
+
+Do not treat this file, or a --list JSON dump, as a pass.

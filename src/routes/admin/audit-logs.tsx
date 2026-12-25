@@ -2,13 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   PageHeader,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
   ErrorState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { useData } from "@/lib/useData";
 import { getAuditLogs } from "@/services";
 
@@ -28,7 +28,7 @@ function AdminAuditLogs() {
       {auditQ.isLoading ? (
         <LoadingRows />
       ) : auditQ.isError ? (
-        <ErrorState body={portalErrorMessage(auditQ.error)} />
+        <ErrorState body={portalErrorMessage(auditQ.error)} onRetry={() => void auditQ.refetch()} />
       ) : !auditQ.data?.length ? (
         <EmptyState
           title="No audit events"

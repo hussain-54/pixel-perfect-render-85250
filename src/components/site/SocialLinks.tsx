@@ -49,7 +49,7 @@ function iconShellClass(
   surface: "navy" | "light",
   interactive: boolean,
 ) {
-  const hit = size === "utility" ? "h-8 w-8" : "h-9 w-9";
+  const hit = "h-11 w-11";
   return cn(
     "inline-flex shrink-0 items-center justify-center rounded-full shadow-[0_1px_0_rgb(0_0_0_/0.12)] transition-[transform,opacity,background-color] duration-200 ease-out",
     interactive && "hover:scale-[1.06] hover:opacity-95 active:scale-[0.98]",

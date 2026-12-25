@@ -49,12 +49,8 @@ const res = await fetch(`${url}/rest/v1/rpc/can_mutate_scholarships_catalog`, {
 });
 const text = await res.text();
 const missing =
-  res.status === 404 ||
-  /could not find|PGRST202|does not exist|schema cache/i.test(text);
-const denied =
-  res.status === 401 ||
-  res.status === 403 ||
-  /permission denied|42501/i.test(text);
+  res.status === 404 || /could not find|PGRST202|does not exist|schema cache/i.test(text);
+const denied = res.status === 401 || res.status === 403 || /permission denied|42501/i.test(text);
 
 console.log(
   JSON.stringify({

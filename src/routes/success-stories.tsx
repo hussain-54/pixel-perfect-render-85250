@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { CtaBand, SuccessStoryCard } from "@/components/site/blocks";
 import { stories } from "@/data/site";
 import { pageHead } from "@/lib/seo";
@@ -24,17 +25,21 @@ function Page() {
         body="These stories use approved public testimonials already published on this website. We do not invent visa outcomes or present stock photos as real students."
       />
       {stories.length > 0 ? (
-        <section className="container-page section-y grid gap-5 sm:grid-cols-2 lg:grid-cols-2 lg:gap-6">
-          {stories.map((s) => (
-            <SuccessStoryCard key={s.name} story={s} />
-          ))}
-        </section>
+        <Reveal as="section" section className="container-page section-y">
+          <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-2 lg:gap-6">
+            {stories.map((s) => (
+              <StaggerItem key={s.name}>
+                <SuccessStoryCard story={s} />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Reveal>
       ) : (
-        <section className="container-page section-y">
+        <Reveal as="section" section className="container-page section-y">
           <p className="text-sm text-muted-foreground">
             Success stories will appear here once approved public content is available.
           </p>
-        </section>
+        </Reveal>
       )}
       <CtaBand />
     </SiteLayout>

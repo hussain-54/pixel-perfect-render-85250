@@ -8,9 +8,9 @@ import {
   LoadingRows,
   ErrorState,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

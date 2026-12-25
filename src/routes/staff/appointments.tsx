@@ -6,12 +6,13 @@ import {
   PageLoadState,
   Panel,
   TableWrap,
-  fmtDate,
   LoadingRows,
   EmptyState,
-  portalErrorMessage,
+  ErrorState,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/lib/useData";
@@ -19,7 +20,7 @@ import {
   staffAppointmentStatusActions,
   type AppointmentStatusDbValue,
 } from "@/lib/appointment-status-rules";
-import { getAppointments, lookupStudent, updateAppointmentStatus } from "@/services";
+import { getAppointments, updateAppointmentStatus } from "@/services";
 import type { Appointment, AppointmentStatus } from "@/types";
 import { enforceSpecialtyStaffModuleBeforeLoad } from "@/lib/staff-specialty-before-load";
 import { useCounsellorWorkbenchRealtime } from "@/lib/use-counsellor-workbench-realtime";
@@ -124,6 +125,20 @@ function StaffAppointments() {
     );
   }
 
+  if (apptsQ.isError) {
+    return (
+      <PageLoadState
+        title="Appointments"
+        subtitle="Confirm, reschedule, or close consultation requests."
+      >
+        <ErrorState
+          body={portalErrorMessage(apptsQ.error, "Could not load appointments.")}
+          onRetry={() => void apptsQ.refetch()}
+        />
+      </PageLoadState>
+    );
+  }
+
   return (
     <PortalPage>
       <PageHeader
@@ -188,9 +203,7 @@ function StaffAppointments() {
                 className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-navy">
-                    {a.studentName ?? lookupStudent(a.studentId)?.name ?? "—"}
-                  </p>
+                  <p className="text-sm font-semibold text-navy">{a.studentName ?? "—"}</p>
                   <p className="text-xs text-muted-foreground">
                     {a.time} · {a.type} · {a.status}
                   </p>
@@ -261,9 +274,7 @@ function AppointmentRow({
       <td>
         {fmtDate(a.date)} · {a.time}
       </td>
-      <td className="font-medium text-navy">
-        {a.studentName ?? lookupStudent(a.studentId)?.name ?? "—"}
-      </td>
+      <td className="font-medium text-navy">{a.studentName ?? "—"}</td>
       <td>{a.type}</td>
       <td>
         <StatusBadge status={a.status} />

@@ -9,9 +9,9 @@ import {
   Panel,
   StatCard,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1012,7 +1012,7 @@ export function StudentProfileWorkspaceView({ workspace, tab, onTabChange }: Pro
                 </p>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-royal transition-[width] duration-300"
+                    className="gr-progress h-full rounded-full bg-royal"
                     style={{ width: `${assessmentProgress.percent}%` }}
                     aria-hidden
                   />

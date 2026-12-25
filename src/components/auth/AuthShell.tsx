@@ -33,9 +33,9 @@ export function AuthShell({
           <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-bright/90">
             Client Portal
           </p>
-          <h1 className="font-display text-[2.15rem] font-semibold leading-[1.15] tracking-tight text-balance xl:text-[2.35rem]">
+          <p className="font-display text-[2.15rem] font-semibold leading-[1.15] tracking-tight text-balance text-navy-foreground xl:text-[2.35rem]">
             Your journey starts here.
-          </h1>
+          </p>
           <p className="max-w-sm text-[0.95rem] leading-relaxed text-navy-foreground/70">
             Manage applications, documents, appointments and application progress from one place.
           </p>
@@ -66,9 +66,9 @@ export function AuthShell({
             className="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none"
           >
             <div className="mb-7 sm:mb-8">
-              <h2 className="font-display text-[1.65rem] font-semibold tracking-tight text-navy text-balance sm:text-[1.85rem]">
+              <h1 className="font-display text-[1.65rem] font-semibold tracking-tight text-navy text-balance sm:text-[1.85rem]">
                 {title}
-              </h2>
+              </h1>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
             </div>
 

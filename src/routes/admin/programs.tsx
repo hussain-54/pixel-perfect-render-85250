@@ -9,9 +9,9 @@ import {
   ErrorState,
   Panel,
   PermissionDenied,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,11 +111,13 @@ function AdminPrograms() {
     if (text.includes("403") || text.toLowerCase().includes("permission")) {
       return <PermissionDenied body={text} />;
     }
-    return <ErrorState body={text} />;
+    return <ErrorState body={text} onRetry={() => void listQ.refetch()} />;
   }
 
   const data = listQ.data;
-  if (!data) return <ErrorState body="Program catalog unavailable." />;
+  if (!data) {
+    return <ErrorState body="Program catalog unavailable." onRetry={() => void listQ.refetch()} />;
+  }
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
   const uniOptions = unisQ.data ?? [];
 
@@ -160,7 +162,7 @@ function AdminPrograms() {
         <Panel title={data.canMutate ? "Create / update program" : "Program form (view only)"}>
           <div className="grid gap-2 text-sm sm:grid-cols-2">
             <select
-              className="h-9 rounded-md border border-border bg-background px-2 sm:col-span-2"
+              className="field-control sm:col-span-2"
               value={form.universityId}
               disabled={!data.canMutate}
               onChange={(e) => setForm((f) => ({ ...f, universityId: e.target.value }))}
@@ -240,7 +242,7 @@ function AdminPrograms() {
               }}
             />
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={universityId}
               onChange={(e) => {
                 setPage(1);

@@ -11,11 +11,12 @@ import {
   Panel,
   PortalPage,
   PermissionDenied,
+  FilterToolbar,
   StatCard,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,9 +24,12 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   claimUniversityFeePayment,
   createUniversityFeeObligation,
+  exportSignupFeeQueue,
+  exportUniversityFeeQueue,
   getSignupFeeProofUrl,
   listSignupFeeQueue,
   listUniversityFeeQueue,
+  searchFinanceStudents,
   verifySignupFee,
   verifyUniversityFeePayment,
 } from "@/services";
@@ -125,6 +129,8 @@ export function FinanceModulePage(props?: {
     appRole: sessionQ.data?.role ?? "consultant",
     businessRole: sessionQ.data?.businessRole ?? null,
   });
+  const isFrontDesk = sessionQ.data?.businessRole === "front_desk_student_affairs";
+  const canMutateUniversityFees = !isFrontDesk;
   const [ledgerTab, setLedgerTab] = useState<LedgerTab>(() => {
     if (props?.initialLedger) return props.initialLedger;
     return onStaffDesk ? "university" : "signup";
@@ -147,6 +153,16 @@ export function FinanceModulePage(props?: {
   const signupPageSize = 50;
   const [reviewFeeId, setReviewFeeId] = useState<string | null>(props?.initialFeeId ?? null);
   const [uniStudentFilter] = useState(props?.initialStudentId?.trim() || "");
+  const [uniSearch, setUniSearch] = useState("");
+  const [uniKind, setUniKind] = useState<UniversityFeeKindDb | "">("");
+  const [uniFrom, setUniFrom] = useState("");
+  const [uniTo, setUniTo] = useState("");
+  const [uniReference, setUniReference] = useState("");
+  const [uniNotes, setUniNotes] = useState("");
+  const [studentQuery, setStudentQuery] = useState("");
+  const [studentHits, setStudentHits] = useState<
+    Array<{ id: string; name: string; caseId: string }>
+  >([]);
   const [highlightObligationId] = useState(props?.initialFeeId ?? null);
   const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
   const [proofPreviewMsg, setProofPreviewMsg] = useState<string | null>(null);
@@ -177,11 +193,24 @@ export function FinanceModulePage(props?: {
   });
 
   const uniFilters = useMemo(() => {
-    const next: { status?: UniversityFeeStatusDb; studentId?: string } = {};
+    const next: {
+      status?: UniversityFeeStatusDb;
+      studentId?: string;
+      kind?: UniversityFeeKindDb;
+      search?: string;
+      from?: string;
+      to?: string;
+      reference?: string;
+    } = {};
     if (statusFilter !== "queue") next.status = statusFilter;
     if (uniStudentFilter) next.studentId = uniStudentFilter;
+    if (uniKind) next.kind = uniKind;
+    if (uniSearch.trim()) next.search = uniSearch.trim();
+    if (uniFrom) next.from = uniFrom;
+    if (uniTo) next.to = uniTo;
+    if (uniReference.trim()) next.reference = uniReference.trim();
     return next;
-  }, [statusFilter, uniStudentFilter]);
+  }, [statusFilter, uniStudentFilter, uniKind, uniSearch, uniFrom, uniTo, uniReference]);
 
   const feesQ = useQuery({
     queryKey: [...FINANCE_UNIVERSITY_QUEUE_KEY, uniFilters],
@@ -271,8 +300,11 @@ export function FinanceModulePage(props?: {
   });
 
   const verifyM = useMutation({
-    mutationFn: (input: { obligationId: string; action: "verify" | "waive" | "reject" }) =>
-      verifyUniversityFeePayment(input),
+    mutationFn: (input: {
+      obligationId: string;
+      action: "verify" | "waive" | "reject";
+      notes?: string;
+    }) => verifyUniversityFeePayment(input),
     onSuccess: async (_data, vars) => {
       setMsg(`University fee ${vars.action} recorded with audit history.`);
       await invalidateUni();
@@ -576,44 +608,84 @@ export function FinanceModulePage(props?: {
                   ))}
                 </div>
 
-                <div className="mb-3 flex flex-wrap items-end gap-2">
-                  <div className="min-w-0 w-full flex-1 sm:min-w-[16rem]">
-                    <Input
-                      placeholder="Search student name, case ID, or receipt/reference"
-                      value={signupSearch}
-                      onChange={(e) => setSignupSearch(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          setSignupSearchApplied(signupSearch.trim());
-                          setSignupOffset(0);
-                        }
-                      }}
-                    />
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setSignupSearchApplied(signupSearch.trim());
-                      setSignupOffset(0);
-                    }}
-                  >
-                    Search
-                  </Button>
-                  {signupSearchApplied ? (
+                <FilterToolbar className="mb-3">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="min-w-0 w-full flex-1 sm:min-w-[16rem]">
+                      <Input
+                        placeholder="Search student name, case ID, or receipt/reference"
+                        value={signupSearch}
+                        onChange={(e) => setSignupSearch(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            setSignupSearchApplied(signupSearch.trim());
+                            setSignupOffset(0);
+                          }
+                        }}
+                      />
+                    </div>
                     <Button
                       size="sm"
-                      variant="ghost"
+                      variant="outline"
                       onClick={() => {
-                        setSignupSearch("");
-                        setSignupSearchApplied("");
+                        setSignupSearchApplied(signupSearch.trim());
                         setSignupOffset(0);
                       }}
                     >
-                      Clear
+                      Search
                     </Button>
-                  ) : null}
-                </div>
+                    {signupSearchApplied ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          setSignupSearch("");
+                          setSignupSearchApplied("");
+                          setSignupOffset(0);
+                        }}
+                      >
+                        Clear
+                      </Button>
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        void exportSignupFeeQueue({
+                          status: signupStatus,
+                          ...(signupSearchApplied ? { search: signupSearchApplied } : {}),
+                          format: "csv",
+                        })
+                          .then((file) =>
+                            downloadBase64File(file.fileName, file.mimeType, file.contentBase64),
+                          )
+                          .catch((err) =>
+                            setMsg(portalErrorMessage(err, "Signup fee export failed.")),
+                          );
+                      }}
+                    >
+                      Export CSV
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        void exportSignupFeeQueue({
+                          status: signupStatus,
+                          ...(signupSearchApplied ? { search: signupSearchApplied } : {}),
+                          format: "xlsx",
+                        })
+                          .then((file) =>
+                            downloadBase64File(file.fileName, file.mimeType, file.contentBase64),
+                          )
+                          .catch((err) =>
+                            setMsg(portalErrorMessage(err, "Signup fee export failed.")),
+                          );
+                      }}
+                    >
+                      Export Excel
+                    </Button>
+                  </div>
+                </FilterToolbar>
 
                 <div className="mb-3">
                   <Textarea
@@ -896,7 +968,7 @@ export function FinanceModulePage(props?: {
                             <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
                               Notes
                             </dt>
-                            <dd>{reviewRow.notesDisplay || reviewRow.notes || "—"}</dd>
+                            <dd>{reviewRow.notesDisplay || "—"}</dd>
                           </div>
                           <div className="sm:col-span-2">
                             <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
@@ -1048,109 +1120,229 @@ export function FinanceModulePage(props?: {
             </Button>
           </div>
 
-          <div className="mb-6 grid gap-4 lg:grid-cols-2">
-            <Panel title="Create university fee obligation">
-              <div className="grid gap-2 text-sm">
-                <Input
-                  placeholder="Student ID (UUID)"
-                  value={createForm.studentId}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, studentId: e.target.value }))}
-                />
-                <Input
-                  placeholder="Amount"
-                  type="number"
-                  min={0}
-                  value={createForm.amount}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, amount: e.target.value }))}
-                />
-                <select
-                  className="h-9 rounded-md border border-border bg-background px-2"
-                  value={createForm.kind}
-                  onChange={(e) =>
-                    setCreateForm((f) => ({ ...f, kind: e.target.value as UniversityFeeKindDb }))
-                  }
-                >
-                  {FEE_KINDS.map((k) => (
-                    <option key={k} value={k}>
-                      {k}
-                    </option>
-                  ))}
-                </select>
-                <Input
-                  placeholder="Label (optional)"
-                  value={createForm.label}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, label: e.target.value }))}
-                />
-                <Input
-                  placeholder="Currency"
-                  value={createForm.currency}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, currency: e.target.value }))}
-                />
-                <Input
-                  placeholder="Application ID (optional)"
-                  value={createForm.applicationId}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, applicationId: e.target.value }))}
-                />
-                <Input
-                  placeholder="Offer ID (optional)"
-                  value={createForm.offerId}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, offerId: e.target.value }))}
-                />
-                <Button
-                  size="sm"
-                  variant="navy"
-                  disabled={!createForm.studentId.trim() || !createForm.amount || createM.isPending}
-                  onClick={() => {
-                    setMsg(null);
-                    createM.mutate();
-                  }}
-                >
-                  Create obligation
-                </Button>
-              </div>
-            </Panel>
-
-            <Panel title="Claim university payment (not verified)">
-              <div className="grid gap-2 text-sm">
-                <Input
-                  placeholder="Obligation ID"
-                  value={claimForm.obligationId}
-                  onChange={(e) => setClaimForm((f) => ({ ...f, obligationId: e.target.value }))}
-                />
-                <Input
-                  placeholder="Payment method"
-                  value={claimForm.paymentMethod}
-                  onChange={(e) => setClaimForm((f) => ({ ...f, paymentMethod: e.target.value }))}
-                />
-                <Input
-                  placeholder="Reference / receipt"
-                  value={claimForm.referenceReceipt}
-                  onChange={(e) =>
-                    setClaimForm((f) => ({ ...f, referenceReceipt: e.target.value }))
-                  }
-                />
+          <FilterToolbar className="mb-4">
+            <Input
+              placeholder="Search student, case, label, or reference"
+              value={uniSearch}
+              onChange={(e) => setUniSearch(e.target.value)}
+            />
+            <select
+              className="field-control"
+              value={uniKind}
+              onChange={(e) => setUniKind(e.target.value as UniversityFeeKindDb | "")}
+            >
+              <option value="">All kinds</option>
+              {FEE_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+            <Input type="date" value={uniFrom} onChange={(e) => setUniFrom(e.target.value)} />
+            <Input type="date" value={uniTo} onChange={(e) => setUniTo(e.target.value)} />
+            <Input
+              placeholder="Reference"
+              value={uniReference}
+              onChange={(e) => setUniReference(e.target.value)}
+            />
+            {canMutateUniversityFees ? (
+              <>
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!claimForm.obligationId.trim() || claimM.isPending}
                   onClick={() => {
-                    setMsg(null);
-                    claimM.mutate();
+                    void exportUniversityFeeQueue({ ...uniFilters, format: "csv" })
+                      .then((file) =>
+                        downloadBase64File(file.fileName, file.mimeType, file.contentBase64),
+                      )
+                      .catch((err) =>
+                        setMsg(portalErrorMessage(err, "University fee export failed.")),
+                      );
                   }}
                 >
-                  Mark claimed
+                  Export CSV
                 </Button>
-                <p className="text-xs text-muted-foreground">
-                  Claimed university payments stay unpaid until Accounts/Admin verifies.
-                </p>
-              </div>
-            </Panel>
-          </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    void exportUniversityFeeQueue({ ...uniFilters, format: "xlsx" })
+                      .then((file) =>
+                        downloadBase64File(file.fileName, file.mimeType, file.contentBase64),
+                      )
+                      .catch((err) =>
+                        setMsg(portalErrorMessage(err, "University fee export failed.")),
+                      );
+                  }}
+                >
+                  Export Excel
+                </Button>
+              </>
+            ) : null}
+          </FilterToolbar>
+
+          {canMutateUniversityFees ? (
+            <div className="mb-6 grid gap-4 lg:grid-cols-2">
+              <Panel title="Create university fee obligation">
+                <div className="grid gap-2 text-sm">
+                  <Input
+                    placeholder="Search student name or case ID"
+                    value={studentQuery}
+                    onChange={(e) => setStudentQuery(e.target.value)}
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={studentQuery.trim().length < 2}
+                    onClick={() => {
+                      void searchFinanceStudents(studentQuery.trim())
+                        .then((res) => setStudentHits(res.students))
+                        .catch((err) => setMsg(portalErrorMessage(err, "Student search failed.")));
+                    }}
+                  >
+                    Find student
+                  </Button>
+                  {studentHits.length ? (
+                    <select
+                      className="field-control"
+                      value={createForm.studentId}
+                      onChange={(e) => setCreateForm((f) => ({ ...f, studentId: e.target.value }))}
+                    >
+                      <option value="">Select student</option>
+                      {studentHits.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} · {s.caseId}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
+                  {createForm.studentId ? (
+                    <p className="text-xs text-muted-foreground">
+                      Selected student {createForm.studentId}
+                    </p>
+                  ) : null}
+                  <Input
+                    placeholder="Amount"
+                    type="number"
+                    min={0}
+                    value={createForm.amount}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, amount: e.target.value }))}
+                  />
+                  <select
+                    className="field-control"
+                    value={createForm.kind}
+                    onChange={(e) =>
+                      setCreateForm((f) => ({ ...f, kind: e.target.value as UniversityFeeKindDb }))
+                    }
+                  >
+                    {FEE_KINDS.map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </select>
+                  <Input
+                    placeholder="Label (optional)"
+                    value={createForm.label}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, label: e.target.value }))}
+                  />
+                  <Input
+                    placeholder="Currency"
+                    value={createForm.currency}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, currency: e.target.value }))}
+                  />
+                  <Input
+                    placeholder="Application ID (optional)"
+                    value={createForm.applicationId}
+                    onChange={(e) =>
+                      setCreateForm((f) => ({ ...f, applicationId: e.target.value }))
+                    }
+                  />
+                  <Input
+                    placeholder="Offer ID (optional)"
+                    value={createForm.offerId}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, offerId: e.target.value }))}
+                  />
+                  <Button
+                    size="sm"
+                    variant="navy"
+                    disabled={
+                      !createForm.studentId.trim() || !createForm.amount || createM.isPending
+                    }
+                    onClick={() => {
+                      setMsg(null);
+                      createM.mutate();
+                    }}
+                  >
+                    Create obligation
+                  </Button>
+                </div>
+              </Panel>
+
+              <Panel title="Claim university payment (not verified)">
+                <div className="grid gap-2 text-sm">
+                  <select
+                    className="field-control"
+                    value={claimForm.obligationId}
+                    onChange={(e) => setClaimForm((f) => ({ ...f, obligationId: e.target.value }))}
+                  >
+                    <option value="">Select obligation from the queue</option>
+                    {fees
+                      .filter((fee) => fee.status === "due" || fee.status === "rejected")
+                      .map((fee) => (
+                        <option key={fee.id} value={fee.id}>
+                          {(fee.studentName ?? fee.studentCaseId ?? "Student") + " · " + fee.label}
+                        </option>
+                      ))}
+                  </select>
+                  <Input
+                    placeholder="Payment method"
+                    value={claimForm.paymentMethod}
+                    onChange={(e) => setClaimForm((f) => ({ ...f, paymentMethod: e.target.value }))}
+                  />
+                  <Input
+                    placeholder="Reference / receipt"
+                    value={claimForm.referenceReceipt}
+                    onChange={(e) =>
+                      setClaimForm((f) => ({ ...f, referenceReceipt: e.target.value }))
+                    }
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!claimForm.obligationId.trim() || claimM.isPending}
+                    onClick={() => {
+                      setMsg(null);
+                      claimM.mutate();
+                    }}
+                  >
+                    Mark claimed
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Claimed university payments stay unpaid until Accounts/Admin verifies.
+                  </p>
+                </div>
+              </Panel>
+            </div>
+          ) : null}
+
+          {canVerifyUniversity ? (
+            <div className="mb-3">
+              <Textarea
+                placeholder="Notes required for university waive / reject (optional for verify)"
+                value={uniNotes}
+                onChange={(e) => setUniNotes(e.target.value)}
+              />
+            </div>
+          ) : null}
 
           {feesQ.isLoading && !feesQ.data ? (
             <p className="text-sm text-muted-foreground">Loading university fee queue…</p>
           ) : feesQ.isError ? (
-            <ErrorState body={portalErrorMessage(feesQ.error)} />
+            <ErrorState
+              body={portalErrorMessage(feesQ.error)}
+              onRetry={() => void feesQ.refetch()}
+            />
           ) : !fees.length ? (
             <EmptyState
               title="No university fee rows"
@@ -1217,8 +1409,7 @@ export function FinanceModulePage(props?: {
                             Claim…
                           </Button>
                         ) : null}
-                        {canVerifyUniversity &&
-                        (fee.status === "claimed" || fee.status === "due") ? (
+                        {canVerifyUniversity && fee.status === "claimed" ? (
                           <>
                             <Button
                               size="sm"
@@ -1233,27 +1424,40 @@ export function FinanceModulePage(props?: {
                             </Button>
                             <Button
                               size="sm"
-                              variant="outline"
-                              disabled={verifyM.isPending}
-                              onClick={() => {
-                                setMsg(null);
-                                verifyM.mutate({ obligationId: fee.id, action: "waive" });
-                              }}
-                            >
-                              Waive
-                            </Button>
-                            <Button
-                              size="sm"
                               variant="ghost"
-                              disabled={verifyM.isPending}
+                              disabled={verifyM.isPending || uniNotes.trim().length < 3}
                               onClick={() => {
                                 setMsg(null);
-                                verifyM.mutate({ obligationId: fee.id, action: "reject" });
+                                verifyM.mutate({
+                                  obligationId: fee.id,
+                                  action: "reject",
+                                  notes: uniNotes.trim(),
+                                });
                               }}
                             >
                               Reject
                             </Button>
                           </>
+                        ) : null}
+                        {canVerifyUniversity &&
+                        (fee.status === "due" ||
+                          fee.status === "claimed" ||
+                          fee.status === "rejected") ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={verifyM.isPending || uniNotes.trim().length < 3}
+                            onClick={() => {
+                              setMsg(null);
+                              verifyM.mutate({
+                                obligationId: fee.id,
+                                action: "waive",
+                                notes: uniNotes.trim(),
+                              });
+                            }}
+                          >
+                            Waive
+                          </Button>
                         ) : null}
                         {!canVerifyUniversity &&
                         (fee.status === "claimed" || fee.status === "due") ? (

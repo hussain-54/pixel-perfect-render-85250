@@ -1,0 +1,16 @@
+{
+  "parser": "SOF0 C0 with EOI check",
+  "files": [
+    { "file": "src/assets/consult.jpg", "bytes": 124492, "width": 1200, "height": 912, "eoi": true },
+    { "file": "src/assets/dest-canada.jpg", "bytes": 125114, "width": 768, "height": 960, "eoi": true },
+    { "file": "src/assets/dest-finland.jpg", "bytes": 127668, "width": 768, "height": 960, "eoi": true },
+    { "file": "src/assets/dest-france.jpg", "bytes": 123517, "width": 768, "height": 960, "eoi": true },
+    { "file": "src/assets/dest-australia.jpg", "bytes": 122886, "width": 768, "height": 960, "eoi": true },
+    { "file": "src/assets/dest-china.jpg", "bytes": 120780, "width": 768, "height": 960, "eoi": true }
+  ],
+  "hashedMatchSourceBytes": true,
+  "copyItemMatch": true,
+  "nodeCopyMatch": true,
+  "missingHashedOutputs": ["dest-australia.jpg", "dest-china.jpg"],
+  "note": "Independent copies succeeded. Current .output/public is a partial client emit: dest-australia and dest-china hashed assets are absent."
+}

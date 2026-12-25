@@ -11,10 +11,7 @@ function loadEnv(path) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (!m) continue;
     let v = m[2].trim();
-    if (
-      (v.startsWith('"') && v.endsWith('"')) ||
-      (v.startsWith("'") && v.endsWith("'"))
-    ) {
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
       v = v.slice(1, -1);
     }
     out[m[1]] = v;
@@ -70,14 +67,9 @@ async function probe(path, init) {
 
 // Phase 1 table still present
 {
-  const r = await probe(
-    "/rest/v1/business_module_permissions?select=business_role&limit=1",
-  );
+  const r = await probe("/rest/v1/business_module_permissions?select=business_role&limit=1");
   log("PHASE1_MATRIX_HTTP", String(r.status));
-  log(
-    "PHASE1_MATRIX",
-    r.status === 200 ? "TABLE_PRESENT" : `UNEXPECTED:${r.text}`,
-  );
+  log("PHASE1_MATRIX", r.status === 200 ? "TABLE_PRESENT" : `UNEXPECTED:${r.text}`);
 }
 
 const rpcs = [

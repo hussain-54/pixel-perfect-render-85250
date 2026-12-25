@@ -3,8 +3,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Search } from "lucide-react";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal } from "@/components/site/motion";
 import { CtaBand } from "@/components/site/blocks";
-import { fmtDate, PageLoadState } from "@/components/common";
+import { ErrorState, LoadingRows } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
+import { fmtDate } from "@/lib/fmt-date";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listPublishedBlogCategories, listPublishedBlogPosts } from "@/services";
@@ -69,7 +72,7 @@ function BlogIndexPage() {
         body="Practical guidance from consultants who support students from first conversation to campus arrival."
       />
 
-      <section className="container-page section-y space-y-10">
+      <Reveal as="section" section className="container-page section-y space-y-10">
         <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
           <Link to="/" className="hover:text-royal">
             Home
@@ -139,13 +142,26 @@ function BlogIndexPage() {
           </form>
         </div>
 
-        {postsQ.isLoading ? (
-          <PageLoadState title="Blog" subtitle="Loading articles…">
-            <p className="text-sm text-muted-foreground">Loading articles…</p>
-          </PageLoadState>
+        {postsQ.isLoading ? <LoadingRows rows={5} /> : null}
+
+        {postsQ.isError ? (
+          <ErrorState
+            body={portalErrorMessage(postsQ.error, "Could not load articles.")}
+            onRetry={() => void postsQ.refetch()}
+          />
         ) : null}
 
-        {!postsQ.isLoading && (postsQ.data?.rows.length ?? 0) === 0 ? (
+        {!postsQ.isLoading && !postsQ.isError && postsQ.data?.source === "fallback" ? (
+          <ErrorState
+            body="Articles could not be loaded right now. Please try again shortly."
+            onRetry={() => void postsQ.refetch()}
+          />
+        ) : null}
+
+        {!postsQ.isLoading &&
+        !postsQ.isError &&
+        postsQ.data?.source !== "fallback" &&
+        (postsQ.data?.rows.length ?? 0) === 0 ? (
           <div className="border-y border-border py-16 text-center">
             <h2 className="font-display text-2xl font-semibold text-navy">No articles yet</h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -157,7 +173,7 @@ function BlogIndexPage() {
           </div>
         ) : null}
 
-        {featured && page === 1 && !q ? (
+        {!postsQ.isError && postsQ.data?.source !== "fallback" && featured && page === 1 && !q ? (
           <Link
             to="/blog/$slug"
             params={{ slug: featured.slug }}
@@ -194,7 +210,7 @@ function BlogIndexPage() {
           </Link>
         ) : null}
 
-        {rest.length > 0 ? (
+        {!postsQ.isError && postsQ.data?.source !== "fallback" && rest.length > 0 ? (
           <div>
             <h2 className="font-display text-xl font-semibold text-navy">Latest articles</h2>
             <ul className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -274,7 +290,7 @@ function BlogIndexPage() {
             </Button>
           </div>
         ) : null}
-      </section>
+      </Reveal>
       <CtaBand />
     </SiteLayout>
   );

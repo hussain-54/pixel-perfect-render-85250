@@ -5,8 +5,8 @@
 
 ## Migration
 
-| File | Depends on |
-|------|------------|
+| File                                                                  | Depends on                                                                        |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `supabase/migrations/20261012060000_milestone4_office_operations.sql` | Profiles / `business_role` enum including `office_ops`; audit helpers used by app |
 
 ## Tables

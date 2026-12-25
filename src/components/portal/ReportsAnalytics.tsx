@@ -5,20 +5,22 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import {
   EmptyState,
   ErrorState,
+  FilterToolbar,
   LoadingRows,
   PageHeader,
   PageLoadState,
   Panel,
   PermissionDenied,
+  StatCard,
+  StatGrid,
   TableWrap,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { downloadBase64File } from "@/lib/export-formats";
 import type { BusinessRole } from "@/lib/business-permissions";
 import { isAdmissionBusinessRole } from "@/lib/staff-business-access";
-import { cn } from "@/lib/utils";
 import { exportOfficerReports, getOfficerDashboard, getOfficerReports } from "@/services";
 import { Route } from "@/routes/staff/route";
 import {
@@ -27,9 +29,6 @@ import {
   type ReportTimeframeKey,
   type ReportsFilters,
 } from "@/types/reports-ops";
-
-const selectClass =
-  "flex h-11 w-full rounded-md border border-input bg-white px-3 text-sm text-navy";
 
 export function ReportsAnalytics() {
   const { auth } = Route.useRouteContext() as {
@@ -92,7 +91,7 @@ export function ReportsAnalytics() {
     }
     return (
       <PageLoadState title="Reports">
-        <ErrorState body={msg} />
+        <ErrorState body={msg} onRetry={() => void reportQ.refetch()} />
       </PageLoadState>
     );
   }
@@ -145,59 +144,55 @@ export function ReportsAnalytics() {
       />
 
       {isAdmission && am ? (
-        <div className="mb-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Link
-            to="/staff/applications"
-            search={{ focus: "handovers" }}
-            className="rounded-md border border-border bg-white p-4 transition-colors hover:border-royal/40"
-          >
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              Awaiting review
-            </p>
-            <p className="mt-2 text-3xl font-bold text-navy">{am.awaitingInitialReview}</p>
-            <p className="mt-1 text-xs text-royal">Open handovers →</p>
+        <StatGrid className="mb-2 xl:grid-cols-4">
+          <Link to="/staff/applications" search={{ focus: "handovers" }} className="block h-full">
+            <StatCard
+              label="Awaiting review"
+              value={am.awaitingInitialReview}
+              hint="Open handovers →"
+              tone="navy"
+            />
           </Link>
-          <Link
-            to="/staff/documents"
-            search={{ tab: "missing" }}
-            className="rounded-md border border-border bg-white p-4 transition-colors hover:border-royal/40"
-          >
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              Docs missing
-            </p>
-            <p className="mt-2 text-3xl font-bold text-navy">{am.documentsMissing}</p>
-            <p className="mt-1 text-xs text-royal">Open documents →</p>
+          <Link to="/staff/documents" search={{ tab: "missing" }} className="block h-full">
+            <StatCard
+              label="Docs missing"
+              value={am.documentsMissing}
+              hint="Open documents →"
+              tone="amber"
+            />
           </Link>
           <Link
             to="/staff/offers"
             search={{ metric: "cas_confirmation_pending" }}
-            className="rounded-md border border-border bg-white p-4 transition-colors hover:border-royal/40"
+            className="block h-full"
           >
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              Deposit / CAS
-            </p>
-            <p className="mt-2 text-3xl font-bold text-navy">{am.depositCasPending}</p>
-            <p className="mt-1 text-xs text-royal">Open offers & visa →</p>
+            <StatCard
+              label="Deposit / CAS"
+              value={am.depositCasPending}
+              hint="Open offers & visa →"
+              tone="royal"
+            />
           </Link>
           <Link
             to="/staff/offers"
             search={{ metric: "visa_in_progress", phase: "visa" }}
-            className="rounded-md border border-border bg-white p-4 transition-colors hover:border-royal/40"
+            className="block h-full"
           >
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              Visa in progress
-            </p>
-            <p className="mt-2 text-3xl font-bold text-navy">{am.visaInProgress}</p>
-            <p className="mt-1 text-xs text-royal">Open offers & visa →</p>
+            <StatCard
+              label="Visa in progress"
+              value={am.visaInProgress}
+              hint="Open offers & visa →"
+              tone="bright"
+            />
           </Link>
-        </div>
+        </StatGrid>
       ) : null}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <FilterToolbar className="mb-4 items-end">
+        <label className="min-w-[10rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Timeframe
           <select
-            className={cn(selectClass, "mt-1")}
+            className="field-control mt-1 w-full bg-white"
             value={timeframe}
             onChange={(e) => setTimeframe(e.target.value as ReportTimeframeKey)}
           >
@@ -208,10 +203,10 @@ export function ReportsAnalytics() {
             ))}
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label className="min-w-[10rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Destination
           <select
-            className={cn(selectClass, "mt-1")}
+            className="field-control mt-1 w-full bg-white"
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
           >
@@ -223,10 +218,10 @@ export function ReportsAnalytics() {
             ))}
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label className="min-w-[10rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Intake
           <select
-            className={cn(selectClass, "mt-1")}
+            className="field-control mt-1 w-full bg-white"
             value={intake}
             onChange={(e) => setIntake(e.target.value)}
           >
@@ -238,10 +233,10 @@ export function ReportsAnalytics() {
             ))}
           </select>
         </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label className="min-w-[10rem] flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           University
           <select
-            className={cn(selectClass, "mt-1")}
+            className="field-control mt-1 w-full bg-white"
             value={university}
             onChange={(e) => setUniversity(e.target.value)}
           >
@@ -253,7 +248,7 @@ export function ReportsAnalytics() {
             ))}
           </select>
         </label>
-      </div>
+      </FilterToolbar>
 
       {exportM.isError ? (
         <div className="mb-4">
@@ -261,19 +256,17 @@ export function ReportsAnalytics() {
         </div>
       ) : null}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <StatGrid className="mb-6 xl:grid-cols-4">
         {data.kpis.map((kpi) => (
-          <div key={kpi.key} className="rounded-md border border-border bg-white p-4">
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              {kpi.label}
-            </p>
-            <p className="mt-2 text-3xl font-bold text-navy">{kpi.display}</p>
-            {kpi.footnote ? (
-              <p className="mt-1 text-xs text-muted-foreground">{kpi.footnote}</p>
-            ) : null}
-          </div>
+          <StatCard
+            key={kpi.key}
+            label={kpi.label}
+            value={kpi.display}
+            hint={kpi.footnote ?? undefined}
+            tone="neutral"
+          />
         ))}
-      </div>
+      </StatGrid>
 
       {data.empty ? (
         <EmptyState

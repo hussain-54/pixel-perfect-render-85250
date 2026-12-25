@@ -2,13 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArticleEditor } from "@/components/blog/ArticleEditor";
-import {
-  ErrorState,
-  InlineFeedback,
-  PageLoadState,
-  Panel,
-  portalErrorMessage,
-} from "@/components/common";
+import { ErrorState, InlineFeedback, LoadingRows, PageLoadState, Panel } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -316,12 +311,14 @@ export function BlogPostEditorPage({ postId }: { postId?: string }) {
   if (postId && postQ.isLoading) {
     return (
       <PageLoadState title="Edit article" subtitle="Loading…">
-        <p className="text-sm text-muted-foreground">Loading article…</p>
+        <LoadingRows rows={6} />
       </PageLoadState>
     );
   }
   if (postId && postQ.isError) {
-    return <ErrorState body={portalErrorMessage(postQ.error)} />;
+    return (
+      <ErrorState body={portalErrorMessage(postQ.error)} onRetry={() => void postQ.refetch()} />
+    );
   }
 
   const saveLabel =
@@ -536,7 +533,7 @@ export function BlogPostEditorPage({ postId }: { postId?: string }) {
                   <Label htmlFor="blog-category">Category</Label>
                   <select
                     id="blog-category"
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    className="field-control w-full"
                     value={form.categoryId ?? ""}
                     onChange={(e) => patch({ categoryId: e.target.value || null })}
                   >
@@ -552,7 +549,7 @@ export function BlogPostEditorPage({ postId }: { postId?: string }) {
                   <Label htmlFor="blog-author">Author</Label>
                   <select
                     id="blog-author"
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    className="field-control w-full"
                     value={form.authorId ?? ""}
                     onChange={(e) => patch({ authorId: e.target.value || null })}
                   >
@@ -740,7 +737,7 @@ export function BlogPostEditorPage({ postId }: { postId?: string }) {
                 />
               ) : null}
               <div
-                className="prose prose-navy mt-8 max-w-none prose-img:max-w-full"
+                className="article-body mt-8 max-w-none"
                 dangerouslySetInnerHTML={{ __html: form.contentHtml }}
               />
             </article>

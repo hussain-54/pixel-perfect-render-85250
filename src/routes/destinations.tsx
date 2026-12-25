@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
 import { CtaBand } from "@/components/site/blocks";
+import { Stagger, StaggerItem } from "@/components/site/motion";
 import { Button } from "@/components/ui/button";
 import { destinations } from "@/data/site";
 import { pageHead } from "@/lib/seo";
@@ -24,10 +25,15 @@ function Page() {
         title="Study destinations worldwide."
         body="Compare work rights, intakes and opportunities across our partner countries, then let our specialists build your plan."
       />
-      <section className="container-page space-y-10 py-10 md:space-y-12 md:py-14">
+      <Stagger
+        className="container-page section-y space-y-10 md:space-y-12"
+        as="section"
+        stagger={0.08}
+      >
         {destinations.map((d, i) => (
-          <article
+          <StaggerItem
             key={d.name}
+            as="article"
             id={d.name.toLowerCase().replace(/\s/g, "-")}
             className="grid scroll-mt-28 gap-5 border-b border-border pb-10 last:border-0 sm:gap-6 md:grid-cols-2 md:gap-10 md:pb-12"
           >
@@ -37,7 +43,7 @@ function Page() {
               loading="lazy"
               width={1024}
               height={768}
-              className={`aspect-[16/10] w-full rounded-lg object-cover shadow-soft ${i % 2 ? "md:order-2" : ""}`}
+              className={`aspect-[16/10] w-full rounded-lg object-cover shadow-raised ${i % 2 ? "md:order-2" : ""}`}
             />
             <div className="flex flex-col justify-center">
               <p className="eyebrow">Study in</p>
@@ -72,9 +78,9 @@ function Page() {
                 </Button>
               </div>
             </div>
-          </article>
+          </StaggerItem>
         ))}
-      </section>
+      </Stagger>
       <CtaBand />
     </SiteLayout>
   );

@@ -6,24 +6,24 @@
 
 ## Observed
 
-| Resource | HTTP | Interpretation |
-|----------|------|----------------|
-| `students` | 401 / `42501` permission denied for table | Relation **likely exists**; anon lacks SELECT (expected) |
-| `signup_fee_payments` | 401 / `42501` | Relation **likely exists**; anon lacks SELECT (expected) |
-| `consultation_requests` | 401 / `42501` | Relation **likely exists**; anon lacks SELECT (expected) |
-| `university_fee_obligations` | 200, `Content-Range: */0` | Table **exists** (empty or no visible rows for anon) |
-| `hr_employees` | 200, `*/0` | Table **exists** |
-| `marketing_campaigns` | 200, `*/0` | Table **exists** |
-| `ops_suppliers` | 200, `*/0` | Table **exists** |
-| OpenAPI `/rest/v1/` | 401 | Cannot list full schema via OpenAPI with this key |
+| Resource                     | HTTP                                      | Interpretation                                           |
+| ---------------------------- | ----------------------------------------- | -------------------------------------------------------- |
+| `students`                   | 401 / `42501` permission denied for table | Relation **likely exists**; anon lacks SELECT (expected) |
+| `signup_fee_payments`        | 401 / `42501`                             | Relation **likely exists**; anon lacks SELECT (expected) |
+| `consultation_requests`      | 401 / `42501`                             | Relation **likely exists**; anon lacks SELECT (expected) |
+| `university_fee_obligations` | 200, `Content-Range: */0`                 | Table **exists** (empty or no visible rows for anon)     |
+| `hr_employees`               | 200, `*/0`                                | Table **exists**                                         |
+| `marketing_campaigns`        | 200, `*/0`                                | Table **exists**                                         |
+| `ops_suppliers`              | 200, `*/0`                                | Table **exists**                                         |
+| OpenAPI `/rest/v1/`          | 401                                       | Cannot list full schema via OpenAPI with this key        |
 
 ## Follow-up probe — 2026-11-04 (applications.deadline)
 
 Read-only anon probes against the same project:
 
-| Request | Result |
-|---|---|
-| `applications?select=id&limit=0` | `42501` permission denied → **table exists** |
+| Request                                | Result                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| `applications?select=id&limit=0`       | `42501` permission denied → **table exists**                                       |
 | `applications?select=deadline&limit=0` | `42703 column applications.deadline does not exist` → **column missing on remote** |
 
 Root cause for New Application failures: remotes that already had `applications` before foundation DDL never gained `deadline` because of `CREATE TABLE IF NOT EXISTS`. Fix: apply `20261104120000_applications_deadline_column.sql` (see `APPLICATIONS-DEADLINE-04120000-OWNER-APPLY.md`).

@@ -5,9 +5,9 @@ import {
   LoadingRows,
   EmptyState,
   ErrorState,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AdminModuleSubnav } from "@/components/portal/AdminModuleSubnav";
 import { useData } from "@/lib/useData";
@@ -36,7 +36,7 @@ function AdminConsultants() {
       {consQ.isLoading ? (
         <LoadingRows />
       ) : consQ.isError ? (
-        <ErrorState body={portalErrorMessage(consQ.error)} />
+        <ErrorState body={portalErrorMessage(consQ.error)} onRetry={() => void consQ.refetch()} />
       ) : !consQ.data?.length ? (
         <EmptyState title="No consultants" body="No consultant desks are linked yet." />
       ) : (

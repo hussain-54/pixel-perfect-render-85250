@@ -1,0 +1,13 @@
+Phase 5.1.2 static gates — 2026-12-24
+
+npx tsc --noEmit
+TSC_EXIT=0
+
+npm run lint
+LINT_EXIT=0
+
+npm test
+125 files, 684/684 tests
+TEST_EXIT=0
+
+These results are regression evidence only. They are not staging JWT security PASS.

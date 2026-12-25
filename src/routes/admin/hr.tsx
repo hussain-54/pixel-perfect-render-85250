@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   EmptyState,
   ErrorState,
+  FilterToolbar,
   LoadingRows,
   PageHeader,
   Panel,
@@ -12,9 +13,9 @@ import {
   StatCard,
   StatGrid,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,9 @@ import {
   correctHrAttendance,
   decideHrLeave,
   getHrDashboard,
+  listHrAttendance,
+  listHrAttendanceCorrections,
+  listHrLeave,
   recordHrAttendance,
   submitHrLeave,
   upsertHrEmployee,
@@ -42,6 +46,15 @@ export function HrModulePage() {
   });
   const [msg, setMsg] = useState<string | null>(null);
   const [employeeFilter, setEmployeeFilter] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
+  const [leaveHistoryStatus, setLeaveHistoryStatus] = useState("");
+  const [leaveFrom, setLeaveFrom] = useState("");
+  const [leaveTo, setLeaveTo] = useState("");
+  const [rejectNote, setRejectNote] = useState("");
+  const [attFrom, setAttFrom] = useState("");
+  const [attTo, setAttTo] = useState("");
   const [empForm, setEmpForm] = useState({
     id: "",
     employeeCode: "",
@@ -72,8 +85,36 @@ export function HrModulePage() {
     reason: "",
   });
 
+  const leaveHistoryQ = useQuery({
+    queryKey: ["admin", "hr-leave", leaveHistoryStatus, leaveFrom, leaveTo],
+    queryFn: () =>
+      listHrLeave({
+        ...(leaveHistoryStatus ? { status: leaveHistoryStatus } : {}),
+        ...(leaveFrom ? { from: leaveFrom } : {}),
+        ...(leaveTo ? { to: leaveTo } : {}),
+      }),
+    staleTime: 15_000,
+  });
+  const attendanceQ = useQuery({
+    queryKey: ["admin", "hr-attendance", attFrom, attTo],
+    queryFn: () =>
+      listHrAttendance({
+        ...(attFrom ? { from: attFrom } : {}),
+        ...(attTo ? { to: attTo } : {}),
+      }),
+    staleTime: 15_000,
+  });
+  const correctionsQ = useQuery({
+    queryKey: ["admin", "hr-corrections"],
+    queryFn: () => listHrAttendanceCorrections(),
+    staleTime: 15_000,
+  });
+
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ["admin", "hr-dashboard"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin", "hr-leave"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin", "hr-attendance"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin", "hr-corrections"] });
   };
 
   const empM = useMutation({
@@ -143,14 +184,18 @@ export function HrModulePage() {
   });
 
   const leaveM = useMutation({
-    mutationFn: () =>
-      submitHrLeave({
-        employeeId: leaveForm.employeeId,
+    mutationFn: () => {
+      const employeeId = dashQ.data?.canMutate
+        ? leaveForm.employeeId
+        : (dashQ.data?.selfEmployeeId ?? "");
+      return submitHrLeave({
+        employeeId,
         leaveType: leaveForm.leaveType,
         startDate: leaveForm.startDate,
         endDate: leaveForm.endDate,
         reason: leaveForm.reason,
-      }),
+      });
+    },
     onSuccess: async () => {
       setMsg("Leave request submitted.");
       await invalidate();
@@ -159,7 +204,11 @@ export function HrModulePage() {
   });
 
   const decideM = useMutation({
-    mutationFn: (input: { leaveId: string; action: "approve" | "reject" }) => decideHrLeave(input),
+    mutationFn: (input: {
+      leaveId: string;
+      action: "approve" | "reject" | "cancel";
+      note?: string;
+    }) => decideHrLeave(input),
     onSuccess: async (_d, vars) => {
       setMsg(`Leave ${vars.action}d.`);
       await invalidate();
@@ -168,17 +217,33 @@ export function HrModulePage() {
   });
 
   const employees = useMemo(() => dashQ.data?.employees ?? [], [dashQ.data?.employees]);
-  const attendance = dashQ.data?.attendance ?? [];
+  const attendance = attendanceQ.data?.records ?? dashQ.data?.attendance ?? [];
+  const departments = useMemo(
+    () => [...new Set(employees.map((e) => e.department).filter(Boolean))].sort(),
+    [employees],
+  );
+  const departmentCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const e of employees) {
+      const key = e.department.trim() || "Unassigned";
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return [...counts.entries()];
+  }, [employees]);
+  const selectedEmployee = employees.find((e) => e.id === selectedEmployeeId) ?? null;
   const filteredEmployees = useMemo(() => {
     const q = employeeFilter.trim().toLowerCase();
-    if (!q) return employees;
-    return employees.filter(
-      (e) =>
+    return employees.filter((e) => {
+      if (departmentFilter && e.department !== departmentFilter) return false;
+      if (statusFilter && e.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
         e.fullName.toLowerCase().includes(q) ||
         e.employeeCode.toLowerCase().includes(q) ||
-        e.department.toLowerCase().includes(q),
-    );
-  }, [employees, employeeFilter]);
+        e.department.toLowerCase().includes(q)
+      );
+    });
+  }, [employees, employeeFilter, departmentFilter, statusFilter]);
 
   if (dashQ.isLoading) return <LoadingRows rows={8} />;
   if (dashQ.isError) {
@@ -186,13 +251,19 @@ export function HrModulePage() {
     if (text.includes("403") || text.toLowerCase().includes("permission")) {
       return <PermissionDenied body={text} />;
     }
-    return <ErrorState body={text} />;
+    return <ErrorState body={text} onRetry={() => void dashQ.refetch()} />;
   }
 
   const data = dashQ.data;
-  if (!data) return <ErrorState body="HR dashboard unavailable." />;
+  if (!data) {
+    return <ErrorState body="HR dashboard unavailable." onRetry={() => void dashQ.refetch()} />;
+  }
 
   const s = data.summaries;
+  const canSubmitLeave = data.canMutate || Boolean(data.selfEmployeeId);
+  const selectedAttendance = attendance.find((r) => r.id === corrForm.attendanceId) ?? null;
+  const leaveHistory = leaveHistoryQ.data?.leaves ?? [];
+  const corrections = correctionsQ.data?.corrections ?? [];
 
   return (
     <PortalPage>
@@ -209,6 +280,12 @@ export function HrModulePage() {
         <StatCard label="Late" value={s.late} />
         <StatCard label="Leave days logged" value={s.leave} />
       </StatGrid>
+      {departmentCounts.length ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Department distribution:{" "}
+          {departmentCounts.map(([name, count]) => `${name} ${count}`).join(" · ")}
+        </p>
+      ) : null}
 
       <div className="mb-6 grid gap-4 lg:grid-cols-2">
         <Panel title={data.canMutate ? "Create / update employee" : "Employee form (view only)"}>
@@ -238,7 +315,7 @@ export function HrModulePage() {
               onChange={(e) => setEmpForm((f) => ({ ...f, jobTitle: e.target.value }))}
             />
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={empForm.status}
               disabled={!data.canMutate}
               onChange={(e) =>
@@ -261,12 +338,21 @@ export function HrModulePage() {
               disabled={!data.canMutate}
               onChange={(e) => setEmpForm((f) => ({ ...f, profileId: e.target.value }))}
             />
-            <Input
-              placeholder="Reporting manager employee ID (optional)"
+            <select
+              className="field-control"
               value={empForm.reportingManagerId}
               disabled={!data.canMutate}
               onChange={(e) => setEmpForm((f) => ({ ...f, reportingManagerId: e.target.value }))}
-            />
+            >
+              <option value="">No reporting manager</option>
+              {employees
+                .filter((e) => e.id !== empForm.id)
+                .map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.fullName} ({e.employeeCode})
+                  </option>
+                ))}
+            </select>
             <Input
               placeholder="Existing employee ID to update (optional)"
               value={empForm.id}
@@ -299,7 +385,7 @@ export function HrModulePage() {
         <Panel title="Record attendance">
           <div className="grid gap-2 text-sm">
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={attForm.employeeId}
               disabled={!data.canMutate}
               onChange={(e) => setAttForm((f) => ({ ...f, employeeId: e.target.value }))}
@@ -318,7 +404,7 @@ export function HrModulePage() {
               onChange={(e) => setAttForm((f) => ({ ...f, workDate: e.target.value }))}
             />
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={attForm.status}
               disabled={!data.canMutate}
               onChange={(e) =>
@@ -357,14 +443,20 @@ export function HrModulePage() {
       <div className="mb-6 grid gap-4 lg:grid-cols-2">
         <Panel title="Correct attendance">
           <div className="grid gap-2 text-sm">
-            <Input
-              placeholder="Attendance record ID"
-              value={corrForm.attendanceId}
-              disabled={!data.canMutate}
-              onChange={(e) => setCorrForm((f) => ({ ...f, attendanceId: e.target.value }))}
-            />
+            {selectedAttendance ? (
+              <p className="text-xs text-muted-foreground">
+                Selected {fmtDate(selectedAttendance.workDate)} ·{" "}
+                {employees.find((e) => e.id === selectedAttendance.employeeId)?.fullName ??
+                  "Employee"}{" "}
+                · current {selectedAttendance.status}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Choose Correct on an attendance history row. Pasted IDs are not used.
+              </p>
+            )}
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={corrForm.status}
               disabled={!data.canMutate}
               onChange={(e) =>
@@ -406,20 +498,24 @@ export function HrModulePage() {
         <Panel title="Submit leave request">
           <div className="grid gap-2 text-sm">
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
-              value={leaveForm.employeeId}
+              className="field-control"
+              value={data.canMutate ? leaveForm.employeeId : (data.selfEmployeeId ?? "")}
+              disabled={!canSubmitLeave || !data.canMutate}
               onChange={(e) => setLeaveForm((f) => ({ ...f, employeeId: e.target.value }))}
             >
               <option value="">Select employee</option>
-              {employees.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.fullName}
-                </option>
-              ))}
+              {employees
+                .filter((e) => data.canMutate || e.id === data.selfEmployeeId)
+                .map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.fullName}
+                  </option>
+                ))}
             </select>
             <select
-              className="h-9 rounded-md border border-border bg-background px-2"
+              className="field-control"
               value={leaveForm.leaveType}
+              disabled={!canSubmitLeave}
               onChange={(e) =>
                 setLeaveForm((f) => ({
                   ...f,
@@ -435,23 +531,27 @@ export function HrModulePage() {
             <Input
               type="date"
               value={leaveForm.startDate}
+              disabled={!canSubmitLeave}
               onChange={(e) => setLeaveForm((f) => ({ ...f, startDate: e.target.value }))}
             />
             <Input
               type="date"
               value={leaveForm.endDate}
+              disabled={!canSubmitLeave}
               onChange={(e) => setLeaveForm((f) => ({ ...f, endDate: e.target.value }))}
             />
             <Input
               placeholder="Reason"
               value={leaveForm.reason}
+              disabled={!canSubmitLeave}
               onChange={(e) => setLeaveForm((f) => ({ ...f, reason: e.target.value }))}
             />
             <Button
               size="sm"
               variant="outline"
               disabled={
-                !leaveForm.employeeId ||
+                !canSubmitLeave ||
+                !(data.canMutate ? leaveForm.employeeId : data.selfEmployeeId) ||
                 !leaveForm.startDate ||
                 !leaveForm.endDate ||
                 !leaveForm.reason.trim() ||
@@ -469,6 +569,14 @@ export function HrModulePage() {
       </div>
 
       <Panel title="Pending leave requests" className="mb-6">
+        {data.canDecideLeave ? (
+          <Input
+            className="mb-3"
+            placeholder="Rejection reason (required to reject, min 3 characters)"
+            value={rejectNote}
+            onChange={(e) => setRejectNote(e.target.value)}
+          />
+        ) : null}
         {!data.leavePending.length ? (
           <EmptyState title="No pending leave" />
         ) : (
@@ -478,12 +586,125 @@ export function HrModulePage() {
                 <th>Employee</th>
                 <th>Type</th>
                 <th>Dates</th>
-                <th>Reason</th>
+                <th className="hidden md:table-cell">Reason</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {data.leavePending.map((l) => {
+                const emp = employees.find((e) => e.id === l.employeeId);
+                const isOwnLeave = Boolean(
+                  data.selfEmployeeId && l.employeeId === data.selfEmployeeId,
+                );
+                return (
+                  <tr key={l.id}>
+                    <td className="font-medium text-navy">
+                      {emp?.fullName ?? l.employeeId.slice(0, 8)}
+                      <div className="text-xs text-muted-foreground md:hidden">{l.reason}</div>
+                    </td>
+                    <td>{l.leaveType}</td>
+                    <td>
+                      {fmtDate(l.startDate)} → {fmtDate(l.endDate)}
+                    </td>
+                    <td className="hidden max-w-xs truncate text-xs md:table-cell">{l.reason}</td>
+                    <td>
+                      <div className="flex flex-wrap gap-1">
+                        {data.canDecideLeave && !isOwnLeave ? (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="navy"
+                              disabled={decideM.isPending}
+                              onClick={() => {
+                                setMsg(null);
+                                decideM.mutate({ leaveId: l.id, action: "approve" });
+                              }}
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={decideM.isPending || rejectNote.trim().length < 3}
+                              onClick={() => {
+                                setMsg(null);
+                                decideM.mutate({
+                                  leaveId: l.id,
+                                  action: "reject",
+                                  note: rejectNote.trim(),
+                                });
+                              }}
+                            >
+                              Reject
+                            </Button>
+                          </>
+                        ) : null}
+                        {data.canDecideLeave || isOwnLeave ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={decideM.isPending}
+                            onClick={() => {
+                              setMsg(null);
+                              decideM.mutate({ leaveId: l.id, action: "cancel" });
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">Pending HR decision</span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </TableWrap>
+        )}
+      </Panel>
+
+      <Panel title="Leave history" className="mb-6">
+        <FilterToolbar className="mb-3">
+          <select
+            className="field-control"
+            value={leaveHistoryStatus}
+            onChange={(e) => setLeaveHistoryStatus(e.target.value)}
+          >
+            <option value="">All statuses</option>
+            <option value="pending">pending</option>
+            <option value="approved">approved</option>
+            <option value="rejected">rejected</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+          <Input type="date" value={leaveFrom} onChange={(e) => setLeaveFrom(e.target.value)} />
+          <Input type="date" value={leaveTo} onChange={(e) => setLeaveTo(e.target.value)} />
+        </FilterToolbar>
+        {leaveHistoryQ.isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading leave history…</p>
+        ) : leaveHistoryQ.isError ? (
+          <ErrorState
+            body={portalErrorMessage(leaveHistoryQ.error)}
+            onRetry={() => void leaveHistoryQ.refetch()}
+          />
+        ) : !leaveHistory.length ? (
+          <EmptyState
+            title="No leave history"
+            body="Submitted requests appear here after they are stored."
+          />
+        ) : (
+          <TableWrap>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Dates</th>
+                <th>Status</th>
+                <th className="hidden md:table-cell">Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              {leaveHistory.map((l) => {
                 const emp = employees.find((e) => e.id === l.employeeId);
                 return (
                   <tr key={l.id}>
@@ -494,36 +715,11 @@ export function HrModulePage() {
                     <td>
                       {fmtDate(l.startDate)} → {fmtDate(l.endDate)}
                     </td>
-                    <td className="max-w-xs truncate text-xs">{l.reason}</td>
                     <td>
-                      {data.canDecideLeave ? (
-                        <div className="flex flex-wrap gap-1">
-                          <Button
-                            size="sm"
-                            variant="navy"
-                            disabled={decideM.isPending}
-                            onClick={() => {
-                              setMsg(null);
-                              decideM.mutate({ leaveId: l.id, action: "approve" });
-                            }}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={decideM.isPending}
-                            onClick={() => {
-                              setMsg(null);
-                              decideM.mutate({ leaveId: l.id, action: "reject" });
-                            }}
-                          >
-                            Reject
-                          </Button>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">Pending HR decision</span>
-                      )}
+                      <StatusBadge status={l.status} />
+                    </td>
+                    <td className="hidden text-xs text-muted-foreground md:table-cell">
+                      {l.decisionNote ?? "—"}
                     </td>
                   </tr>
                 );
@@ -534,12 +730,35 @@ export function HrModulePage() {
       </Panel>
 
       <Panel title="Employee directory" className="mb-6">
-        <Input
-          className="mb-3"
-          placeholder="Search name, code, department…"
-          value={employeeFilter}
-          onChange={(e) => setEmployeeFilter(e.target.value)}
-        />
+        <FilterToolbar className="mb-3">
+          <Input
+            placeholder="Search name, code, department…"
+            value={employeeFilter}
+            onChange={(e) => setEmployeeFilter(e.target.value)}
+          />
+          <select
+            className="field-control"
+            value={departmentFilter}
+            onChange={(e) => setDepartmentFilter(e.target.value)}
+          >
+            <option value="">All departments</option>
+            {departments.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+          <select
+            className="field-control"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">All statuses</option>
+            <option value="active">active</option>
+            <option value="on_leave">on_leave</option>
+            <option value="terminated">terminated</option>
+          </select>
+        </FilterToolbar>
         {!filteredEmployees.length ? (
           <EmptyState
             title="No HR employees"
@@ -552,10 +771,10 @@ export function HrModulePage() {
                 <th>Code</th>
                 <th>Name</th>
                 <th>Department</th>
-                <th>Designation</th>
-                <th>Manager</th>
+                <th className="hidden md:table-cell">Designation</th>
+                <th className="hidden md:table-cell">Manager</th>
                 <th>Status</th>
-                <th>Hired</th>
+                <th className="hidden md:table-cell">Hired</th>
                 <th></th>
               </tr>
             </thead>
@@ -563,14 +782,25 @@ export function HrModulePage() {
               {filteredEmployees.map((e) => (
                 <tr key={e.id}>
                   <td>{e.employeeCode}</td>
-                  <td className="font-medium text-navy">{e.fullName}</td>
+                  <td className="font-medium text-navy">
+                    <button
+                      type="button"
+                      className="text-left font-medium text-navy underline-offset-2 hover:underline"
+                      onClick={() => setSelectedEmployeeId(e.id)}
+                    >
+                      {e.fullName}
+                    </button>
+                    <div className="text-xs text-muted-foreground md:hidden">
+                      {e.jobTitle || "—"} · {e.reportingManagerName ?? "No manager"}
+                    </div>
+                  </td>
                   <td>{e.department || "—"}</td>
-                  <td>{e.jobTitle || "—"}</td>
-                  <td className="text-xs">{e.reportingManagerName ?? "—"}</td>
+                  <td className="hidden md:table-cell">{e.jobTitle || "—"}</td>
+                  <td className="hidden text-xs md:table-cell">{e.reportingManagerName ?? "—"}</td>
                   <td>
                     <StatusBadge status={e.status} />
                   </td>
-                  <td>{e.hiredOn ? fmtDate(e.hiredOn) : "—"}</td>
+                  <td className="hidden md:table-cell">{e.hiredOn ? fmtDate(e.hiredOn) : "—"}</td>
                   <td>
                     {data.canMutate ? (
                       <Button
@@ -599,10 +829,65 @@ export function HrModulePage() {
             </tbody>
           </TableWrap>
         )}
+        {selectedEmployee ? (
+          <div className="mt-4 rounded-md border border-border p-4 text-sm">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="font-semibold text-navy">{selectedEmployee.fullName}</p>
+              <Button size="sm" variant="ghost" onClick={() => setSelectedEmployeeId(null)}>
+                Close
+              </Button>
+            </div>
+            <dl className="grid gap-2 sm:grid-cols-2">
+              <div>
+                <dt className="text-xs text-muted-foreground">Code</dt>
+                <dd>{selectedEmployee.employeeCode}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Department</dt>
+                <dd>{selectedEmployee.department || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Designation</dt>
+                <dd>{selectedEmployee.jobTitle || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Status</dt>
+                <dd>
+                  <StatusBadge status={selectedEmployee.status} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Manager</dt>
+                <dd>{selectedEmployee.reportingManagerName ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Hired</dt>
+                <dd>{selectedEmployee.hiredOn ? fmtDate(selectedEmployee.hiredOn) : "—"}</dd>
+              </div>
+              {data.canMutate ? (
+                <div>
+                  <dt className="text-xs text-muted-foreground">Linked profile</dt>
+                  <dd>{selectedEmployee.profileId ?? "Unlinked"}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        ) : null}
       </Panel>
 
-      <Panel title="Attendance history">
-        {!attendance.length ? (
+      <Panel title="Attendance history" className="mb-6">
+        <FilterToolbar className="mb-3">
+          <Input type="date" value={attFrom} onChange={(e) => setAttFrom(e.target.value)} />
+          <Input type="date" value={attTo} onChange={(e) => setAttTo(e.target.value)} />
+        </FilterToolbar>
+        {attendanceQ.isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading attendance…</p>
+        ) : attendanceQ.isError ? (
+          <ErrorState
+            body={portalErrorMessage(attendanceQ.error)}
+            onRetry={() => void attendanceQ.refetch()}
+          />
+        ) : !attendance.length ? (
           <EmptyState
             title="No attendance rows"
             body="Record attendance for an employee and date."
@@ -649,6 +934,47 @@ export function HrModulePage() {
                   </tr>
                 );
               })}
+            </tbody>
+          </TableWrap>
+        )}
+      </Panel>
+
+      <Panel title="Attendance correction history">
+        {correctionsQ.isLoading ? (
+          <p className="text-sm text-muted-foreground">Loading corrections…</p>
+        ) : correctionsQ.isError ? (
+          <ErrorState
+            body={portalErrorMessage(correctionsQ.error)}
+            onRetry={() => void correctionsQ.refetch()}
+          />
+        ) : !corrections.length ? (
+          <EmptyState
+            title="No corrections"
+            body="Corrections are written when an attendance row is changed with a reason."
+          />
+        ) : (
+          <TableWrap>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Previous</th>
+                <th>New</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {corrections.map((c) => (
+                <tr key={c.id}>
+                  <td>{fmtDate(c.createdAt)}</td>
+                  <td>
+                    <StatusBadge status={c.previousStatus} />
+                  </td>
+                  <td>
+                    <StatusBadge status={c.newStatus} />
+                  </td>
+                  <td className="text-xs">{c.reason}</td>
+                </tr>
+              ))}
             </tbody>
           </TableWrap>
         )}

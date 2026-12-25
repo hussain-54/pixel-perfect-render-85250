@@ -4,12 +4,31 @@ import hero from "@/assets/hero.jpg";
 import { SiteLayout, SectionHead } from "@/components/site/SiteLayout";
 import { ConsultationForm, DestinationCard, SuccessStoryCard } from "@/components/site/blocks";
 import { OfficeLocationMap } from "@/components/site/OfficeLocationMap";
+import { UniversityLogoCarousel } from "@/components/site/UniversityLogoCarousel";
+import { HeroMotion, Reveal, Stagger, StaggerItem } from "@/components/site/motion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { siteContact } from "@/data/contact";
 import { FREE_CONSULTATION_HASH } from "@/data/navigation";
 import { usePublishedCms } from "@/hooks/use-published-cms";
-import { topDestinations, services, howItWorks, stories, stats, trustSignals } from "@/data/site";
+import {
+  topDestinations,
+  services,
+  howItWorks,
+  stories,
+  stats,
+  trustSignals,
+  whyUs,
+  featuredScholarships,
+  faqs,
+} from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { publishedHomeStats } from "@/lib/cms-public-stats";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -45,6 +64,14 @@ function Home() {
   const heroCtaLabel = useConsultHash
     ? "Free Consultation"
     : heroSection?.primaryCta?.label || "Free Consultation";
+  const whyItems = (sectionOf("why_us")?.items ?? [])
+    .map((item) => ({
+      title: String(item["title"] ?? "").trim(),
+      body: String(item["body"] ?? "").trim(),
+    }))
+    .filter((item) => item.title && item.body);
+  const whyCards = whyItems.length > 0 ? whyItems : whyUs;
+  const homeStats = publishedHomeStats(heroSection?.items, stats);
 
   return (
     <SiteLayout>
@@ -59,7 +86,7 @@ function Home() {
             className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
           />
           <div className="bg-hero-overlay absolute inset-0" />
-          <div className="container-page relative py-16 md:py-20 lg:py-24">
+          <HeroMotion className="container-page relative py-16 md:py-20 lg:py-24">
             <p className="font-display text-xl font-semibold tracking-tight text-navy-foreground sm:text-2xl md:text-[1.75rem]">
               Global Roots Consultants
             </p>
@@ -108,10 +135,10 @@ function Home() {
                 )}
               </Button>
             </div>
-          </div>
+          </HeroMotion>
           <div className="relative border-t border-navy-foreground/10 bg-navy/90 backdrop-blur-[2px]">
             <div className="container-page grid grid-cols-2 gap-y-1 md:grid-cols-4">
-              {stats.map((s) => (
+              {homeStats.map((s) => (
                 <div
                   key={s.label}
                   className="border-navy-foreground/10 py-5 md:border-l md:px-6 md:py-6 md:first:border-l-0 md:first:pl-0"
@@ -143,9 +170,29 @@ function Home() {
         </section>
       ) : null}
 
+      {sectionVisible("why_us") ? (
+        <Reveal as="section" section className="section-y bg-surface">
+          <div className="container-page">
+            <SectionHead
+              eyebrow={sectionOf("why_us")?.eyebrow || "Why Global Roots"}
+              title={sectionOf("why_us")?.title || "A consultancy built on trust and results"}
+              body="Published facts already used across this site. Confirm programme, scholarship, and visa details with a consultant."
+            />
+            <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {whyCards.map((item) => (
+                <StaggerItem key={item.title} as="article" className="panel p-5 shadow-soft">
+                  <h3 className="font-sans text-[0.95rem] font-semibold text-navy">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </Reveal>
+      ) : null}
+
       {/* 1. Study Destinations */}
       {sectionVisible("destinations") ? (
-        <section className="container-page section-y">
+        <Reveal as="section" section className="container-page section-y">
           <SectionHead
             eyebrow={sectionOf("destinations")?.eyebrow || "Study destinations"}
             title={sectionOf("destinations")?.title || "Where will your degree take you?"}
@@ -158,17 +205,21 @@ function Home() {
               </Button>
             }
           />
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <Stagger className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
             {topDestinations.map((d) => (
-              <DestinationCard key={d.name} d={d} />
+              <StaggerItem key={d.name}>
+                <DestinationCard d={d} />
+              </StaggerItem>
             ))}
-          </div>
-        </section>
+          </Stagger>
+        </Reveal>
       ) : null}
+
+      {sectionVisible("partners") ? <UniversityLogoCarousel /> : null}
 
       {/* 2. Our Services */}
       {sectionVisible("services") ? (
-        <section className="section-y bg-navy text-navy-foreground">
+        <Reveal as="section" section className="section-y bg-navy text-navy-foreground">
           <div className="container-page">
             <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-bright">
               {sectionOf("services")?.eyebrow || "Our services"}
@@ -177,17 +228,17 @@ function Home() {
               {sectionOf("services")?.title ||
                 "End-to-end support, from first idea to first lecture"}
             </h2>
-            <div className="mt-10 grid gap-px overflow-hidden rounded-lg bg-navy-foreground/10 sm:grid-cols-2 lg:grid-cols-4">
+            <Stagger className="mt-10 grid gap-px overflow-hidden rounded-lg bg-navy-foreground/10 sm:grid-cols-2 lg:grid-cols-4">
               {services.map((s, i) => (
-                <div key={s.title} className="bg-navy p-5 md:p-6">
+                <StaggerItem key={s.title} className="bg-navy p-5 md:p-6">
                   <span className="font-display text-2xl font-semibold text-bright">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="mt-2.5 font-sans text-[0.95rem] font-semibold">{s.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-navy-foreground/65">{s.body}</p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
             <div className="mt-8">
               <Button asChild variant="outline-light">
                 <Link to="/services">
@@ -196,12 +247,87 @@ function Home() {
               </Button>
             </div>
           </div>
-        </section>
+        </Reveal>
+      ) : null}
+
+      {sectionVisible("scholarships") ? (
+        <Reveal as="section" section className="container-page section-y">
+          <SectionHead
+            eyebrow={sectionOf("scholarships")?.eyebrow || "Featured Scholarships"}
+            title={sectionOf("scholarships")?.title || "Funding that makes it possible"}
+            body={
+              sectionOf("scholarships")?.body ||
+              "Sample funding highlights for exploration — confirm eligibility and deadlines with a consultant."
+            }
+            action={
+              <Button asChild variant="outline">
+                <Link to="/scholarships">
+                  {sectionOf("scholarships")?.primaryCta?.label || "All scholarships"}{" "}
+                  <ArrowRight />
+                </Link>
+              </Button>
+            }
+          />
+          <Stagger className="grid gap-4 sm:grid-cols-2">
+            {featuredScholarships.map((item) => (
+              <StaggerItem key={item.name} as="article" className="panel p-5 shadow-soft">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-royal">
+                  {item.country}
+                </p>
+                <h3 className="mt-2 font-sans text-[0.95rem] font-semibold text-navy">
+                  {item.name}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Confirm eligibility and deadlines with a Global Roots consultant before applying.
+                </p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Reveal>
+      ) : null}
+
+      {sectionVisible("visa") ? (
+        <Reveal as="section" section className="section-y bg-navy text-navy-foreground">
+          <div className="container-page grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+            <div>
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-bright">
+                {sectionOf("visa")?.eyebrow || "Student visa support"}
+              </p>
+              <h2 className="mt-2.5 max-w-2xl font-display text-2xl font-semibold text-navy-foreground md:text-3xl">
+                Your visa, prepared properly
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-navy-foreground/75 md:text-[0.95rem]">
+                Visa decisions hinge on detail. Our dedicated visa officers help make sure the file
+                is complete. We do not guarantee visa outcomes.
+              </p>
+              <div className="mt-6">
+                <Button asChild variant="bright">
+                  <Link to="/student-visa">
+                    {sectionOf("visa")?.primaryCta?.label || "Talk to a Visa Consultant"}{" "}
+                    <ArrowRight />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+            <aside className="rounded-lg border border-navy-foreground/15 bg-navy-soft/40 p-5 md:p-6">
+              <p className="font-sans text-sm font-semibold text-navy-foreground">
+                What this covers
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-navy-foreground/80">
+                <li>Country-specific document checklist</li>
+                <li>Financial evidence review</li>
+                <li>Mock embassy interview practice</li>
+                <li>Application tracking until a decision is issued</li>
+              </ul>
+            </aside>
+          </div>
+        </Reveal>
       ) : null}
 
       {/* 3. Our Process — Step by Step */}
       {sectionVisible("how_it_works") ? (
-        <section className="section-y bg-surface">
+        <Reveal as="section" section className="section-y bg-surface">
           <div className="container-page">
             <SectionHead
               eyebrow={sectionOf("how_it_works")?.eyebrow || "Our process"}
@@ -210,9 +336,9 @@ function Home() {
               }
               body="Clear guidance at every stage. We do not guarantee admission or visa outcomes — we prepare strong, complete applications."
             />
-            <div className="grid gap-8 md:grid-cols-4 md:gap-6">
+            <Stagger className="grid gap-8 md:grid-cols-4 md:gap-6">
               {howItWorks.map((h, i) => (
-                <div key={h.title}>
+                <StaggerItem key={h.title}>
                   <div className="flex items-center gap-3">
                     <span className="font-display text-3xl font-semibold text-royal">{i + 1}</span>
                     <span className="h-px flex-1 bg-border" aria-hidden />
@@ -221,16 +347,16 @@ function Home() {
                     {h.title}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{h.body}</p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
-        </section>
+        </Reveal>
       ) : null}
 
       {/* 4. Student Success Stories */}
       {sectionVisible("stories") && stories.length > 0 ? (
-        <section className="container-page section-y">
+        <Reveal as="section" section className="container-page section-y">
           <SectionHead
             eyebrow={sectionOf("stories")?.eyebrow || "Student success stories"}
             title={sectionOf("stories")?.title || "Students who made it abroad"}
@@ -243,12 +369,42 @@ function Home() {
               </Button>
             }
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {stories.slice(0, 4).map((s) => (
-              <SuccessStoryCard key={s.name} story={s} />
+              <StaggerItem key={s.name}>
+                <SuccessStoryCard story={s} />
+              </StaggerItem>
             ))}
+          </Stagger>
+        </Reveal>
+      ) : null}
+
+      {sectionVisible("faq") ? (
+        <Reveal as="section" section className="section-y bg-surface">
+          <div className="container-page max-w-3xl">
+            <SectionHead
+              eyebrow={sectionOf("faq")?.eyebrow || "FAQ"}
+              title={sectionOf("faq")?.title || "Common questions"}
+              body="Short answers from the published Global Roots FAQ. A consultant can confirm details for your case."
+            />
+            <Accordion
+              type="single"
+              collapsible
+              className="rounded-lg border border-border bg-white px-4 shadow-soft"
+            >
+              {faqs.map((item) => (
+                <AccordionItem key={item.q} value={item.q}>
+                  <AccordionTrigger className="min-h-11 text-left text-sm font-semibold text-navy hover:no-underline">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+                    {item.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
-        </section>
+        </Reveal>
       ) : null}
 
       {/* 5. Free Consultation + Google Maps */}

@@ -1,0 +1,161 @@
+
+Running 158 tests using 1 worker
+
+[1/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/dashboard
+[2/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/students
+[3/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/appointments
+[4/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/applications
+[5/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/documents
+[6/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/finance
+[7/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/banking
+[8/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/hr
+[9/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/marketing
+[10/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/website
+[11/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/blog
+[12/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/operations
+[13/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/reports
+[14/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/users-roles
+[15/158] [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/settings
+[16/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/leads
+[17/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/universities
+[18/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/programs
+[19/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/scholarships
+[20/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/consultants
+[21/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/leaderboard
+[22/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/import-export
+[23/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/notifications
+[24/158] [chromium] › e2e\admin\portal.spec.ts:24:5 › Admin portal (demo) › deep link /admin/audit-logs
+[25/158] [chromium] › e2e\admin\portal.spec.ts:33:3 › Admin portal (demo) › accounts redirect lands on users-roles
+[26/158] [chromium] › e2e\auth\password-recovery.spec.ts:5:3 › Password recovery UI (no inbox) › forgot-password empty submit shows field error
+[27/158] [chromium] › e2e\auth\password-recovery.spec.ts:13:3 › Password recovery UI (no inbox) › forgot-password invalid email shows validation
+[28/158] [chromium] › e2e\auth\password-recovery.spec.ts:20:3 › Password recovery UI (no inbox) › reset-password without recovery session is invalid or expired
+[29/158] [chromium] › e2e\auth\password-recovery.spec.ts:30:3 › Password recovery UI (no inbox) › full inbox recovery chain
+[30/158] [chromium] › e2e\auth\sign-in.spec.ts:9:5 › Auth routes load › loads /sign-in
+[31/158] [chromium] › e2e\auth\sign-in.spec.ts:9:5 › Auth routes load › loads /sign-up
+[32/158] [chromium] › e2e\auth\sign-in.spec.ts:9:5 › Auth routes load › loads /forgot-password
+[33/158] [chromium] › e2e\auth\sign-in.spec.ts:9:5 › Auth routes load › loads /reset-password
+[34/158] [chromium] › e2e\auth\sign-in.spec.ts:9:5 › Auth routes load › loads /change-password
+[35/158] [chromium] › e2e\auth\sign-in.spec.ts:18:3 › Sign-in validation and flows › empty submit shows field errors
+[36/158] [chromium] › e2e\auth\sign-in.spec.ts:29:3 › Sign-in validation and flows › invalid email shows validation
+[37/158] [chromium] › e2e\auth\sign-in.spec.ts:37:3 › Sign-in validation and flows › incorrect password shows error
+[38/158] [chromium] › e2e\auth\sign-in.spec.ts:45:3 › Sign-in validation and flows › demo student login lands on student dashboard
+[39/158] [chromium] › e2e\auth\sign-in.spec.ts:50:3 › Sign-in validation and flows › demo consultant login lands on staff dashboard
+[40/158] [chromium] › e2e\auth\sign-in.spec.ts:55:3 › Sign-in validation and flows › demo admin login lands on admin dashboard
+[41/158] [chromium] › e2e\auth\sign-in.spec.ts:60:3 › Sign-in validation and flows › session persists after refresh
+[42/158] [chromium] › e2e\auth\sign-in.spec.ts:68:5 › Sign-in validation and flows › student logout returns to public/auth surface
+[43/158] [chromium] › e2e\auth\sign-in.spec.ts:68:5 › Sign-in validation and flows › consultant logout returns to public/auth surface
+[44/158] [chromium] › e2e\auth\sign-in.spec.ts:68:5 › Sign-in validation and flows › admin logout returns to public/auth surface
+[45/158] [chromium] › e2e\auth\sign-in.spec.ts:76:3 › Sign-in validation and flows › unauthenticated student portal redirects to sign-in
+[46/158] [chromium] › e2e\auth\sign-in.spec.ts:81:3 › Sign-in validation and flows › unauthenticated staff portal redirects to sign-in
+[47/158] [chromium] › e2e\auth\sign-in.spec.ts:86:3 › Sign-in validation and flows › unauthenticated admin portal redirects to sign-in
+[48/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /
+[49/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /about
+[50/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /services
+[51/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /destinations
+[52/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /success-stories
+[53/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /contact
+[54/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /programs
+[55/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /universities
+[56/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /scholarships
+[57/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /resources
+[58/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /student-visa
+[59/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /blog
+[60/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /privacy
+[61/158] [chromium] › e2e\public\pages.spec.ts:8:5 › Public website pages › loads /terms
+[62/158] [chromium] › e2e\public\pages.spec.ts:19:3 › Public website pages › homepage shows primary navigation labels
+[63/158] [chromium] › e2e\public\pages.spec.ts:28:3 › Public website pages › header Free Consultation navigates to consultation anchor
+[64/158] [chromium] › e2e\public\pages.spec.ts:37:3 › Public website pages › WhatsApp help link uses wa.me when present
+[65/158] [chromium] › e2e\public\pages.spec.ts:51:3 › Public website pages › consultation form shows validation on empty submit
+[66/158] [chromium] › e2e\public\pages.spec.ts:67:3 › Public website pages › blog listing loads; detail only if a post link exists
+[67/158] [chromium] › e2e\public\pages.spec.ts:83:3 › Public website pages › footer is present on homepage
+[68/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › desktop-1440 (1440x900) › public /
+[69/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › desktop-1440 (1440x900) › public /contact
+[70/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › desktop-1440 (1440x900) › public /sign-in
+[71/158] [chromium] › e2e\responsive\viewports.spec.ts:22:7 › Responsive viewports › desktop-1440 (1440x900) › student dashboard shell
+[72/158] [chromium] › e2e\responsive\viewports.spec.ts:27:7 › Responsive viewports › desktop-1440 (1440x900) › staff dashboard shell
+[73/158] [chromium] › e2e\responsive\viewports.spec.ts:32:7 › Responsive viewports › desktop-1440 (1440x900) › admin dashboard shell
+[74/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › laptop-1366 (1366x768) › public /
+[75/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › laptop-1366 (1366x768) › public /contact
+[76/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › laptop-1366 (1366x768) › public /sign-in
+[77/158] [chromium] › e2e\responsive\viewports.spec.ts:22:7 › Responsive viewports › laptop-1366 (1366x768) › student dashboard shell
+[78/158] [chromium] › e2e\responsive\viewports.spec.ts:27:7 › Responsive viewports › laptop-1366 (1366x768) › staff dashboard shell
+[79/158] [chromium] › e2e\responsive\viewports.spec.ts:32:7 › Responsive viewports › laptop-1366 (1366x768) › admin dashboard shell
+[80/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › tablet-768 (768x1024) › public /
+[81/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › tablet-768 (768x1024) › public /contact
+[82/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › tablet-768 (768x1024) › public /sign-in
+[83/158] [chromium] › e2e\responsive\viewports.spec.ts:22:7 › Responsive viewports › tablet-768 (768x1024) › student dashboard shell
+[84/158] [chromium] › e2e\responsive\viewports.spec.ts:27:7 › Responsive viewports › tablet-768 (768x1024) › staff dashboard shell
+[85/158] [chromium] › e2e\responsive\viewports.spec.ts:32:7 › Responsive viewports › tablet-768 (768x1024) › admin dashboard shell
+[86/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › mobile-390 (390x844) › public /
+[87/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › mobile-390 (390x844) › public /contact
+[88/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › mobile-390 (390x844) › public /sign-in
+[89/158] [chromium] › e2e\responsive\viewports.spec.ts:22:7 › Responsive viewports › mobile-390 (390x844) › student dashboard shell
+[90/158] [chromium] › e2e\responsive\viewports.spec.ts:27:7 › Responsive viewports › mobile-390 (390x844) › staff dashboard shell
+[91/158] [chromium] › e2e\responsive\viewports.spec.ts:32:7 › Responsive viewports › mobile-390 (390x844) › admin dashboard shell
+[92/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › mobile-360 (360x800) › public /
+[93/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › mobile-360 (360x800) › public /contact
+[94/158] [chromium] › e2e\responsive\viewports.spec.ts:15:9 › Responsive viewports › mobile-360 (360x800) › public /sign-in
+[95/158] [chromium] › e2e\responsive\viewports.spec.ts:22:7 › Responsive viewports › mobile-360 (360x800) › student dashboard shell
+[96/158] [chromium] › e2e\responsive\viewports.spec.ts:27:7 › Responsive viewports › mobile-360 (360x800) › staff dashboard shell
+[97/158] [chromium] › e2e\responsive\viewports.spec.ts:32:7 › Responsive viewports › mobile-360 (360x800) › admin dashboard shell
+[98/158] [chromium] › e2e\responsive\viewports.spec.ts:39:3 › Responsive viewports › mobile nav opens on 390px homepage
+[99/158] [chromium] › e2e\security\access.spec.ts:6:3 › Security — safe non-destructive checks › unauthenticated cannot stay on protected portals
+[100/158] [chromium] › e2e\security\access.spec.ts:13:3 › Security — safe non-destructive checks › student cannot open admin portal
+[101/158] [chromium] › e2e\security\access.spec.ts:20:3 › Security — safe non-destructive checks › student cannot open staff portal
+[102/158] [chromium] › e2e\security\access.spec.ts:27:3 › Security — safe non-destructive checks › consultant cannot open admin portal
+[103/158] [chromium] › e2e\security\access.spec.ts:34:3 › Security — safe non-destructive checks › admin cannot open student portal as home
+[104/158] [chromium] › e2e\security\access.spec.ts:41:3 › Security — safe non-destructive checks › no service-role key leaked in homepage HTML
+[105/158] [chromium] › e2e\security\access.spec.ts:48:3 › Security — safe non-destructive checks › no service-role key leaked on sign-in HTML
+[106/158] [chromium] › e2e\security\access.spec.ts:55:3 › Security — safe non-destructive checks › no service-role key leaked on additional public and auth HTML
+[107/158] [chromium] › e2e\security\access.spec.ts:64:3 › Security — safe non-destructive checks › unauthenticated specialty and admin URLs redirect to sign-in
+[108/158] [chromium] › e2e\security\access.spec.ts:80:3 › Security — safe non-destructive checks › student cannot open staff student detail URL
+[109/158] [chromium] › e2e\security\access.spec.ts:87:3 › Security — safe non-destructive checks › password reset end-to-end email
+[110/158] [chromium] › e2e\staff\accounts.spec.ts:8:5 › Accounts / finance — unauthenticated › /staff/finance redirects to sign-in
+[111/158] [chromium] › e2e\staff\accounts.spec.ts:8:5 › Accounts / finance — unauthenticated › /staff/banking redirects to sign-in
+[112/158] [chromium] › e2e\staff\accounts.spec.ts:20:3 › Accounts / finance — counsellor guard › finance/banking stay in staff shell and never open admin
+[113/158] [chromium] › e2e\staff\accounts.spec.ts:32:3 › Accounts / finance — env-gated authenticated › finance and banking read-only smoke
+[114/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/dashboard
+[115/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/students
+[116/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/appointments
+[117/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/applications
+[118/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/documents
+[119/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/offers
+[120/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/tasks
+[121/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/leads
+[122/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/reports
+[123/158] [chromium] › e2e\staff\counsellor.spec.ts:18:5 › Staff counsellor CRM (demo) › renders /staff/activity
+[124/158] [chromium] › e2e\staff\counsellor.spec.ts:29:5 › Staff counsellor CRM (demo) › counsellor redirected away from FD route /staff/front-desk
+[125/158] [chromium] › e2e\staff\counsellor.spec.ts:29:5 › Staff counsellor CRM (demo) › counsellor redirected away from FD route /staff/register
+[126/158] [chromium] › e2e\staff\counsellor.spec.ts:29:5 › Staff counsellor CRM (demo) › counsellor redirected away from FD route /staff/intake
+[127/158] [chromium] › e2e\staff\counsellor.spec.ts:38:5 › Staff counsellor CRM (demo) › counsellor specialty /staff/finance stays in staff shell (default View)
+[128/158] [chromium] › e2e\staff\counsellor.spec.ts:38:5 › Staff counsellor CRM (demo) › counsellor specialty /staff/hr stays in staff shell (default View)
+[129/158] [chromium] › e2e\staff\counsellor.spec.ts:48:5 › Staff counsellor CRM (demo) › counsellor specialty /staff/banking never opens admin
+[130/158] [chromium] › e2e\staff\counsellor.spec.ts:48:5 › Staff counsellor CRM (demo) › counsellor specialty /staff/marketing never opens admin
+[131/158] [chromium] › e2e\staff\counsellor.spec.ts:48:5 › Staff counsellor CRM (demo) › counsellor specialty /staff/operations never opens admin
+[132/158] [chromium] › e2e\staff\front-desk.spec.ts:10:5 › Front Desk — unauthenticated › /staff/front-desk redirects to sign-in
+[133/158] [chromium] › e2e\staff\front-desk.spec.ts:10:5 › Front Desk — unauthenticated › /staff/register redirects to sign-in
+[134/158] [chromium] › e2e\staff\front-desk.spec.ts:10:5 › Front Desk — unauthenticated › /staff/intake redirects to sign-in
+[135/158] [chromium] › e2e\staff\front-desk.spec.ts:22:3 › Front Desk — counsellor cannot use FD shell › redirected from front-desk and register
+[136/158] [chromium] › e2e\staff\front-desk.spec.ts:31:3 › Front Desk — env-gated authenticated › dashboard + register dry-run
+[137/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:25:5 › Specialty desks — unauthenticated › /staff/intake redirects to sign-in
+[138/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:25:5 › Specialty desks — unauthenticated › /staff/hr redirects to sign-in
+[139/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:25:5 › Specialty desks — unauthenticated › /staff/marketing redirects to sign-in
+[140/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:25:5 › Specialty desks — unauthenticated › /staff/operations redirects to sign-in
+[141/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:25:5 › Specialty desks — unauthenticated › /staff/banking redirects to sign-in
+[142/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:33:3 › Specialty desks (env-gated) › Front Desk smoke
+[143/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:46:3 › Specialty desks (env-gated) › Accounts / finance smoke
+[144/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:58:3 › Specialty desks (env-gated) › Admission Team smoke
+[145/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:71:3 › Specialty desks (env-gated) › HR desk smoke
+[146/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:80:3 › Specialty desks (env-gated) › Digital Marketing desk smoke
+[147/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:92:3 › Specialty desks (env-gated) › Office Ops desk smoke
+[148/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:104:3 › Specialty desks (env-gated) › Manager desk smoke
+[149/158] [chromium] › e2e\staff\specialty-blocked.spec.ts:117:3 › Specialty desks (env-gated) › Student lifecycle FD→fee→student portal
+[150/158] [chromium] › e2e\student\portal.spec.ts:13:5 › Student portal (demo) › renders /student/dashboard
+[151/158] [chromium] › e2e\student\portal.spec.ts:13:5 › Student portal (demo) › renders /student/appointments
+[152/158] [chromium] › e2e\student\portal.spec.ts:13:5 › Student portal (demo) › renders /student/documents
+[153/158] [chromium] › e2e\student\portal.spec.ts:13:5 › Student portal (demo) › renders /student/applications
+[154/158] [chromium] › e2e\student\portal.spec.ts:13:5 › Student portal (demo) › renders /student/profile
+[155/158] [chromium] › e2e\student\portal.spec.ts:13:5 › Student portal (demo) › renders /student/notifications
+[156/158] [chromium] › e2e\student\portal.spec.ts:23:3 › Student portal (demo) › sidebar navigates between student modules
+[157/158] [chromium] › e2e\student\portal.spec.ts:31:3 › Student portal (demo) › notifications list has no nested buttons
+[158/158] [chromium] › e2e\student\portal.spec.ts:37:3 › Student portal (demo) › cannot open staff student detail with suite fake id

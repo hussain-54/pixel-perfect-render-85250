@@ -358,7 +358,7 @@ export function PortalShell({ role, nav, children, barTitle, session }: PortalSh
             type="button"
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="h-11 w-11 lg:hidden"
             aria-label="Open menu"
             aria-expanded={mobileOpen}
             aria-controls="portal-mobile-nav"
@@ -389,7 +389,7 @@ export function PortalShell({ role, nav, children, barTitle, session }: PortalSh
                   onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
                   placeholder="Search student, ID, phone..."
                   aria-label="Search students"
-                  className="h-9 pl-8"
+                  className="h-11 pl-8"
                 />
                 {searchPanel ? (
                   <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-40">
@@ -404,7 +404,7 @@ export function PortalShell({ role, nav, children, barTitle, session }: PortalSh
               type="button"
               variant="ghost"
               size="icon"
-              className="lg:hidden"
+              className="h-11 w-11 lg:hidden"
               aria-label={mobileSearchOpen ? "Close search" : "Search students"}
               aria-expanded={mobileSearchOpen}
               onClick={() => setMobileSearchOpen((open) => !open)}

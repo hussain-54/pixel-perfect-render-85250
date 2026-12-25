@@ -10,10 +10,10 @@ import {
   Panel,
   PermissionDenied,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import {
@@ -226,7 +226,7 @@ export function OffersVisaWorkspace(props?: {
     }
     return (
       <PageLoadState title="Offers & visa">
-        <ErrorState body={msg} />
+        <ErrorState body={msg} onRetry={() => void listQ.refetch()} />
       </PageLoadState>
     );
   }
@@ -598,7 +598,10 @@ export function OffersVisaWorkspace(props?: {
           ) : detailQ.isLoading ? (
             <LoadingRows rows={4} />
           ) : detailQ.isError ? (
-            <ErrorState body={portalErrorMessage(detailQ.error)} />
+            <ErrorState
+              body={portalErrorMessage(detailQ.error)}
+              onRetry={() => void detailQ.refetch()}
+            />
           ) : detail ? (
             <div className="space-y-4">
               <dl className="space-y-2 text-sm">

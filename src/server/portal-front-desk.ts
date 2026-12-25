@@ -395,6 +395,7 @@ export const portalGetFrontDeskIntakeRecord = createServerFn({ method: "GET" })
           }
         } else if (feeRow?.id) {
           const { signupFeeVoucherNumber } = await import("@/lib/signup-fee-voucher");
+          const { stripFeeProofMeta } = await import("@/lib/signup-fee-voucher-pdf");
           signupFee = {
             feeId: feeRow.id,
             voucherNumber: signupFeeVoucherNumber(feeRow.id),
@@ -403,7 +404,7 @@ export const portalGetFrontDeskIntakeRecord = createServerFn({ method: "GET" })
             currency: feeRow.currency ?? "PKR",
             paymentMethod: feeRow.payment_method ?? null,
             referenceReceipt: feeRow.reference_receipt ?? null,
-            notes: feeRow.notes ?? null,
+            notes: stripFeeProofMeta(feeRow.notes).trim() || null,
             recordedBy: feeRow.recorded_by ?? null,
             verifiedAt: feeRow.verified_at ?? null,
             updatedAt: feeRow.updated_at,

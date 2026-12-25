@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { PublishedCmsSeo } from "@/components/site/PublishedCmsSeo";
+import { publishedHomeStats } from "@/lib/cms-public-stats";
 import { Mail, Phone, MapPin, MessageCircle, Navigation } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
+import { HeroMotion, PublicMotionRoot } from "@/components/site/motion";
 import { SocialLinks } from "@/components/site/SocialLinks";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { getFollowUsSocialLinks, siteContact } from "@/data/contact";
@@ -11,7 +14,13 @@ import { stats, topDestinations } from "@/data/site";
 import { usePublishedCms } from "@/hooks/use-published-cms";
 import type { CmsFooterSettings } from "@/lib/cms-types";
 
-function Footer({ cmsFooter }: { cmsFooter?: CmsFooterSettings }) {
+function Footer({
+  cmsFooter,
+  cmsStats,
+}: {
+  cmsFooter?: CmsFooterSettings;
+  cmsStats?: Array<{ value: string; label: string }>;
+}) {
   const followLinks = getFollowUsSocialLinks();
   const showWhatsApp = !siteContact.whatsapp.placeholder;
   const description =
@@ -35,7 +44,7 @@ function Footer({ cmsFooter }: { cmsFooter?: CmsFooterSettings }) {
           </p>
           <p className="mt-3 text-sm font-semibold text-bright">{registration}</p>
           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy-foreground/60">
-            {stats.slice(0, 3).map((s) => (
+            {(cmsStats ?? stats).slice(0, 3).map((s) => (
               <li key={s.label}>
                 <span className="font-semibold text-navy-foreground/85">{s.value}</span> {s.label}
               </li>
@@ -127,6 +136,16 @@ function Footer({ cmsFooter }: { cmsFooter?: CmsFooterSettings }) {
                 <li>
                   <Link to="/scholarships" className="transition-colors hover:text-bright">
                     Scholarships
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/universities" className="transition-colors hover:text-bright">
+                    Universities
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/programs" className="transition-colors hover:text-bright">
+                    Programs
                   </Link>
                 </li>
               </ul>
@@ -270,6 +289,35 @@ function Footer({ cmsFooter }: { cmsFooter?: CmsFooterSettings }) {
         </div>
       </div>
       <div className="border-t border-navy-foreground/10">
+        <nav
+          aria-label="Catalog"
+          className="container-page flex flex-wrap gap-x-4 gap-y-2 py-4 text-sm text-navy-foreground/75"
+        >
+          <Link to="/universities" className="transition-colors hover:text-bright">
+            Universities
+          </Link>
+          <Link to="/programs" className="transition-colors hover:text-bright">
+            Programs
+          </Link>
+          <Link to="/scholarships" className="transition-colors hover:text-bright">
+            Scholarships
+          </Link>
+          <Link to="/student-visa" className="transition-colors hover:text-bright">
+            Student Visa
+          </Link>
+          <Link
+            to="/blog"
+            search={{ category: "", q: "", page: 1 }}
+            className="transition-colors hover:text-bright"
+          >
+            Blog
+          </Link>
+          <Link to="/resources" className="transition-colors hover:text-bright">
+            Resources
+          </Link>
+        </nav>
+      </div>
+      <div className="border-t border-navy-foreground/10">
         <div className="container-page flex flex-col justify-between gap-3 py-5 text-xs text-navy-foreground/50 sm:flex-row sm:items-center">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <span>{copyright}</span>
@@ -292,22 +340,27 @@ function Footer({ cmsFooter }: { cmsFooter?: CmsFooterSettings }) {
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const cms = usePublishedCms();
+  const heroSection = cms.home.sections.find((s) => s.id === "hero" || s.type === "hero");
+  const footerStats = publishedHomeStats(heroSection?.items, stats);
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:text-navy-foreground"
-      >
-        Skip to main content
-      </a>
-      <AnnouncementBar announcements={cms.announcements} />
-      <Header cmsHeader={cms.header} cmsNav={cms.nav} />
-      <main id="main-content" className="flex-1" tabIndex={-1}>
-        {children}
-      </main>
-      <Footer cmsFooter={cms.footer} />
-      <WhatsAppFloat />
-    </div>
+    <PublicMotionRoot>
+      <div className="flex min-h-screen flex-col bg-background">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:text-navy-foreground"
+        >
+          Skip to main content
+        </a>
+        <PublishedCmsSeo />
+        <AnnouncementBar announcements={cms.announcements} />
+        <Header cmsHeader={cms.header} cmsNav={cms.nav} />
+        <main id="main-content" className="flex-1" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer cmsFooter={cms.footer} cmsStats={footerStats} />
+        <WhatsAppFloat />
+      </div>
+    </PublicMotionRoot>
   );
 }
 
@@ -325,7 +378,7 @@ export function PageHero({
 }) {
   return (
     <section className="border-b border-navy-soft/30 bg-navy text-navy-foreground">
-      <div className="container-page py-11 md:py-14 lg:py-16">
+      <HeroMotion className="container-page py-11 md:py-14 lg:py-16">
         <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-bright">
           {eyebrow}
         </p>
@@ -338,7 +391,7 @@ export function PageHero({
           </p>
         )}
         {children && <div className="mt-6 md:mt-7">{children}</div>}
-      </div>
+      </HeroMotion>
     </section>
   );
 }

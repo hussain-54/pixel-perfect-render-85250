@@ -1,7 +1,8 @@
 import { Check, ArrowRight } from "lucide-react";
 import { getStages, stageIndex } from "@/services";
 import { cn } from "@/lib/utils";
-import { fmtDate } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { formatStatusLabel } from "@/lib/status-label";
 import type { StageKey } from "@/types";
 import type { JourneyTimelineItem } from "@/types/journey-timeline";
 
@@ -73,7 +74,7 @@ export function JourneyTracker({
             </div>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-navy-soft">
               <div
-                className="h-full rounded-full bg-bright transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                className="gr-progress h-full rounded-full bg-bright"
                 style={{ width: `${Math.max(pct, 4)}%` }}
               />
             </div>
@@ -163,7 +164,7 @@ export function JourneyTracker({
                       statusTone(item.status),
                     )}
                   >
-                    {item.status}
+                    {formatStatusLabel(item.status)}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {item.at ? fmtDate(item.at) : "—"}

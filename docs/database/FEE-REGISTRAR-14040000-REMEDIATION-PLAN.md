@@ -9,17 +9,17 @@
 
 ## 1. Observed facts vs assumptions
 
-| Claim | Kind | Source |
-| --- | --- | --- |
-| `is_front_desk_fee_registrar(uuid)` **absent** | **Observed** (operator catalog) | Option 7 Gate A / A3 |
-| Fee policies still use `is_intake_registrar(student_id)` for registrar arm | **Observed** (operator) | Option 7 Gate A migration table |
-| `…14040000` effects **not** on staging | **Observed mismatch** | Option 7 Confirmed mismatches #1 |
-| `supabase_migrations.schema_migrations` **absent** | **Observed** | Option 7 A2 — object-based apply only |
-| `…14030000` fee-policy shape present | **Inferred** from policy text (LIKELY), not ledger-proven | Option 7 reconciliation |
-| `is_intake_registrar` / `is_front_desk` / `is_admin` exist | **Partially unknown** — helper implied by fee policy text; `is_front_desk` **UNKNOWN** in A3 pack | Must confirm in preflight |
-| `students_select_intake_registrar` absent | **Observed**; apply status of `…14060000` **INDETERMINATE** | Separate from fee-registrar fix |
-| R2 assign still returns `students` | **Observed** (full-row) | Option 7 — `…14080000` not reflected |
-| R1 `students_select_fee_verifier` queue-scope | **UNKNOWN** in A pack; tracked separately | `…14090000` / R1-R2 owner SQL |
+| Claim                                                                      | Kind                                                                                              | Source                                |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `is_front_desk_fee_registrar(uuid)` **absent**                             | **Observed** (operator catalog)                                                                   | Option 7 Gate A / A3                  |
+| Fee policies still use `is_intake_registrar(student_id)` for registrar arm | **Observed** (operator)                                                                           | Option 7 Gate A migration table       |
+| `…14040000` effects **not** on staging                                     | **Observed mismatch**                                                                             | Option 7 Confirmed mismatches #1      |
+| `supabase_migrations.schema_migrations` **absent**                         | **Observed**                                                                                      | Option 7 A2 — object-based apply only |
+| `…14030000` fee-policy shape present                                       | **Inferred** from policy text (LIKELY), not ledger-proven                                         | Option 7 reconciliation               |
+| `is_intake_registrar` / `is_front_desk` / `is_admin` exist                 | **Partially unknown** — helper implied by fee policy text; `is_front_desk` **UNKNOWN** in A3 pack | Must confirm in preflight             |
+| `students_select_intake_registrar` absent                                  | **Observed**; apply status of `…14060000` **INDETERMINATE**                                       | Separate from fee-registrar fix       |
+| R2 assign still returns `students`                                         | **Observed** (full-row)                                                                           | Option 7 — `…14080000` not reflected  |
+| R1 `students_select_fee_verifier` queue-scope                              | **UNKNOWN** in A pack; tracked separately                                                         | `…14090000` / R1-R2 owner SQL         |
 
 ---
 
@@ -31,7 +31,7 @@
    - `signup_fee_select`
    - `signup_fee_insert`
    - `signup_fee_update`  
-   Registrar arm switches from bare `is_intake_registrar` → `is_front_desk_fee_registrar`.
+     Registrar arm switches from bare `is_intake_registrar` → `is_front_desk_fee_registrar`.
 4. **Preserved arms:** `can_verify_signup_fee()`, `can_access_student` (+ `can_staff_mutate_student` on UPDATE), insert status / `verified_*` / `recorded_by` checks, and `enforce_signup_fee_update_guard` (unchanged by this file).
 
 **Security intent:** Counsellor who only `registered_by` a student loses fee SELECT/INSERT/UPDATE via the registrar arm; Front Desk (or admin) registrar keeps it. Assigned counsellor path via `can_access_student` unchanged.
@@ -40,11 +40,11 @@
 
 ## 3. Conflict check vs R1 / R2 (local migration surfaces)
 
-| Change | Touches | Conflict with applying `…14040000`? |
-| --- | --- | --- |
+| Change         | Touches                                               | Conflict with applying `…14040000`?                                                                                          |
+| -------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | R1 `…14090000` | `students` policy `students_select_fee_verifier` only | **No** — different table/policy. Verifier fee SELECT still via `can_verify_signup_fee()` on `signup_fee_select` (preserved). |
-| R2 `…14080000` | `front_desk_assign_counsellor` return shape / grants | **No** — different object. |
-| M1 `…14060000` | Drop `students_select_intake_registrar` | **No** — students SELECT, not fee policies. |
+| R2 `…14080000` | `front_desk_assign_counsellor` return shape / grants  | **No** — different object.                                                                                                   |
+| M1 `…14060000` | Drop `students_select_intake_registrar`               | **No** — students SELECT, not fee policies.                                                                                  |
 
 Applying `…14040000` **does not** require R1/R2 to be applied first, and **does not** undo R1/R2 if they were already applied.
 
@@ -85,11 +85,11 @@ order by pol.polname;
 
 **Go / no-go**
 
-| Result | Action |
-| --- | --- |
-| Any P1 flag `false` | **STOP** — apply / repair dependency migrations first (`…14020000` / `…14030000` / earlier fee foundation); do not apply `…14040000` alone |
-| `has_is_front_desk_fee_registrar = true` **and** policy bodies already use `is_front_desk_fee_registrar` | **SKIP** — mismatch already closed; record B3 SKIP |
-| Helper absent; fee policies still registrar-arm via `is_intake_registrar` | **GO** for missing-only apply of local `…14040000` file only |
+| Result                                                                                                   | Action                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Any P1 flag `false`                                                                                      | **STOP** — apply / repair dependency migrations first (`…14020000` / `…14030000` / earlier fee foundation); do not apply `…14040000` alone |
+| `has_is_front_desk_fee_registrar = true` **and** policy bodies already use `is_front_desk_fee_registrar` | **SKIP** — mismatch already closed; record B3 SKIP                                                                                         |
+| Helper absent; fee policies still registrar-arm via `is_intake_registrar`                                | **GO** for missing-only apply of local `…14040000` file only                                                                               |
 
 ---
 
@@ -97,9 +97,9 @@ order by pol.polname;
 
 1. Owner affirms project ref = intended staging.
 2. Preflight P0–P2 recorded in Option 7 (booleans + policy names / whether body contains `is_front_desk_fee_registrar` — no PII).
-3. Apply **exactly** the contents of `20261014040000_signup_fee_fd_registrar_only.sql` once (Dashboard SQL Editor or approved CLI).  
+3. Apply **exactly** the contents of `20261014040000_signup_fee_fd_registrar_only.sql` once (Dashboard SQL Editor or approved CLI).
    - File is already **idempotent**: `CREATE OR REPLACE` helper; `DROP POLICY IF EXISTS` + `CREATE POLICY`.
-4. Do **not** re-apply `…14030000` (would widen registrar arm again).  
+4. Do **not** re-apply `…14030000` (would widen registrar arm again).
 5. Do **not** bundle R1/R2/`…14060000` in the same change set unless separately approved.
 6. Record Gate **B3** in Option 7: applied / skipped / blocked + timestamp (no secrets).
 
@@ -107,15 +107,15 @@ order by pol.polname;
 
 ## 6. Expected effects
 
-| Object | After apply |
-| --- | --- |
-| `is_front_desk_fee_registrar(uuid)` | Present; EXECUTE for `authenticated` |
+| Object                                      | After apply                                       |
+| ------------------------------------------- | ------------------------------------------------- |
+| `is_front_desk_fee_registrar(uuid)`         | Present; EXECUTE for `authenticated`              |
 | `signup_fee_select` / `_insert` / `_update` | Registrar arm calls `is_front_desk_fee_registrar` |
-| Counsellor registrar (not FD, not assigned) | Fee mutate/select via registrar arm **denied** |
-| FD registrar on owned intake | Fee unpaid/claimed path **still allowed** |
-| Accounts / `can_verify_signup_fee` | Unchanged |
-| Assigned staff via `can_access_student` | Unchanged |
-| `students` policies / assign RPC | **Untouched** |
+| Counsellor registrar (not FD, not assigned) | Fee mutate/select via registrar arm **denied**    |
+| FD registrar on owned intake                | Fee unpaid/claimed path **still allowed**         |
+| Accounts / `can_verify_signup_fee`          | Unchanged                                         |
+| Assigned staff via `can_access_student`     | Unchanged                                         |
+| `students` policies / assign RPC            | **Untouched**                                     |
 
 ---
 

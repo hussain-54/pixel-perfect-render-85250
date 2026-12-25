@@ -104,7 +104,10 @@ import type {
 import {
   portalClaimUniversityFeePayment,
   portalCreateUniversityFeeObligation,
+  portalExportSignupFeeQueue,
+  portalExportUniversityFeeQueue,
   portalListUniversityFeeQueue,
+  portalSearchFinanceStudents,
   portalVerifyUniversityFeePayment,
 } from "@/server/portal-finance";
 import { portalGetStudentJourneyTimeline } from "@/server/portal-timeline";
@@ -114,6 +117,7 @@ import {
   portalDecideHrLeave,
   portalGetHrDashboard,
   portalListHrAttendance,
+  portalListHrAttendanceCorrections,
   portalListHrEmployees,
   portalListHrLeave,
   portalRecordHrAttendance,
@@ -859,7 +863,32 @@ export const claimOwnStudentRecord = () => withAuth((opts) => portalClaimOwnStud
 export const listUniversityFeeQueue = (filters?: {
   status?: UniversityFeeStatusDb;
   studentId?: string;
+  kind?: UniversityFeeKindDb;
+  search?: string;
+  from?: string;
+  to?: string;
+  reference?: string;
 }) => withAuth((opts) => portalListUniversityFeeQueue({ ...opts, data: filters ?? {} }));
+
+export const searchFinanceStudents = (q: string) =>
+  withAuth((opts) => portalSearchFinanceStudents({ ...opts, data: { q } }));
+
+export const exportUniversityFeeQueue = (filters?: {
+  status?: UniversityFeeStatusDb;
+  studentId?: string;
+  kind?: UniversityFeeKindDb;
+  search?: string;
+  from?: string;
+  to?: string;
+  reference?: string;
+  format?: "csv" | "xlsx";
+}) => withAuth((opts) => portalExportUniversityFeeQueue({ ...opts, data: filters ?? {} }));
+
+export const exportSignupFeeQueue = (filters?: {
+  status?: string;
+  search?: string;
+  format?: "csv" | "xlsx";
+}) => withAuth((opts) => portalExportSignupFeeQueue({ ...opts, data: filters ?? {} }));
 
 export const createUniversityFeeObligation = (data: {
   studentId: string;
@@ -987,8 +1016,15 @@ export const decideHrLeave = (data: {
   note?: string;
 }) => withAuth((opts) => portalDecideHrLeave({ ...opts, data }));
 
-export const listHrLeave = (filters?: { status?: string; employeeId?: string }) =>
-  withAuth((opts) => portalListHrLeave({ ...opts, data: filters ?? {} }));
+export const listHrLeave = (filters?: {
+  status?: string;
+  employeeId?: string;
+  from?: string;
+  to?: string;
+}) => withAuth((opts) => portalListHrLeave({ ...opts, data: filters ?? {} }));
+
+export const listHrAttendanceCorrections = (filters?: { attendanceId?: string }) =>
+  withAuth((opts) => portalListHrAttendanceCorrections({ ...opts, data: filters ?? {} }));
 
 export const getMarketingOverview = (filters?: { includeArchived?: boolean }) =>
   withAuth((opts) => portalGetMarketingOverview({ ...opts, data: filters ?? {} }));

@@ -1,0 +1,4 @@
+PHASE52_PW_WMI_START=2026-12-24T13:57:46.7490221+05:00
+PHASE52_PW_WMI_RETURN=0
+PHASE52_PW_WMI_PID=71880
+PHASE52_PW_WMI_CMD=cmd.exe /c "set PLAYWRIGHT_USE_SYSTEM_CHROME=1&& set PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000&& set PLAYWRIGHT_JSON_OUTPUT_FILE=C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\playwright-chromium.json&& set PLAYWRIGHT_HTML_OUTPUT_DIR=C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\playwright-report&& npx playwright test --project=chromium > "C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\playwright-stdout.txt" 2> "C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\playwright-stderr.txt" & echo PHASE52_PW_EXIT:%ERRORLEVEL%>> "C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\playwright-exit.txt""

@@ -1,0 +1,6 @@
+PROBE_START=2026-12-25T12:15:09.3546719+05:00
+PWD=C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main
+NPX=D:\npx.cmd
+NODE=D:\node.exe
+VERSION_EXIT=0
+PROBE_END=2026-12-25T12:15:15.5743292+05:00

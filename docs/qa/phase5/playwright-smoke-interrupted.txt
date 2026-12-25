@@ -1,0 +1,17 @@
+Phase 5 Playwright sign-in smoke — interrupted
+
+Date: 2026-12-24
+Mode A: http://127.0.0.1:3000
+PLAYWRIGHT_USE_SYSTEM_CHROME=1
+Command: npx playwright test e2e/auth/sign-in.spec.ts --project=chromium --reporter=list
+
+Observed:
+- Agent shell returned in ~46s with empty stdout and exit 0.
+- Exit file contains only START. No EXIT line was appended by the command.
+- JSON report absent.
+- HTML report absent.
+- List reporter file was not requested on this first attempt; stdout was empty.
+- test-results contains an in-progress logout artifact folder, so the process started and did not finish.
+
+This is NOT a passing smoke result.
+Treat as NOT COMPLETED until a full-duration host run persists list/JSON/HTML and a real exit code.

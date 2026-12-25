@@ -10,10 +10,10 @@ import {
   Panel,
   PermissionDenied,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -675,7 +675,7 @@ function FrontDeskIntakeRecordPage() {
                 <select
                   key={assignSelectKey}
                   id="fd-record-assign"
-                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+                  className="field-control mt-1 w-full"
                   disabled={assignM.isPending || desksQ.isLoading}
                   value=""
                   onChange={(e) => {
@@ -831,7 +831,7 @@ function FrontDeskIntakeRecordPage() {
                 <Label htmlFor="fd-fee-method">Payment method *</Label>
                 <select
                   id="fd-fee-method"
-                  className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+                  className="field-control mt-1 w-full"
                   value={feeMethod}
                   onChange={(e) => setFeeMethod(e.target.value)}
                   disabled={feeM.isPending || !canSubmitProof}

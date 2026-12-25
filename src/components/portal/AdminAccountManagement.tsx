@@ -7,8 +7,8 @@ import {
   Panel,
   PermissionDenied,
   TableWrap,
-  portalErrorMessage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -286,10 +286,10 @@ export function AdminAccountManagement({ focus = "all" }: { focus?: AccountManag
         />
       );
     } else {
-      body = <ErrorState body={text} />;
+      body = <ErrorState body={text} onRetry={() => void accountsQ.refetch()} />;
     }
   } else if (!accountsQ.data) {
-    body = <ErrorState body="Account list unavailable." />;
+    body = <ErrorState body="Account list unavailable." onRetry={() => void accountsQ.refetch()} />;
   } else {
     body = (
       <>
@@ -380,7 +380,7 @@ export function AdminAccountManagement({ focus = "all" }: { focus?: AccountManag
                   <Label htmlFor="settings-acct-app-role">App role</Label>
                   <select
                     id="settings-acct-app-role"
-                    className="mt-1.5 h-9 w-full rounded-md border border-border bg-background px-2"
+                    className="field-control mt-1.5 w-full"
                     value={form.appRole}
                     disabled={createM.isPending}
                     onChange={(e) => {
@@ -409,7 +409,7 @@ export function AdminAccountManagement({ focus = "all" }: { focus?: AccountManag
                   <Label htmlFor="settings-acct-biz-role">Business role</Label>
                   <select
                     id="settings-acct-biz-role"
-                    className="mt-1.5 h-9 w-full rounded-md border border-border bg-background px-2"
+                    className="field-control mt-1.5 w-full"
                     value={form.businessRole}
                     disabled={createM.isPending || businessOptions.length === 0}
                     onChange={(e) => {
@@ -781,7 +781,7 @@ function AccountRow({
         {canEditRole ? (
           <div className="flex min-w-[12rem] flex-col gap-1.5">
             <select
-              className="h-8 w-full rounded-md border border-border bg-background px-2 text-xs"
+              className="field-control w-full text-xs"
               value={draftBusinessRole}
               disabled={busy}
               aria-label={`Business role for ${account.fullName || account.email}`}

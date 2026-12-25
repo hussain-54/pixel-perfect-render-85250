@@ -1,0 +1,4 @@
+PHASE52_WMI_START=2026-12-24T13:49:07.3345343+05:00
+PHASE52_WMI_RETURN=0
+PHASE52_WMI_PID=83020
+PHASE52_WMI_CMD=cmd.exe /c ""D:\node.exe" "C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\node_modules\vite\bin\vite.js" build > "C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\build-cmd-stdout.txt" 2> "C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\build-cmd-stderr.txt" & echo PHASE52_CMD_VITE_EXIT:%ERRORLEVEL%>> "C:\Users\Black Scorpion\Downloads\pixel-perfect-render-85250-main\docs\qa\phase5_2\build-cmd-exit.txt""

@@ -43,4 +43,49 @@ describe("assertSpecialtyStaffModuleAccess", () => {
       }),
     ).not.toThrow();
   });
+
+  it("counsellor default matrix allows fees/HR View and denies banking/marketing/ops", () => {
+    const matrix = cloneDefaultPermissionMatrix();
+    expect(() =>
+      assertSpecialtyStaffModuleAccess({
+        appRole: "consultant",
+        businessRole: "counsellor_consultant",
+        module: "fees_payments",
+        matrix,
+      }),
+    ).not.toThrow();
+    expect(() =>
+      assertSpecialtyStaffModuleAccess({
+        appRole: "consultant",
+        businessRole: "counsellor_consultant",
+        module: "hr_attendance",
+        matrix,
+      }),
+    ).not.toThrow();
+    for (const module of [
+      "banking_finance",
+      "digital_marketing",
+      "orders_sales_purchase",
+    ] as const) {
+      expect(() =>
+        assertSpecialtyStaffModuleAccess({
+          appRole: "consultant",
+          businessRole: "counsellor_consultant",
+          module,
+          matrix,
+        }),
+      ).toThrow(/REDIRECT/);
+    }
+  });
+
+  it("student app role cannot open specialty staff modules", () => {
+    expect(() =>
+      assertSpecialtyStaffModuleAccess({
+        appRole: "student",
+        businessRole: "student_portal",
+        module: "students",
+        matrix: cloneDefaultPermissionMatrix(),
+      }),
+    ).toThrow(/REDIRECT/);
+  });
 });

@@ -884,6 +884,8 @@ export const portalUploadStudentDocument = createServerFn({ method: "POST" })
         // --- Student: existing requirement only; never upsert/create; ignore client studentId ---
         if (session.role === "student") {
           const owner = await resolveOwnStudentDb(client, session);
+          const { assertStudentPortalActivated } = await import("@/server/student-portal-gate");
+          await assertStudentPortalActivated(client, owner.id);
           const documentId = data.documentId?.trim() ?? "";
           const existingRow = documentId ? await getStudentDocumentById(client, documentId) : null;
           const resolved = resolveExistingStudentUploadTarget({
@@ -1206,6 +1208,8 @@ async function resolveAuthorizedPreviewDocument(
 
     if (session.role === "student") {
       const owner = await resolveOwnStudentDb(client, session);
+      const { assertStudentPortalActivated } = await import("@/server/student-portal-gate");
+      await assertStudentPortalActivated(client, owner.id);
       if (row.student_id !== owner.id) {
         throw new AuthError("You do not have access to this document.", 403);
       }

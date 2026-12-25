@@ -1,0 +1,8 @@
+Phase 5 Linux/CI build — NOT TESTED
+
+- `wsl -l -q` printed usage/help and no distro list.
+- Docker is not installed.
+- `.github/workflows` is absent.
+- WSL was not installed. No workflow was added. Nothing was pushed.
+
+A later Linux pass would not automatically prove Windows compatibility.

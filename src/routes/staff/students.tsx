@@ -9,11 +9,12 @@ import {
   EmptyState,
   ErrorState,
   PermissionDenied,
-  portalErrorMessage,
   FilterSelect,
-  fmtDate,
+  FilterToolbar,
   PortalPage,
 } from "@/components/common";
+import { portalErrorMessage } from "@/lib/portal-error-message";
+import { fmtDate } from "@/lib/fmt-date";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -357,11 +358,11 @@ function StudentsDirectory() {
         </div>
       ) : null}
 
-      <div className="mb-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
+      <FilterToolbar className="mb-1">
         <Input
           placeholder="Search name, case ID, email, or phone…"
           aria-label="Search students"
-          className="h-10 sm:col-span-2"
+          className="min-w-[14rem] flex-1 sm:max-w-sm"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
         />
@@ -381,7 +382,7 @@ function StudentsDirectory() {
           aria-label="Application / journey stage"
           value={filters.stage ?? ""}
           onChange={(e) => patch({ stage: e.target.value })}
-          className="h-10 rounded-md border border-input bg-white px-3 text-sm text-navy"
+          className="field-control min-w-[9rem] bg-white"
         >
           <option value="">Stage: All</option>
           {(opts?.stages ?? []).map((s) => (
@@ -395,7 +396,7 @@ function StudentsDirectory() {
             aria-label="Consultant"
             value={filters.consultantId ?? ""}
             onChange={(e) => patch({ consultantId: e.target.value })}
-            className="h-10 rounded-md border border-input bg-white px-3 text-sm text-navy"
+            className="field-control min-w-[9rem] bg-white"
           >
             <option value="">Consultant: All</option>
             {(opts.consultants ?? []).map((c) => (
@@ -405,7 +406,7 @@ function StudentsDirectory() {
             ))}
           </select>
         ) : null}
-      </div>
+      </FilterToolbar>
 
       {dirQ.isLoading ? (
         <LoadingRows rows={8} />

@@ -48,7 +48,10 @@ if (!s.includes("id: '/users-roles'")) {
 // FileRoutesByFullPath / To / Id maps — insert after finance entries
 const mapEntries = [
   ["'/admin/banking': typeof AdminBankingRoute", "'/admin/finance': typeof AdminFinanceRoute"],
-  ["'/admin/users-roles': typeof AdminUsersRolesRoute", "'/admin/universities': typeof AdminUniversitiesRoute"],
+  [
+    "'/admin/users-roles': typeof AdminUsersRolesRoute",
+    "'/admin/universities': typeof AdminUniversitiesRoute",
+  ],
 ];
 
 for (const [insert, after] of mapEntries) {

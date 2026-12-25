@@ -6,6 +6,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as db from "@/data/mock";
 import { appendStageHistory } from "@/data/application-history";
 import { rolesAtLeastAdmin } from "@/lib/roles";
+import { canEditModule, isBusinessRole, type PermissionLevel } from "@/lib/business-permissions";
 import { appendAuditEvent } from "@/data/immutable-audit";
 import {
   AuthError,
@@ -18,7 +19,6 @@ import {
   forbidAdmissionMockDataPlane,
   requireModulePermission,
 } from "@/server/staff-access";
-import type { PermissionLevel } from "@/lib/business-permissions";
 
 async function requireConsultantDesk(
   session: TrustedSession,
@@ -684,7 +684,9 @@ function buildStudentWorkspace(
   const canEdit = session.role === "consultant" || rolesAtLeastAdmin(session.role);
   const businessRole = (session as TrustedSession & { businessRole?: string | null }).businessRole;
   const isAdmissionDesk = businessRole === "admission_team";
-  const canOperateAdmissions = rolesAtLeastAdmin(session.role) || isAdmissionDesk;
+  const canOperateAdmissions =
+    rolesAtLeastAdmin(session.role) ||
+    canEditModule(isBusinessRole(businessRole) ? businessRole : null, "admissions");
 
   return {
     student: {
@@ -708,7 +710,7 @@ function buildStudentWorkspace(
     offersVisa: workspace.offerVisaRecords.filter((o) => o.studentId === student.id),
     canEdit,
     canAddNote: canEdit || canOperateAdmissions,
-    canCreateApplication: canEdit || canOperateAdmissions,
+    canCreateApplication: canOperateAdmissions,
     canManageAdmissionHandover: canOperateAdmissions,
     workbenchKind: isAdmissionDesk ? ("admission" as const) : ("counsellor" as const),
   };

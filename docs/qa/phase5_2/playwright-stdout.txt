@@ -1,0 +1,7 @@
+
+Running 158 tests using 1 worker
+
+  ok   1 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/dashboard (12.0s)
+  ok   2 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/students (11.0s)
+  ok   3 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/appointments (8.7s)
+  x    4 [chromium] › e2e\admin\portal.spec.ts:13:5 › Admin portal (demo) › sidebar module /admin/applications (7.4s)

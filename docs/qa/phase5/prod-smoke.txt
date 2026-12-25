@@ -1,0 +1,9 @@
+Phase 5 production route smoke — NOT RUN
+
+.output/server/index.mjs is missing after interrupted Windows builds.
+There was no Nitro server entry to start.
+HTTP 200 for / and /sign-in against node .output/server/index.mjs was not attempted.
+
+Mode A development checks on 2026-12-24, not production smoke:
+- http://127.0.0.1:3000/sign-in HTTP 200
+- http://127.0.0.1:3000/ HTTP 200 after first compile

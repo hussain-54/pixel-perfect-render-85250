@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout, PageHero } from "@/components/site/SiteLayout";
+import { Reveal } from "@/components/site/motion";
 import { siteContact } from "@/data/contact";
 import { pageHead } from "@/lib/seo";
 
@@ -22,7 +23,11 @@ function Page() {
         title="Privacy Policy"
         body="This summary explains how we handle information you share with Global Roots Consultants through this website. It is not a substitute for formal legal advice."
       />
-      <section className="container-page section-y max-w-3xl space-y-8 text-sm leading-relaxed text-muted-foreground">
+      <Reveal
+        as="section"
+        section
+        className="container-page section-y max-w-3xl space-y-8 text-sm leading-relaxed text-muted-foreground"
+      >
         <p className="border border-border bg-surface px-4 py-3 text-navy">
           <strong className="font-semibold">Owner review required:</strong> confirm company legal
           name, data controller contact, retention periods, and any third-party processors before
@@ -99,7 +104,7 @@ function Page() {
             .
           </p>
         </div>
-      </section>
+      </Reveal>
     </SiteLayout>
   );
 }

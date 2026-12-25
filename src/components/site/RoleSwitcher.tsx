@@ -19,7 +19,7 @@ export function RoleSwitcher({ current, light = false }: { current: string; ligh
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex h-11 min-h-11 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           light ? "border-navy-foreground/20 text-navy-foreground" : "border-border text-navy",
         )}
       >

@@ -15,6 +15,10 @@ import {
   validateEmployeeCreate,
   validateLeaveRange,
   canDecideLeaveRequest,
+  canSubmitLeaveForEmployee,
+  isStaffProfileRole,
+  leaveRangesOverlap,
+  shouldRestoreActiveAfterLeave,
   type HrAttendanceStatus,
   type HrEmploymentStatus,
 } from "@/lib/hr-rules";
@@ -124,6 +128,7 @@ function mapEmployee(
     reporting_manager_id?: string | null;
   },
   managerName: string | null = null,
+  includeProfileId = true,
 ): HrEmployeeView {
   return {
     id: e.id,
@@ -133,10 +138,26 @@ function mapEmployee(
     jobTitle: e.job_title,
     status: e.status,
     hiredOn: e.hired_on,
-    profileId: e.profile_id,
+    profileId: includeProfileId ? e.profile_id : null,
     reportingManagerId: e.reporting_manager_id ?? null,
     reportingManagerName: managerName,
   };
+}
+
+async function assertStaffProfileLink(
+  client: Awaited<ReturnType<typeof import("@/server/ao-data").requireAoSupabaseClient>>,
+  profileId: string,
+) {
+  const { data: profile, error } = await client
+    .from("profiles")
+    .select("id, role")
+    .eq("id", profileId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!profile) throw new AuthError("Linked profile was not found.", 404);
+  if (!isStaffProfileRole(profile.role)) {
+    throw new AuthError("Employee profile links must point to a staff account.", 400);
+  }
 }
 
 export const portalGetHrDashboard = createServerFn({ method: "GET" }).handler(async () => {
@@ -159,6 +180,7 @@ export const portalGetHrDashboard = createServerFn({ method: "GET" }).handler(as
         canMutate: caps.canMutate,
         canDecideLeave: caps.canDecideLeave,
         isSuperAdmin: session.role === "super_admin",
+        selfEmployeeId: null as string | null,
       };
     }
 
@@ -189,11 +211,45 @@ export const portalGetHrDashboard = createServerFn({ method: "GET" }).handler(as
     if (attRes.error) throw new Error(attRes.error.message);
     if (leaveRes.error) throw new Error(leaveRes.error.message);
 
+    if (caps.canMutate) {
+      const today = new Date().toISOString().slice(0, 10);
+      const onLeaveIds = (empRes.data ?? [])
+        .filter((e) => e.status === "on_leave")
+        .map((e) => e.id);
+      if (onLeaveIds.length) {
+        const { data: approved } = await client
+          .from("hr_leave_requests")
+          .select("employee_id, start_date, end_date")
+          .eq("status", "approved")
+          .in("employee_id", onLeaveIds);
+        for (const emp of empRes.data ?? []) {
+          const leaves = (approved ?? [])
+            .filter((l) => l.employee_id === emp.id)
+            .map((l) => ({ startDate: l.start_date, endDate: l.end_date }));
+          if (
+            shouldRestoreActiveAfterLeave({
+              employmentStatus: emp.status,
+              today,
+              approvedLeaves: leaves,
+            })
+          ) {
+            await client.from("hr_employees").update({ status: "active" }).eq("id", emp.id);
+            emp.status = "active";
+          }
+        }
+      }
+    }
+
+    const selfEmployeeId =
+      session.userId != null
+        ? ((empRes.data ?? []).find((e) => e.profile_id === session.userId)?.id ?? null)
+        : null;
     const nameById = new Map((empRes.data ?? []).map((e) => [e.id, e.full_name]));
     const employees = (empRes.data ?? []).map((e) =>
       mapEmployee(
         e,
         e.reporting_manager_id ? (nameById.get(e.reporting_manager_id) ?? null) : null,
+        caps.canMutate,
       ),
     );
     const attendance = (attRes.data ?? []).map((r) => ({
@@ -225,6 +281,7 @@ export const portalGetHrDashboard = createServerFn({ method: "GET" }).handler(as
       canMutate: caps.canMutate,
       canDecideLeave: caps.canDecideLeave,
       isSuperAdmin: session.role === "super_admin",
+      selfEmployeeId,
     };
   } catch (error) {
     toError(error);
@@ -236,6 +293,8 @@ export const portalListHrEmployees = createServerFn({ method: "GET" }).handler(a
     const session = await requireTrustedSession();
     requireRoles(session, ["consultant", "admin", "super_admin"]);
     await requireHrView(session);
+    const businessRole = await resolveSessionBusinessRole(session);
+    const caps = await hrCapabilityFlags(session, businessRole);
 
     const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
     if (!usesSupabaseDataPlane(session)) {
@@ -257,6 +316,7 @@ export const portalListHrEmployees = createServerFn({ method: "GET" }).handler(a
         mapEmployee(
           e,
           e.reporting_manager_id ? (nameById.get(e.reporting_manager_id) ?? null) : null,
+          caps.canMutate,
         ),
       ),
     };
@@ -344,6 +404,7 @@ export const portalUpsertHrEmployee = createServerFn({ method: "POST" })
 
       const profileId = data.profileId?.trim() || null;
       if (profileId) {
+        await assertStaffProfileLink(client, profileId);
         let dupQ = client.from("hr_employees").select("id").eq("profile_id", profileId).limit(1);
         if (data.id?.trim()) dupQ = dupQ.neq("id", data.id.trim());
         const { data: dup } = await dupQ.maybeSingle();
@@ -562,6 +623,15 @@ export const portalCorrectHrAttendance = createServerFn({ method: "POST" })
         throw new AuthError("New status must differ from the current status.", 400);
       }
 
+      const { data: emp } = await client
+        .from("hr_employees")
+        .select("status")
+        .eq("id", existing.employee_id)
+        .maybeSingle();
+      if (emp?.status === "terminated") {
+        throw new AuthError("Cannot correct attendance for a terminated employee.", 400);
+      }
+
       const { data: row, error } = await client
         .from("hr_attendance_records")
         .update({
@@ -623,6 +693,7 @@ export const portalSubmitHrLeave = createServerFn({ method: "POST" })
     try {
       const session = await requireTrustedSession();
       requireRoles(session, ["consultant", "admin", "super_admin"]);
+      await requireHrView(session);
       const businessRole = await resolveSessionBusinessRole(session);
       // Employees linked by profile may submit; HR may submit on behalf.
       const mutateOk = (await hrCapabilityFlags(session, businessRole)).canMutate;
@@ -643,9 +714,32 @@ export const portalSubmitHrLeave = createServerFn({ method: "POST" })
         .eq("id", data.employeeId)
         .maybeSingle();
       if (!emp) throw new AuthError("Employee not found.", 404);
+      const leaveAllowed = canSubmitLeaveForEmployee(emp.status);
+      if (!leaveAllowed.ok) throw new AuthError(leaveAllowed.error, 400);
       const isOwner = Boolean(session.userId && emp.profile_id === session.userId);
       if (!mutateOk && !isOwner) {
         throw new AuthError("You may only submit leave for your own employee record.", 403);
+      }
+
+      const { data: existingLeave, error: overlapErr } = await client
+        .from("hr_leave_requests")
+        .select("id, start_date, end_date, status")
+        .eq("employee_id", data.employeeId)
+        .in("status", ["pending", "approved"]);
+      if (overlapErr) throw new Error(overlapErr.message);
+      const overlaps = (existingLeave ?? []).some((row) =>
+        leaveRangesOverlap(
+          data.startDate.trim(),
+          data.endDate.trim(),
+          row.start_date,
+          row.end_date,
+        ),
+      );
+      if (overlaps) {
+        throw new AuthError(
+          "This employee already has pending or approved leave in that date range.",
+          409,
+        );
       }
 
       const { data: row, error } = await client
@@ -698,6 +792,7 @@ export const portalDecideHrLeave = createServerFn({ method: "POST" })
     try {
       const session = await requireTrustedSession();
       requireRoles(session, ["consultant", "admin", "super_admin"]);
+      await requireHrView(session);
       const businessRole = await resolveSessionBusinessRole(session);
 
       const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
@@ -730,6 +825,9 @@ export const portalDecideHrLeave = createServerFn({ method: "POST" })
         canDecide: decideOk,
       });
       if (!decision.ok) throw new AuthError(decision.error, 403);
+      if (data.action === "reject" && (data.note ?? "").trim().length < 3) {
+        throw new AuthError("A rejection reason of at least 3 characters is required.", 400);
+      }
 
       const { data: row, error } = await client
         .from("hr_leave_requests")
@@ -741,9 +839,12 @@ export const portalDecideHrLeave = createServerFn({ method: "POST" })
           decision_note: data.note?.trim() || null,
         })
         .eq("id", existing.id)
+        .eq("status", "pending")
         .select("*")
-        .single();
+        .maybeSingle();
       if (error) throw new Error(error.message);
+      if (!row)
+        throw new AuthError("This leave request was already decided. Refresh and try again.", 409);
 
       if (decision.next === "approved") {
         await client
@@ -781,8 +882,57 @@ export const portalDecideHrLeave = createServerFn({ method: "POST" })
     }
   });
 
+export const portalListHrAttendanceCorrections = createServerFn({ method: "GET" })
+  .validator((data: { attendanceId?: string } | undefined) => data ?? {})
+  .handler(async ({ data }) => {
+    try {
+      const session = await requireTrustedSession();
+      requireRoles(session, ["consultant", "admin", "super_admin"]);
+      await requireHrView(session);
+      const { usesSupabaseDataPlane, requireAoSupabaseClient } = await import("@/server/ao-data");
+      if (!usesSupabaseDataPlane(session)) {
+        return {
+          ok: true as const,
+          corrections: [] as Array<{
+            id: string;
+            attendanceId: string;
+            previousStatus: string;
+            newStatus: string;
+            reason: string;
+            createdAt: string;
+          }>,
+        };
+      }
+      const client = requireAoSupabaseClient();
+      let q = client
+        .from("hr_attendance_corrections")
+        .select("id, attendance_id, previous_status, new_status, reason, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (data.attendanceId?.trim()) q = q.eq("attendance_id", data.attendanceId.trim());
+      const { data: rows, error } = await q;
+      if (error) throw new Error(error.message);
+      return {
+        ok: true as const,
+        corrections: (rows ?? []).map((r) => ({
+          id: r.id,
+          attendanceId: r.attendance_id,
+          previousStatus: r.previous_status,
+          newStatus: r.new_status,
+          reason: r.reason,
+          createdAt: r.created_at,
+        })),
+      };
+    } catch (error) {
+      toError(error);
+    }
+  });
+
 export const portalListHrLeave = createServerFn({ method: "GET" })
-  .validator((data: { status?: string; employeeId?: string } | undefined) => data ?? {})
+  .validator(
+    (data: { status?: string; employeeId?: string; from?: string; to?: string } | undefined) =>
+      data ?? {},
+  )
   .handler(async ({ data }) => {
     try {
       const session = await requireTrustedSession();
@@ -811,6 +961,8 @@ export const portalListHrLeave = createServerFn({ method: "GET" })
         q = q.eq("status", statusFilter);
       }
       if (data.employeeId?.trim()) q = q.eq("employee_id", data.employeeId.trim());
+      if (data.from?.trim()) q = q.gte("end_date", data.from.trim());
+      if (data.to?.trim()) q = q.lte("start_date", data.to.trim());
 
       const { data: rows, error } = await q;
       if (error) throw new Error(error.message);

@@ -4,15 +4,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   EmptyState,
   ErrorState,
+  FilterToolbar,
   LoadingRows,
   PageHeader,
   Panel,
   PermissionDenied,
+  StatCard,
+  StatGrid,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -423,12 +426,12 @@ export function ApplicationsPipeline({
         }
       />
 
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-        <WorkspaceKpi
+      <StatGrid className="lg:grid-cols-4">
+        <StatCard
           label="Counsellor handovers"
           value={handoverCount}
           tone="amber"
-          active={emphasizeHandovers}
+          selected={emphasizeHandovers}
           onClick={() => {
             setEmphasizeHandovers(true);
             setShowReturnedNotice(false);
@@ -439,11 +442,11 @@ export function ApplicationsPipeline({
             setProgressFilter("all");
           }}
         />
-        <WorkspaceKpi
+        <StatCard
           label="Docs under review"
           value={docsPendingCount}
           tone="cyan"
-          active={docsFilter === "docs_pending"}
+          selected={docsFilter === "docs_pending"}
           onClick={() => {
             setDocsFilter("docs_pending");
             setEmphasizeHandovers(false);
@@ -454,11 +457,11 @@ export function ApplicationsPipeline({
             setProgressFilter("all");
           }}
         />
-        <WorkspaceKpi
+        <StatCard
           label="In pipeline"
           value={inProgressCount}
           tone="indigo"
-          active={progressFilter === "active_processing"}
+          selected={progressFilter === "active_processing"}
           onClick={() => {
             setProgressFilter("active_processing");
             setEmphasizeHandovers(false);
@@ -469,11 +472,11 @@ export function ApplicationsPipeline({
             setActionFilter("all");
           }}
         />
-        <WorkspaceKpi
+        <StatCard
           label="Submitted"
           value={submittedCount}
           tone="green"
-          active={stageFilter === "Submitted"}
+          selected={stageFilter === "Submitted"}
           onClick={() => {
             setStageFilter("Submitted");
             setEmphasizeHandovers(false);
@@ -484,7 +487,7 @@ export function ApplicationsPipeline({
             setProgressFilter("all");
           }}
         />
-      </div>
+      </StatGrid>
 
       {showReturnedNotice ? (
         <Panel title="Returned for clarification" className="mb-4">
@@ -638,7 +641,7 @@ export function ApplicationsPipeline({
         ))}
       </div>
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <FilterToolbar className="mb-4 items-end">
         <div className="min-w-[16rem] flex-1">
           <label className="mb-1 block text-xs font-semibold uppercase text-muted-foreground">
             Search
@@ -681,7 +684,7 @@ export function ApplicationsPipeline({
             { value: "action_required", label: "Action required" },
           ]}
         />
-      </div>
+      </FilterToolbar>
 
       {pipelineQ.isError ? (
         <div className="mb-4">
@@ -1120,59 +1123,6 @@ export function ApplicationsPipeline({
   );
 }
 
-function WorkspaceKpi({
-  label,
-  value,
-  active,
-  onClick,
-  tone = "slate",
-}: {
-  label: string;
-  value: number;
-  active?: boolean;
-  onClick?: () => void;
-  tone?: "slate" | "amber" | "cyan" | "indigo" | "green";
-}) {
-  const toneClass =
-    tone === "amber"
-      ? "border-amber-200/90 bg-amber-50/80 hover:border-amber-300"
-      : tone === "cyan"
-        ? "border-cyan-200/90 bg-cyan-50/80 hover:border-cyan-300"
-        : tone === "indigo"
-          ? "border-indigo-200/90 bg-indigo-50/80 hover:border-indigo-300"
-          : tone === "green"
-            ? "border-emerald-200/90 bg-emerald-50/80 hover:border-emerald-300"
-            : "border-slate-200/90 bg-slate-50/90 hover:border-slate-300";
-  const body = (
-    <>
-      <span className="text-xs font-semibold text-navy/70">{label}</span>
-      <b className="mt-1 block font-display text-xl font-semibold tabular-nums text-navy sm:text-2xl">
-        {value}
-      </b>
-    </>
-  );
-  if (onClick) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        className={cn(
-          "min-h-[5rem] rounded-lg border px-3 py-3 text-left shadow-soft transition-[border-color,box-shadow] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal/40",
-          toneClass,
-          active && "ring-2 ring-royal/30",
-        )}
-      >
-        {body}
-      </button>
-    );
-  }
-  return (
-    <div className={cn("min-h-[5rem] rounded-lg border px-3 py-3 shadow-soft", toneClass)}>
-      {body}
-    </div>
-  );
-}
-
 function FilterSelect({
   label,
   value,
@@ -1190,7 +1140,7 @@ function FilterSelect({
         {label}
       </span>
       <select
-        className="h-10 min-w-[10rem] rounded-md border border-input bg-white px-3 text-sm"
+        className="field-control min-w-[10rem] bg-white"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}

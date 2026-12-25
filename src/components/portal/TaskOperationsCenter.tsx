@@ -10,10 +10,11 @@ import {
   Panel,
   PermissionDenied,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
+import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -147,7 +148,7 @@ export function TaskOperationsCenter(props?: {
     }
     return (
       <PageLoadState title="Tasks">
-        <ErrorState body={msg} />
+        <ErrorState body={msg} onRetry={() => void listQ.refetch()} />
       </PageLoadState>
     );
   }
@@ -320,6 +321,7 @@ export function TaskOperationsCenter(props?: {
                         >
                           {row.title}
                         </p>
+                        <StatusBadge status={row.status} />
                         {row.source === "system" ? (
                           <span className="rounded bg-info-soft px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-royal">
                             Auto reminder

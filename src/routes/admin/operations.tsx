@@ -10,10 +10,10 @@ import {
   PermissionDenied,
   StatCard,
   TableWrap,
-  fmtDate,
-  portalErrorMessage,
   PortalPage,
 } from "@/components/common";
+import { fmtDate } from "@/lib/fmt-date";
+import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -216,11 +216,15 @@ export function OperationsModulePage() {
     if (text.includes("403") || text.toLowerCase().includes("permission")) {
       return <PermissionDenied body={text} />;
     }
-    return <ErrorState body={text} />;
+    return <ErrorState body={text} onRetry={() => void dashQ.refetch()} />;
   }
 
   const data = dashQ.data;
-  if (!data) return <ErrorState body="Operations dashboard unavailable." />;
+  if (!data) {
+    return (
+      <ErrorState body="Operations dashboard unavailable." onRetry={() => void dashQ.refetch()} />
+    );
+  }
 
   const receivableLines = data.purchaseLines.filter((l) => {
     const po = data.purchases.find((p) => p.id === l.purchaseOrderId);
@@ -282,7 +286,7 @@ export function OperationsModulePage() {
                 onChange={(e) => setSupplierForm((f) => ({ ...f, phone: e.target.value }))}
               />
               <select
-                className="h-9 rounded-md border border-border bg-background px-2"
+                className="field-control"
                 value={supplierForm.status}
                 onChange={(e) =>
                   setSupplierForm((f) => ({
@@ -403,7 +407,7 @@ export function OperationsModulePage() {
           {data.canMutate ? (
             <div className="mb-4 grid gap-2 text-sm">
               <select
-                className="h-9 rounded-md border border-border bg-background px-2"
+                className="field-control"
                 value={poForm.supplierId}
                 onChange={(e) => setPoForm((f) => ({ ...f, supplierId: e.target.value }))}
               >
@@ -415,7 +419,7 @@ export function OperationsModulePage() {
                 ))}
               </select>
               <select
-                className="h-9 rounded-md border border-border bg-background px-2"
+                className="field-control"
                 value={poForm.inventoryItemId}
                 onChange={(e) => setPoForm((f) => ({ ...f, inventoryItemId: e.target.value }))}
               >
@@ -513,7 +517,7 @@ export function OperationsModulePage() {
           {data.canMutate ? (
             <div className="mb-4 grid gap-2 text-sm">
               <select
-                className="h-9 rounded-md border border-border bg-background px-2"
+                className="field-control"
                 value={receiveForm.purchaseLineId}
                 onChange={(e) => setReceiveForm((f) => ({ ...f, purchaseLineId: e.target.value }))}
               >
@@ -650,7 +654,7 @@ export function OperationsModulePage() {
                     onChange={(e) => setExpForm((f) => ({ ...f, amount: e.target.value }))}
                   />
                   <select
-                    className="h-9 rounded-md border border-border bg-background px-2"
+                    className="field-control"
                     value={expForm.status}
                     onChange={(e) =>
                       setExpForm((f) => ({

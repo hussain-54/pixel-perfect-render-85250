@@ -85,11 +85,17 @@ export function PageLoadState({
   );
 }
 
-/** Soft KPI tints — optional; omit/`neutral` keeps legacy white card for Finance/Student/Admin. */
+/**
+ * Soft KPI tints — brand-safe (navy/royal/bright + status softs).
+ * Legacy aliases (purple/indigo/cyan/…) map to the same palette so callers stay typed.
+ */
 export type StatCardTone =
   | "neutral"
   | "slate"
   | "blue"
+  | "navy"
+  | "royal"
+  | "bright"
   | "purple"
   | "amber"
   | "orange"
@@ -111,70 +117,91 @@ const STAT_CARD_TONE: Record<
     hover: "hover:border-navy/25 hover:bg-navy/[0.03]",
   },
   slate: {
-    shell: "border-slate-200/90 bg-slate-50/90",
-    icon: "text-slate-600",
-    selected: "border-slate-400 bg-slate-100 ring-1 ring-slate-300/70",
-    hover: "hover:border-slate-300 hover:bg-slate-100/90",
+    shell: "border-border bg-muted/80",
+    icon: "text-navy/70",
+    selected: "border-navy/30 bg-muted ring-1 ring-navy/20",
+    hover: "hover:border-navy/20 hover:bg-muted",
+  },
+  navy: {
+    shell: "border-navy/15 bg-navy/[0.04]",
+    icon: "text-navy",
+    selected: "border-navy/40 bg-navy/[0.08] ring-1 ring-navy/25",
+    hover: "hover:border-navy/25 hover:bg-navy/[0.06]",
+  },
+  royal: {
+    shell: "border-royal/25 bg-info-soft",
+    icon: "text-royal",
+    selected: "border-royal/50 bg-info-soft ring-1 ring-royal/30",
+    hover: "hover:border-royal/40 hover:bg-info-soft",
+  },
+  bright: {
+    shell: "border-bright/35 bg-bright/10",
+    icon: "text-bright",
+    selected: "border-bright/55 bg-bright/15 ring-1 ring-bright/35",
+    hover: "hover:border-bright/45 hover:bg-bright/15",
   },
   blue: {
-    shell: "border-sky-200/90 bg-sky-50/80",
-    icon: "text-sky-600",
-    selected: "border-sky-400 bg-sky-100 ring-1 ring-sky-300/60",
-    hover: "hover:border-sky-300 hover:bg-sky-100/80",
+    shell: "border-royal/25 bg-info-soft",
+    icon: "text-royal",
+    selected: "border-royal/50 bg-info-soft ring-1 ring-royal/30",
+    hover: "hover:border-royal/40 hover:bg-info-soft",
   },
+  /* Alias → navy (assigned / primary count) */
   purple: {
-    shell: "border-violet-200/90 bg-violet-50/80",
-    icon: "text-violet-600",
-    selected: "border-violet-400 bg-violet-100 ring-1 ring-violet-300/60",
-    hover: "hover:border-violet-300 hover:bg-violet-100/80",
+    shell: "border-navy/15 bg-navy/[0.04]",
+    icon: "text-navy",
+    selected: "border-navy/40 bg-navy/[0.08] ring-1 ring-navy/25",
+    hover: "hover:border-navy/25 hover:bg-navy/[0.06]",
   },
   amber: {
-    shell: "border-amber-200/90 bg-amber-50/80",
-    icon: "text-amber-600",
-    selected: "border-amber-400 bg-amber-100 ring-1 ring-amber-300/60",
-    hover: "hover:border-amber-300 hover:bg-amber-100/80",
+    shell: "border-warning/25 bg-warning-soft",
+    icon: "text-warning",
+    selected: "border-warning/45 bg-warning-soft ring-1 ring-warning/30",
+    hover: "hover:border-warning/35 hover:bg-warning-soft",
   },
   orange: {
-    shell: "border-orange-200/90 bg-orange-50/80",
-    icon: "text-orange-600",
-    selected: "border-orange-400 bg-orange-100 ring-1 ring-orange-300/60",
-    hover: "hover:border-orange-300 hover:bg-orange-100/80",
+    shell: "border-warning/30 bg-warning-soft",
+    icon: "text-warning",
+    selected: "border-warning/50 bg-warning-soft ring-1 ring-warning/35",
+    hover: "hover:border-warning/40 hover:bg-warning-soft",
   },
   yellow: {
-    shell: "border-yellow-200/90 bg-yellow-50/80",
-    icon: "text-yellow-700",
-    selected: "border-yellow-400 bg-yellow-100 ring-1 ring-yellow-300/60",
-    hover: "hover:border-yellow-300 hover:bg-yellow-100/80",
+    shell: "border-warning/20 bg-warning-soft",
+    icon: "text-warning",
+    selected: "border-warning/40 bg-warning-soft ring-1 ring-warning/25",
+    hover: "hover:border-warning/30 hover:bg-warning-soft",
   },
   green: {
-    shell: "border-emerald-200/90 bg-emerald-50/80",
-    icon: "text-emerald-600",
-    selected: "border-emerald-400 bg-emerald-100 ring-1 ring-emerald-300/60",
-    hover: "hover:border-emerald-300 hover:bg-emerald-100/80",
+    shell: "border-success/25 bg-success-soft",
+    icon: "text-success",
+    selected: "border-success/45 bg-success-soft ring-1 ring-success/30",
+    hover: "hover:border-success/35 hover:bg-success-soft",
   },
   teal: {
-    shell: "border-teal-200/90 bg-teal-50/80",
-    icon: "text-teal-600",
-    selected: "border-teal-400 bg-teal-100 ring-1 ring-teal-300/60",
-    hover: "hover:border-teal-300 hover:bg-teal-100/80",
+    shell: "border-success/20 bg-success-soft",
+    icon: "text-success",
+    selected: "border-success/40 bg-success-soft ring-1 ring-success/25",
+    hover: "hover:border-success/30 hover:bg-success-soft",
   },
+  /* Alias → royal / info */
   cyan: {
-    shell: "border-cyan-200/90 bg-cyan-50/80",
-    icon: "text-cyan-600",
-    selected: "border-cyan-400 bg-cyan-100 ring-1 ring-cyan-300/60",
-    hover: "hover:border-cyan-300 hover:bg-cyan-100/80",
+    shell: "border-royal/25 bg-info-soft",
+    icon: "text-royal",
+    selected: "border-royal/50 bg-info-soft ring-1 ring-royal/30",
+    hover: "hover:border-royal/40 hover:bg-info-soft",
   },
+  /* Alias → bright accent */
   indigo: {
-    shell: "border-indigo-200/90 bg-indigo-50/80",
-    icon: "text-indigo-600",
-    selected: "border-indigo-400 bg-indigo-100 ring-1 ring-indigo-300/60",
-    hover: "hover:border-indigo-300 hover:bg-indigo-100/80",
+    shell: "border-bright/35 bg-bright/10",
+    icon: "text-bright",
+    selected: "border-bright/55 bg-bright/15 ring-1 ring-bright/35",
+    hover: "hover:border-bright/45 hover:bg-bright/15",
   },
   red: {
-    shell: "border-rose-200/90 bg-rose-50/80",
-    icon: "text-rose-600",
-    selected: "border-rose-400 bg-rose-100 ring-1 ring-rose-300/60",
-    hover: "hover:border-rose-300 hover:bg-rose-100/80",
+    shell: "border-danger/25 bg-danger-soft",
+    icon: "text-danger",
+    selected: "border-danger/45 bg-danger-soft ring-1 ring-danger/30",
+    hover: "hover:border-danger/35 hover:bg-danger-soft",
   },
 };
 
@@ -372,7 +399,7 @@ export function ErrorState({
   onRetry,
 }: {
   body?: string;
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
 }) {
   return (
     <div
@@ -387,7 +414,7 @@ export function ErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-md border border-danger/30 bg-white px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-danger/30 bg-white px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40"
         >
           Retry
         </button>
@@ -417,21 +444,6 @@ export function InlineFeedback({
       {children}
     </p>
   );
-}
-
-/** Parse `status:message` errors thrown by portal server functions. */
-export function portalErrorMessage(error: unknown, fallback = "Something went wrong.") {
-  if (!(error instanceof Error)) return fallback;
-  const m = error.message.match(/^(\d{3}):([\s\S]+)$/);
-  if (m?.[1] === "403") return m[2]?.trim() || "You do not have permission to view this data.";
-  if (m?.[1] === "401") return m[2]?.trim() || "Please sign in to continue.";
-  const raw = (m?.[2]?.trim() || error.message || fallback).trim();
-  // Keep desk alerts readable — hide Seroval / serialization dumps from operators.
-  if (/seroval caught an error|cannot be parsed\/serialized/i.test(raw)) {
-    return "This module could not load data from the server. Try again shortly, or check the live data plane.";
-  }
-  if (raw.length > 240) return `${raw.slice(0, 240).trimEnd()}…`;
-  return raw || fallback;
 }
 
 export function PermissionDenied({
@@ -498,11 +510,6 @@ export function TableWrap({
   );
 }
 
-export const fmtDate = (d: string) =>
-  d && d !== "—"
-    ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-    : "—";
-
 export function Timeline({ items }: { items: ActivityItem[] }) {
   return (
     <ol className="relative ml-2 border-l border-border">
@@ -554,7 +561,7 @@ export function FilterSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="field-control h-10 min-h-10 min-w-[8.5rem] focus-visible:border-royal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+      className="field-control min-w-[8.5rem] focus-visible:border-royal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
     >
       <option value="">{label}: All</option>
       {options.map((o) => (

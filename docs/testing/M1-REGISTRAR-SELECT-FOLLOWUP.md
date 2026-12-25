@@ -10,34 +10,34 @@
 
 ### Before (…14020000 still active)
 
-| Policy | USING | Effect |
-| --- | --- | --- |
-| `students_select_access` | `profile_id = auth.uid()` OR `assigned_consultant_id = auth.uid()` OR `is_admin()` | Self / assigned / admin |
-| `students_select_fee_verifier` | `can_verify_signup_fee()` | Org-wide fee-verifier SELECT (separate residual) |
-| `students_select_intake_registrar` | `registered_by = auth.uid()` | **Any registrar JWT can `select *` on owned rows (incl. DOB)** |
+| Policy                             | USING                                                                              | Effect                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `students_select_access`           | `profile_id = auth.uid()` OR `assigned_consultant_id = auth.uid()` OR `is_admin()` | Self / assigned / admin                                        |
+| `students_select_fee_verifier`     | `can_verify_signup_fee()`                                                          | Org-wide fee-verifier SELECT (separate residual)               |
+| `students_select_intake_registrar` | `registered_by = auth.uid()`                                                       | **Any registrar JWT can `select *` on owned rows (incl. DOB)** |
 
 RLS is **row-level only**. A permitted row exposes all columns the role has table privileges for.
 
 ### After (…14060000 applied)
 
-| Policy | Status |
-| --- | --- |
-| `students_select_access` | Unchanged |
-| `students_select_fee_verifier` | Unchanged (org-wide residual remains) |
-| `students_select_intake_registrar` | **Dropped** |
+| Policy                             | Status                                |
+| ---------------------------------- | ------------------------------------- |
+| `students_select_access`           | Unchanged                             |
+| `students_select_fee_verifier`     | Unchanged (org-wide residual remains) |
+| `students_select_intake_registrar` | **Dropped**                           |
 
 Front Desk continues via DEFINER RPCs (`list_front_desk_intake_summaries`, `intake_register_student`, `is_intake_registrar`, `front_desk_assign_counsellor`). Officer `createStudentRecord` RETURNING relies on `students_select_access` because `assigned_consultant_id` is always set.
 
 ## Local audit: why drop is workflow-safe
 
-| Workflow | Coverage without registrar SELECT |
-| --- | --- |
-| FD list / dashboard | `list_front_desk_intake_summaries` |
-| FD register | `intake_register_student` |
-| FD fee ownership | `is_intake_registrar` / `is_front_desk_fee_registrar` |
-| FD assign counsellor | `front_desk_assign_counsellor` |
-| Officer register | `createStudentRecord` + assignment SELECT |
-| Admin / assigned / student-self | `students_select_access` |
+| Workflow                        | Coverage without registrar SELECT                     |
+| ------------------------------- | ----------------------------------------------------- |
+| FD list / dashboard             | `list_front_desk_intake_summaries`                    |
+| FD register                     | `intake_register_student`                             |
+| FD fee ownership                | `is_intake_registrar` / `is_front_desk_fee_registrar` |
+| FD assign counsellor            | `front_desk_assign_counsellor`                        |
+| Officer register                | `createStudentRecord` + assignment SELECT             |
+| Admin / assigned / student-self | `students_select_access`                              |
 
 `portal-officer` **does not** depend on `students_select_intake_registrar` (`denyFrontDeskConsultantWorkflows` + required `assigned_consultant_id`).
 
