@@ -107,6 +107,7 @@ Phase 5.4 Preview must belong to branch `phase-5-4` and the pushed commit. Produ
 | Production cron in `vercel.json` | Not added |
 | Deployment Protection | Left enabled |
 | Preview for `787f73b` | **PASS** Ready — `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9` |
+| Later Preview for `d281418` | **PASS** Ready — `dpl_D7tS1YSnYSBxe6uVPhbXiknjacQh` |
 | Interactive Preview | **BLOCKED** by SSO |
 | `vercel env ls preview` | No Preview variables listed |
 | Production env names | `SUPABASE_SECRET_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |

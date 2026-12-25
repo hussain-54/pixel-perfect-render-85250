@@ -41,11 +41,11 @@ The first agent-hosted `npm run build` returned a false exit 0 and left `.output
 
 ## Vercel Preview checks
 
-Deployment `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9` built Ready for branch `phase-5-4` commit `787f73be2c416da25b408bc6cd5cfef5f30ab7a1`.
+Deployment `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9` built Ready for branch `phase-5-4` commit `787f73be2c416da25b408bc6cd5cfef5f30ab7a1`. Later deployment `dpl_D7tS1YSnYSBxe6uVPhbXiknjacQh` built Ready for report commit `d281418737b44d63e0fb099584a89d95e395d63d`.
 
 | Check | Result |
 | --- | --- |
-| Preview belongs to `phase-5-4` and `787f73b` | **PASS** |
+| Preview belongs to `phase-5-4` and the pushed commits | **PASS** |
 | Authenticated `vercel curl` public SSR routes | **PASS** |
 | Authenticated unauthenticated-session portal redirects | **PASS** |
 | Unauthenticated curl / browser | **BLOCKED** — Vercel SSO |

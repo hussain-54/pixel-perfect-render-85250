@@ -32,13 +32,13 @@ Vercel Production Branch is `main`. Pushing `main` would have deployed Productio
 | --- | --- |
 | Delivery branch | `phase-5-4` created from `phase-5-3` `4d986f75f6f37f645ce05f13e1392238bfaa5174` |
 | Product commit | `787f73be2c416da25b408bc6cd5cfef5f30ab7a1` |
-| `origin/phase-5-4` after first push | `787f73be2c416da25b408bc6cd5cfef5f30ab7a1` |
+| Report commit | `d281418737b44d63e0fb099584a89d95e395d63d` |
 | `origin/phase-5-3` | unchanged at `4d986f75f6f37f645ce05f13e1392238bfaa5174` |
 | `origin/main` | unchanged at `69f6ced875091a6997010eed3f3c651d604abfa3` |
 | Force-push | Not used |
 | Secrets / `.env*` / `.output` / stale Playwright reports / skill-rule leftover / `ao-mockups.pdf` | Not committed |
 
-A later docs commit on this same branch records this delivery evidence. That follow-up SHA is added after it is pushed.
+This hash-update commit records `d281418` and the later Ready Preview URL. The hash-update commit itself is the branch tip after this file is pushed.
 
 ## 6. HR feature completion
 
@@ -61,7 +61,8 @@ Observed but not changed in this phase: `vercel env ls preview` returned no Prev
 | Preview item | Result |
 | --- | --- |
 | Ready Preview for `787f73b` | `https://pixel-perfect-render-85250-ran0a4pvg-hussain-54s-projects.vercel.app` — **PASS** build, deployment `dpl_B4SeWYSy8RCz6kGFf955DpQzorN9` |
-| Git ref / SHA | `phase-5-4` / `787f73be2c416da25b408bc6cd5cfef5f30ab7a1` — **PASS** |
+| Later Ready Preview for `d281418` | `https://pixel-perfect-render-85250-3gt33ubff-hussain-54s-projects.vercel.app` — **PASS** build, deployment `dpl_D7tS1YSnYSBxe6uVPhbXiknjacQh`; authenticated `/` HTTP 200; `/admin/hr` 307 to sign-in |
+| Git ref / SHA | `phase-5-4` / `787f73b` then `d281418` — **PASS** |
 | Git alias | `https://pixel-perfect-render-85250-git-phase-5-4-hussain-54s-projects.vercel.app` — authenticated `/` HTTP 200 |
 | Production current | still `https://pixel-perfect-render-85250-4i4q8nksa-hussain-54s-projects.vercel.app` from `main` `69f6ced`, 31d ago |
 | Production deploy | Not performed |
