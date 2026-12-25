@@ -3,6 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { studentPortalAccessAllowed } from "./signup-fee-gate";
 import { canEditModule } from "./business-permissions";
+import {
+  evaluateProductionBuildArtifacts,
+  evaluateVercelProductionBuildArtifacts,
+} from "./assert-production-build";
 import { publishedHomeStats } from "./cms-public-stats";
 import { stats } from "@/data/site";
 import { buildSearchIndex, filterSearch } from "@/data/navigation";
@@ -53,6 +57,14 @@ describe("phase 5.3 application create flags", () => {
       /canCreateApplication: canEdit \|\| canOperateAdmissions/,
     );
   });
+
+  it("omits missing mock consultant names instead of writing undefined", () => {
+    const data = src("src/server/portal-data.ts");
+    expect(data).toMatch(/if \(!consultantName\) return row/);
+    expect(data).not.toMatch(
+      /consultantName: consultantNameById\.get\(row\.consultantId\) \?\? row\.consultantName/,
+    );
+  });
 });
 
 describe("phase 5.3 finance residuals", () => {
@@ -89,5 +101,37 @@ describe("phase 5.3 public and portal copy", () => {
       publishedHomeStats([{ value: "9+", label: "Campuses" }], stats).map((s) => s.label),
     ).toEqual(["Campuses"]);
     expect(publishedHomeStats([], stats)).toEqual(stats);
+  });
+});
+
+describe("phase 5.3 Vercel production artifact assert", () => {
+  it("keeps the local node-server assert fail-closed and accepts a generated Vercel server function", () => {
+    expect(
+      evaluateProductionBuildArtifacts({
+        serverIndexExists: false,
+        serverIndexBytes: 0,
+        serverIndexText: "",
+      }).ok,
+    ).toBe(false);
+    expect(
+      evaluateVercelProductionBuildArtifacts({
+        nitroJsonExists: false,
+        serverIndexExists: true,
+        serverIndexBytes: 48,
+        serverIndexText: 'export default { fetch() { return new Response("ok"); } }',
+      }).ok,
+    ).toBe(false);
+    expect(
+      evaluateVercelProductionBuildArtifacts({
+        nitroJsonExists: true,
+        serverIndexExists: true,
+        serverIndexBytes: 48,
+        serverIndexText: 'export default { fetch() { return new Response("ok"); } }',
+      }).ok,
+    ).toBe(true);
+    const script = src("scripts/assert-production-build.mjs");
+    expect(script).toMatch(/Never writes \.output\/server\/index\.mjs/);
+    expect(script).toMatch(/process\.env\.VERCEL/);
+    expect(script).not.toMatch(/writeFileSync/);
   });
 });

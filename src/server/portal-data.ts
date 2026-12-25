@@ -504,10 +504,12 @@ export const portalGetAppointments = createServerFn({ method: "GET" })
       return crmListOrEmpty(
         session.source,
         attachStudentNames(rows, studentNameByIdFromRows(filterStudentsForSession(session))).map(
-          (row) => ({
-            ...row,
-            consultantName: consultantNameById.get(row.consultantId) ?? row.consultantName,
-          }),
+          (row) => {
+            const consultantName =
+              consultantNameById.get(row.consultantId)?.trim() || row.consultantName?.trim();
+            if (!consultantName) return row;
+            return { ...row, consultantName };
+          },
         ),
       );
     } catch (error) {
