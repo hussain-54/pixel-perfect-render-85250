@@ -71,10 +71,12 @@ Staff `/staff/leads` remains a digital-marketing specialty route. Counsellor nav
 | --- | --- |
 | `npx tsc --noEmit` | **PASS** |
 | `npm run lint` | **PASS** |
-| `npm test` | **PASS** — 128 files, 703 tests |
+| `npm test` | **PASS** — 128 files, 703 tests before delivery; **705 tests** after the Preview assert follow-up |
 | WMI `npm run build` | **PASS** — exit 0 |
 | Nitro | `.output/nitro.json` present |
 | Artifact assert | **PASS** — `.output/server/index.mjs` 71507 bytes |
+| Follow-up `npx tsc --noEmit` | **PASS** after mock consultant-name optional typing fix |
+| Follow-up `npm run lint` | **PASS** after ignoring generated `.vercel` output |
 | Counted Chromium | **NOT COMPLETED** |
 
 A local production build is not a Vercel Preview pass.
@@ -105,9 +107,41 @@ No migration was added or applied.
 5. Live JWT/RLS/RPC: **NOT TESTED**
 6. Staging apply of existing local migrations: **DEFERRED**
 7. Rolldown `1.2.1` vs Vite `~1.2.18`: unchanged; no reproduced build failure
+8. Interactive Vercel Preview browsing: **BLOCKED** by Deployment Protection SSO
+9. Preview runtime log inspection: **NOT COMPLETED** (`vercel logs` returned 0 records)
 
 ---
 
 ## 7. GitHub and Preview
 
-Delivery details are recorded after review, commit, and push. Production deploy is out of scope.
+Vercel Production Branch is `main`. Pushing `main` would have deployed Production, so delivery used a Preview branch.
+
+| Item | Result |
+| --- | --- |
+| Delivery branch | `phase-5-3` |
+| First commit | `80b24c6b945d11bd79b9b9e0200cacb282578877` |
+| Follow-up commit | `c969d25e267c31ebb3a2842db1dcd5cf53e5f2ee` |
+| `origin/main` | unchanged at `69f6ced875091a6997010eed3f3c651d604abfa3` |
+| Force-push | Not used |
+| Secrets / `.env*` / `.output` / stale Playwright reports | Not committed |
+
+The first Preview of `80b24c6` built Nitro into `.vercel/output`, then failed because the artifact assert still required `.output/server/index.mjs`. The follow-up commit kept the local fail-closed check and accepted a generated Vercel server function only when `VERCEL` is set.
+
+| Preview item | Result |
+| --- | --- |
+| Failed Preview | `https://pixel-perfect-render-85250-cp3a107a7-hussain-54s-projects.vercel.app` — **FAIL** (`assert-production-build`) |
+| Ready Preview | `https://pixel-perfect-render-85250-hnl4pppw2-hussain-54s-projects.vercel.app` — **PASS** build, deployment `dpl_9q3TnVatdbvkzYmBbtpBZdbAcu8n` |
+| Git alias | `https://pixel-perfect-render-85250-git-phase-5-3-hussain-54s-projects.vercel.app` |
+| Production current | still `https://pixel-perfect-render-85250-4i4q8nksa-hussain-54s-projects.vercel.app` from 31d ago |
+| Production deploy | Not performed |
+
+Unauthenticated browser and curl requests hit Vercel Deployment Protection and the Vercel login page. Authenticated `vercel curl` bypass then returned:
+
+- `/`, `/about`, `/sign-in`, `/programs`, `/resources`: HTTP 200 with Global Roots titles
+- Homepage and about SSR HTML include `2,000+ Universities`, `30+ Countries`, `500+ Students Guided`
+- `/blog` 307 to `/blog?category=&q=&page=1`, then HTTP 200
+- `/student/dashboard`, `/staff/dashboard`, `/admin/dashboard`, `/staff/appointments`: 307 to `/sign-in?redirect=...`
+
+Interactive Preview browsing remains **BLOCKED** by Vercel SSO in this session. Preview runtime logs from `vercel logs` returned **0 records**. Demo portal login on Preview was **NOT TESTED**. A local production build is not a substitute for those missing interactive checks.
+
+`vercel link` wrote local `.vercel` metadata and created a project Protection Bypass for Automation secret. Those local files were not committed. `.env.local` stayed untracked.
