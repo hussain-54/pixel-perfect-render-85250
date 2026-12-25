@@ -19,7 +19,7 @@ Signup fees and university fees remain separate ledgers. Banking desk is not a s
 | Directory copy | `No HR employees` and `Figures are not fabricated.` |
 | Fabricated employees | None observed |
 | Live HR CRUD | **NOT TESTED** |
-| Interactive Preview `/admin/hr` | **BLOCKED** |
+| Interactive Preview `/admin/hr` | **BLOCKED** — `phase-5-5` Preview also 307s unauthenticated-session `/admin/hr` to sign-in; live HR still unconfigured |
 | Specialty HR E2E | **BLOCKED** |
 
 Demo HR empty lists are the existing demo-plane behaviour, not a live roster.

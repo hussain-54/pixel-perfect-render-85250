@@ -62,14 +62,19 @@ Scholarship empty-state copy appears after client render. SSR HTML did not inclu
 
 ## 4. Preview regression
 
-Authenticated `vercel curl` on the existing `phase-5-4` Preview:
+Authenticated `vercel curl` first covered the Phase 5.4 Preview, then the Ready `phase-5-5` Preview for `a780976`:
 
 | Check | Result |
 | --- | --- |
-| Public routes listed in the protection report | **PASS** for HTTP status |
-| `/blog` follow URL | HTTP 200; SSR still loading skeletons |
-| Portal redirects without an app session | **PASS** |
+| Phase 5.4 public routes listed in the protection report | **PASS** for HTTP status |
+| `phase-5-5` Preview `/`, `/about`, `/sign-in`, `/contact`, `/programs`, `/universities`, `/scholarships`, `/resources` | HTTP 200 |
+| `phase-5-5` homepage title and stats | `Global Roots Consultants \| Global Education & Visa Consultants`; `2,000+` / `30+` / `500+` present |
+| `/sign-in` title | `Sign In — Global Roots Consultants` |
+| `/blog` | 307 to `/blog?category=&q=&page=1` |
+| `/blog` follow URL | HTTP 200; title `Blog — Global Roots Consultants` |
+| Portal redirects without an app session | **PASS** — `/admin/dashboard`, `/admin/hr`, `/admin/finance`, `/staff/dashboard`, `/student/dashboard` 307 to matching sign-in |
+| Preview client bundle after `phase-5-5` deploy | project-host count 0; documented host absent |
 | Interactive Preview | **BLOCKED** |
 | Live Preview auth / HR / Finance / Storage | **BLOCKED** / **NOT TESTED** |
 
-Phase 5.5 product changes are not on Preview until `phase-5-5` is pushed and Vercel builds it.
+Local Mode A remains the only plane where Phase 5.5 honesty fixes were exercised interactively.

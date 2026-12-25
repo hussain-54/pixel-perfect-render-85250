@@ -1,7 +1,7 @@
 # Phase 5.5 Authentication Report
 
 **Date:** 2026-12-26  
-**Planes:** local Mode A `http://127.0.0.1:3000`, Preview `phase-5-4` deployment, Production untouched.
+**Planes:** local Mode A `http://127.0.0.1:3000`, Preview `phase-5-4` and later `phase-5-5` deployments, Production untouched.
 
 Statuses: PASS / FAIL / BLOCKED / NOT TESTED / NOT COMPLETED / DEFERRED
 
@@ -16,7 +16,7 @@ Demo auth is development-only. Preview and Production builds disable demo accoun
 | Preview env vars | None listed |
 | Preview client bundle project host | Absent |
 | Interactive Preview sign-in | **BLOCKED** by Vercel SSO |
-| Unauthenticated Preview `/admin/dashboard`, `/staff/dashboard`, `/student/dashboard` | 307 to matching `/sign-in?redirect=...` via authenticated `vercel curl` |
+| Unauthenticated Preview `/admin/dashboard`, `/staff/dashboard`, `/student/dashboard` | 307 to matching `/sign-in?redirect=...` via authenticated `vercel curl` on both the Phase 5.4 Preview and the Ready `phase-5-5` Preview `dpl_G3TBihdCkAqeNXrqiE76XocjkNEW` |
 | Live Preview JWT / session | **NOT TESTED** |
 | Live specialty roles | **NOT TESTED** |
 

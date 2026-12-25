@@ -63,13 +63,30 @@ Vercel Production Branch is `main`. Delivery uses Preview branch `phase-5-5` onl
 | Item | Result |
 | --- | --- |
 | Delivery branch | `phase-5-5` from `phase-5-4` `6c1fb417f00a23d146c7374ca5e28fa4012b1360` |
-| `origin/main` at start | `69f6ced875091a6997010eed3f3c651d604abfa3` |
+| Product and first report commit | `a7809764b50ba5bba800114d51a8596d8d8db30a` |
+| `origin/phase-5-4` | unchanged at `6c1fb417f00a23d146c7374ca5e28fa4012b1360` |
+| `origin/main` | unchanged at `69f6ced875091a6997010eed3f3c651d604abfa3` |
 | Force-push | Not used |
 | Secrets / leftover skill-rule files / `ao-mockups.pdf` / helper logs | Not committed |
 
-Commit and Preview hashes are recorded after push in a follow-up note if the first delivery commit cannot yet know the Ready Preview URL.
+This hash-update commit records `a780976` and the Ready Preview URL. The hash-update commit itself is the branch tip after this file is pushed.
 
-## 9. Remaining blockers
+## 9. Preview deployment status
+
+| Preview item | Result |
+| --- | --- |
+| Ready Preview for `a780976` | `https://pixel-perfect-render-85250-mssvmkqk6-hussain-54s-projects.vercel.app` — **PASS** build, deployment `dpl_G3TBihdCkAqeNXrqiE76XocjkNEW`, created 2026-12-26 01:48:20 PKT, build 47s |
+| Git alias | `https://pixel-perfect-render-85250-git-phase-5-5-hussain-54s-projects.vercel.app` — authenticated `/` HTTP 200 |
+| Inspect JSON SHA | Deployment inspect payload did not include the GitHub commit SHA; alias is `git-phase-5-5` |
+| Preview env after this deploy | still none |
+| Preview client bundle project-host count | 0; documented host absent |
+| Production current | still `https://pixel-perfect-render-85250-4i4q8nksa-hussain-54s-projects.vercel.app` / `dpl_2r26hfqsANVorkzDAzDsJR4VRcaR` from `main` `69f6ced`, 31d ago |
+| Production aliases | unchanged, including `https://www.globalrootsconsultants.com` |
+| Production deploy | Not performed |
+
+Unauthenticated Preview `/` and the git alias still 302 to Vercel SSO. Authenticated `vercel curl` returned HTTP 200 for `/`, `/about`, `/sign-in`, `/contact`, `/programs`, `/universities`, `/scholarships`, and `/resources`. Homepage title and approved stats `2,000+` / `30+` / `500+` were present. `/blog` 307s to `/blog?category=&q=&page=1`, then HTTP 200. Unauthenticated-session portal routes 307 to matching sign-in. Interactive Preview browsing remains **BLOCKED**. Live Preview auth remains **BLOCKED**.
+
+## 10. Remaining blockers
 
 1. Preview environment variables: none
 2. Interactive Preview: **BLOCKED** by Vercel SSO
@@ -79,7 +96,7 @@ Commit and Preview hashes are recorded after push in a follow-up note if the fir
 6. Staging SQL: **DEFERRED**
 7. Production readiness: **NO-GO**
 
-## 10. Owner checklist
+## 11. Owner checklist
 
 1. Create or confirm an isolated Preview Supabase project.
 2. Set Preview `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and server-only service-role/secret key.
@@ -89,6 +106,6 @@ Commit and Preview hashes are recorded after push in a follow-up note if the fir
 6. Provide authorized test accounts for each portal role.
 7. Keep Production `main` unchanged until live verification is actually complete.
 
-## 11. Production readiness assessment
+## 12. Production readiness assessment
 
 **NO-GO** for Production. Preview delivery proceeds on `phase-5-5` without touching `main`.
