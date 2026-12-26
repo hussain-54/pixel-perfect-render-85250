@@ -44,6 +44,7 @@ import {
 } from "@/types/student-profile";
 import { cn } from "@/lib/utils";
 import { SearchableSelect } from "@/components/portal/SearchableSelect";
+import { StaffStudentDocumentsPanel } from "@/components/portal/StaffStudentDocumentsPanel";
 import { CounsellingAssessmentFormA4 } from "@/components/portal/CounsellingAssessmentFormA4";
 import { validateAssessmentForSave } from "@/lib/counsellor-handover-rules";
 import { printAssessmentFormPdf } from "@/lib/registration-form-a4";
@@ -105,6 +106,8 @@ type Props = {
   workspace: StudentProfileWorkspace;
   tab: ProfileTabId;
   onTabChange: (tab: ProfileTabId) => void;
+  directoryTo?: "/staff/students" | "/admin/students";
+  documentsQueueTo?: "/staff/documents" | "/admin/documents";
 };
 
 function Field({
@@ -139,7 +142,13 @@ function Field({
   );
 }
 
-export function StudentProfileWorkspaceView({ workspace, tab, onTabChange }: Props) {
+export function StudentProfileWorkspaceView({
+  workspace,
+  tab,
+  onTabChange,
+  directoryTo = "/staff/students",
+  documentsQueueTo = "/staff/documents",
+}: Props) {
   const queryClient = useQueryClient();
   const s = workspace.student;
   const [form, setForm] = useState<AssessmentSaveInput>(() => toForm(workspace.assessment));
@@ -611,7 +620,7 @@ export function StudentProfileWorkspaceView({ workspace, tab, onTabChange }: Pro
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link to="/staff/students">Directory</Link>
+              <Link to={directoryTo}>Directory</Link>
             </Button>
             {workspace.canAddNote ? (
               <Button size="sm" variant="outline" onClick={() => setNoteOpen(true)}>
@@ -1785,49 +1794,12 @@ export function StudentProfileWorkspaceView({ workspace, tab, onTabChange }: Pro
           </TabsContent>
 
           <TabsContent value="documents">
-            <Panel
-              title="Documents"
-              action={
-                <Button asChild size="sm" variant="outline">
-                  <Link to="/staff/documents">Open documents queue</Link>
-                </Button>
-              }
-            >
-              {!workspace.documents.length ? (
-                <EmptyState
-                  title="No documents uploaded yet"
-                  body="Documents appear here after upload. Use the documents queue to approve or reject pending files."
-                  action={
-                    <Button asChild size="sm" variant="outline">
-                      <Link to="/staff/documents">Open documents queue</Link>
-                    </Button>
-                  }
-                />
-              ) : (
-                <TableWrap>
-                  <thead>
-                    <tr>
-                      <th>Document</th>
-                      <th>Category</th>
-                      <th>Uploaded</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {workspace.documents.map((d) => (
-                      <tr key={d.id}>
-                        <td className="font-medium text-navy">{d.name}</td>
-                        <td>{d.category}</td>
-                        <td>{fmtDate(d.uploaded)}</td>
-                        <td>
-                          <StatusBadge status={d.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </TableWrap>
-              )}
-            </Panel>
+            <StaffStudentDocumentsPanel
+              studentId={s.id}
+              documents={workspace.documents}
+              documentsQueueTo={documentsQueueTo}
+              canUpload={workspace.canAddNote}
+            />
           </TabsContent>
 
           <TabsContent value="applications">

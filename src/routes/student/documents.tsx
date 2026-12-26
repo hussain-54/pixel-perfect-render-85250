@@ -14,6 +14,7 @@ import { fmtDate } from "@/lib/fmt-date";
 import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ActionRequiredBanner } from "@/components/portal/ActionRequiredDocs";
+import { DocumentSecurePreview } from "@/components/portal/DocumentSecurePreview";
 import { isActionRequired } from "@/lib/action-required-docs";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -60,6 +61,7 @@ function StudentDocuments() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingDocRef = useRef<StudentDocument | null>(null);
 
@@ -223,23 +225,43 @@ function StudentDocuments() {
                 </td>
                 <td className="max-w-xs text-sm text-muted-foreground">{d.comment ?? "—"}</td>
                 <td>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={uploadM.isPending}
-                    onClick={() => {
-                      pendingDocRef.current = d;
-                      setActiveDocId(d.id);
-                      setUploadError(null);
-                      inputRef.current?.click();
-                    }}
-                  >
-                    {activeDocId === d.id && uploadM.isPending
-                      ? "Uploading..."
-                      : d.awaitingUpload || isActionRequired(d)
-                        ? "Upload file"
-                        : "Replace file"}
-                  </Button>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(d.version ?? 0) > 0 || Boolean(d.currentVersionId) ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setPreviewId(previewId === d.id ? null : d.id)}
+                      >
+                        {previewId === d.id ? "Hide preview" : "Preview"}
+                      </Button>
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={uploadM.isPending}
+                      onClick={() => {
+                        pendingDocRef.current = d;
+                        setActiveDocId(d.id);
+                        setUploadError(null);
+                        inputRef.current?.click();
+                      }}
+                    >
+                      {activeDocId === d.id && uploadM.isPending
+                        ? "Uploading..."
+                        : d.awaitingUpload || isActionRequired(d)
+                          ? "Upload file"
+                          : "Replace file"}
+                    </Button>
+                  </div>
+                  {previewId === d.id ? (
+                    <div className="mt-2">
+                      <DocumentSecurePreview
+                        documentId={d.id}
+                        fileName={d.name}
+                        hasPrivateFile={(d.version ?? 0) > 0 || Boolean(d.currentVersionId)}
+                      />
+                    </div>
+                  ) : null}
                 </td>
               </tr>
             ))}

@@ -220,7 +220,12 @@ function AdminDashboard() {
                   className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2 first:border-0 first:pt-0"
                 >
                   <div>
-                    <Link to="/admin/students" className="font-semibold text-navy hover:underline">
+                    <Link
+                      to="/admin/students/$studentId"
+                      params={{ studentId: s.id }}
+                      search={{ tab: "assessment" }}
+                      className="font-semibold text-navy hover:underline"
+                    >
                       {s.name}
                     </Link>
                     <p className="text-xs text-muted-foreground">

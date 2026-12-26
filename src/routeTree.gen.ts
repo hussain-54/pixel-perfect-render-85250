@@ -86,6 +86,7 @@ import { Route as StudentDocumentsRouteImport } from './routes/student/documents
 import { Route as StudentNotificationsRouteImport } from './routes/student/notifications'
 import { Route as StudentProfileRouteImport } from './routes/student/profile'
 import { Route as AdminBlogEditRouteImport } from './routes/admin/blog_.edit'
+import { Route as AdminStudentsStudentIdRouteImport } from './routes/admin/students.$studentId'
 import { Route as StaffIntakeStudentIdRouteImport } from './routes/staff/intake.$studentId'
 import { Route as StaffStudentsStudentIdRouteImport } from './routes/staff/students.$studentId'
 
@@ -474,6 +475,11 @@ const AdminBlogEditRoute = AdminBlogEditRouteImport.update({
   path: '/blog/edit',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminStudentsStudentIdRoute = AdminStudentsStudentIdRouteImport.update({
+  id: '/$studentId',
+  path: '/$studentId',
+  getParentRoute: () => AdminStudentsRoute,
+} as any)
 const StaffIntakeStudentIdRoute = StaffIntakeStudentIdRouteImport.update({
   id: '/$studentId',
   path: '/$studentId',
@@ -530,7 +536,7 @@ export interface FileRoutesByFullPath {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/scholarships': typeof AdminScholarshipsRoute
   '/admin/settings': typeof AdminSettingsRoute
-  '/admin/students': typeof AdminStudentsRoute
+  '/admin/students': typeof AdminStudentsRouteWithChildren
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users-roles': typeof AdminUsersRolesRoute
   '/admin/website': typeof AdminWebsiteRoute
@@ -563,6 +569,7 @@ export interface FileRoutesByFullPath {
   '/staff/': typeof StaffIndexRoute
   '/student/': typeof StudentIndexRoute
   '/admin/blog/edit': typeof AdminBlogEditRoute
+  '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/staff/intake/$studentId': typeof StaffIntakeStudentIdRoute
   '/staff/students/$studentId': typeof StaffStudentsStudentIdRoute
 }
@@ -608,7 +615,7 @@ export interface FileRoutesByTo {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/scholarships': typeof AdminScholarshipsRoute
   '/admin/settings': typeof AdminSettingsRoute
-  '/admin/students': typeof AdminStudentsRoute
+  '/admin/students': typeof AdminStudentsRouteWithChildren
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users-roles': typeof AdminUsersRolesRoute
   '/admin/website': typeof AdminWebsiteRoute
@@ -641,6 +648,7 @@ export interface FileRoutesByTo {
   '/staff': typeof StaffIndexRoute
   '/student': typeof StudentIndexRoute
   '/admin/blog/edit': typeof AdminBlogEditRoute
+  '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/staff/intake/$studentId': typeof StaffIntakeStudentIdRoute
   '/staff/students/$studentId': typeof StaffStudentsStudentIdRoute
 }
@@ -690,7 +698,7 @@ export interface FileRoutesById {
   '/admin/reports': typeof AdminReportsRoute
   '/admin/scholarships': typeof AdminScholarshipsRoute
   '/admin/settings': typeof AdminSettingsRoute
-  '/admin/students': typeof AdminStudentsRoute
+  '/admin/students': typeof AdminStudentsRouteWithChildren
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users-roles': typeof AdminUsersRolesRoute
   '/admin/website': typeof AdminWebsiteRoute
@@ -723,6 +731,7 @@ export interface FileRoutesById {
   '/staff/': typeof StaffIndexRoute
   '/student/': typeof StudentIndexRoute
   '/admin/blog_/edit': typeof AdminBlogEditRoute
+  '/admin/students/$studentId': typeof AdminStudentsStudentIdRoute
   '/staff/intake/$studentId': typeof StaffIntakeStudentIdRoute
   '/staff/students/$studentId': typeof StaffStudentsStudentIdRoute
 }
@@ -806,6 +815,7 @@ export interface FileRouteTypes {
     | '/staff/'
     | '/student/'
     | '/admin/blog/edit'
+    | '/admin/students/$studentId'
     | '/staff/intake/$studentId'
     | '/staff/students/$studentId'
   fileRoutesByTo: FileRoutesByTo
@@ -884,6 +894,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/student'
     | '/admin/blog/edit'
+    | '/admin/students/$studentId'
     | '/staff/intake/$studentId'
     | '/staff/students/$studentId'
   id:
@@ -965,6 +976,7 @@ export interface FileRouteTypes {
     | '/staff/'
     | '/student/'
     | '/admin/blog_/edit'
+    | '/admin/students/$studentId'
     | '/staff/intake/$studentId'
     | '/staff/students/$studentId'
   fileRoutesById: FileRoutesById
@@ -1537,6 +1549,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBlogEditRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/students/$studentId': {
+      id: '/admin/students/$studentId'
+      path: '/$studentId'
+      fullPath: '/admin/students/$studentId'
+      preLoaderRoute: typeof AdminStudentsStudentIdRouteImport
+      parentRoute: typeof AdminStudentsRoute
+    }
     '/staff/intake/$studentId': {
       id: '/staff/intake/$studentId'
       path: '/$studentId'
@@ -1553,6 +1572,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AdminStudentsRouteChildren {
+  AdminStudentsStudentIdRoute: typeof AdminStudentsStudentIdRoute
+}
+
+const AdminStudentsRouteChildren: AdminStudentsRouteChildren = {
+  AdminStudentsStudentIdRoute: AdminStudentsStudentIdRoute,
+}
+
+const AdminStudentsRouteWithChildren = AdminStudentsRoute._addFileChildren(
+  AdminStudentsRouteChildren,
+)
 
 interface AdminRouteRouteChildren {
   AdminAccountsRoute: typeof AdminAccountsRoute
@@ -1576,7 +1607,7 @@ interface AdminRouteRouteChildren {
   AdminReportsRoute: typeof AdminReportsRoute
   AdminScholarshipsRoute: typeof AdminScholarshipsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
-  AdminStudentsRoute: typeof AdminStudentsRoute
+  AdminStudentsRoute: typeof AdminStudentsRouteWithChildren
   AdminUniversitiesRoute: typeof AdminUniversitiesRoute
   AdminUsersRolesRoute: typeof AdminUsersRolesRoute
   AdminWebsiteRoute: typeof AdminWebsiteRoute
@@ -1606,7 +1637,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminReportsRoute: AdminReportsRoute,
   AdminScholarshipsRoute: AdminScholarshipsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
-  AdminStudentsRoute: AdminStudentsRoute,
+  AdminStudentsRoute: AdminStudentsRouteWithChildren,
   AdminUniversitiesRoute: AdminUniversitiesRoute,
   AdminUsersRolesRoute: AdminUsersRolesRoute,
   AdminWebsiteRoute: AdminWebsiteRoute,

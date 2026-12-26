@@ -48,6 +48,8 @@ function StaffStudentProfile() {
     <StudentProfileWorkspaceView
       workspace={workspace}
       tab={tab}
+      directoryTo="/staff/students"
+      documentsQueueTo="/staff/documents"
       onTabChange={(next) => {
         void navigate({
           search: (prev: { tab?: string }) => ({ ...prev, tab: next }),

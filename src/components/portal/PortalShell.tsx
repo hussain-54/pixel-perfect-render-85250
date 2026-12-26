@@ -52,6 +52,7 @@ export type PortalNavItem = {
     | "/admin/dashboard"
     | "/admin/leads"
     | "/admin/students"
+    | "/admin/students/$studentId"
     | "/admin/appointments"
     | "/admin/finance"
     | "/admin/banking"
@@ -193,7 +194,7 @@ export function PortalShell({ role, nav, children, barTitle, session }: PortalSh
   const [searchQ, setSearchQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const showDemoSwitcher = isDemoAuthEnabled();
-  const showGlobalSearch = role === "staff";
+  const showGlobalSearch = role === "staff" || role === "admin";
 
   // Prefer route-context session; only refetch when the layout did not supply one.
   const sessionQ = useQuery({
@@ -307,7 +308,9 @@ export function PortalShell({ role, nav, children, barTitle, session }: PortalSh
             {searchResults.data.map((hit) => (
               <li key={hit.id}>
                 <Link
-                  to="/staff/students/$studentId"
+                  to={
+                    role === "admin" ? "/admin/students/$studentId" : "/staff/students/$studentId"
+                  }
                   params={{ studentId: hit.id }}
                   search={{ tab: "assessment" }}
                   className="block px-3 py-2 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal/40"

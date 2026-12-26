@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
   PageHeader,
   TableWrap,
@@ -27,6 +27,12 @@ export const Route = createFileRoute("/admin/students")({
 });
 
 function AdminStudents() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (pathname !== "/admin/students") return <Outlet />;
+  return <AdminStudentsRoster />;
+}
+
+function AdminStudentsRoster() {
   const [page, setPage] = useState(1);
   const filters = adminStudentsRosterFilters(page);
   const studentsQ = useData(adminStudentsRosterQueryKey(filters), () =>
@@ -95,7 +101,14 @@ function AdminStudents() {
                 <tr key={s.id}>
                   <td>{s.caseId}</td>
                   <td className="font-medium text-navy">
-                    <span className="block">{s.name}</span>
+                    <Link
+                      to="/admin/students/$studentId"
+                      params={{ studentId: s.id }}
+                      search={{ tab: "assessment" }}
+                      className="block hover:underline"
+                    >
+                      {s.name}
+                    </Link>
                     <span className="mt-0.5 block text-xs font-normal text-muted-foreground md:hidden">
                       {s.destination}
                       {s.intake ? ` · ${s.intake}` : ""}

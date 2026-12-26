@@ -15,7 +15,26 @@ export type DocumentQueueTab = (typeof DOCUMENT_QUEUE_TABS)[number]["key"];
 
 export type DocumentReviewAction = "approve" | "reject" | "request_reupload";
 
-/** Destination checklists. Only exact country keys are used — no wildcard fallback in the UI. */
+/**
+ * Generic baseline used when a destination has no verified country template.
+ * These are common consultancy request items, not legal destination requirements.
+ */
+export const GENERIC_DOCUMENT_CHECKLIST: readonly string[] = [
+  "Passport",
+  "Academic Transcripts",
+  "Academic Certificates",
+  "IELTS / English Test",
+  "SOP",
+  "CV",
+];
+
+export const GENERIC_CHECKLIST_NOTE =
+  "Generic consultancy checklist — not a verified destination-specific or legal requirement list.";
+
+export const DESTINATION_CHECKLIST_NOTE =
+  "Verified destination-specific checklist for this configured country.";
+
+/** Destination checklists. Exact country keys are verified templates; other destinations use the generic baseline. */
 export const DOCUMENT_CHECKLISTS: Record<string, readonly string[]> = {
   UK: [
     "Passport",
@@ -63,6 +82,34 @@ export function checklistForCountry(country: string): readonly string[] | null {
 
 export function hasChecklistForCountry(country: string): boolean {
   return checklistForCountry(country) !== null;
+}
+
+export type ResolvedDocumentChecklist = {
+  items: readonly string[];
+  kind: "destination-specific" | "generic";
+  note: string;
+};
+
+/**
+ * Resolve a requestable checklist. Empty destination yields null.
+ * Unknown destinations use the generic baseline rather than blocking requests.
+ */
+export function resolveDocumentChecklist(country: string): ResolvedDocumentChecklist | null {
+  const key = country.trim();
+  if (!key || key === "—" || key === "-") return null;
+  const specific = checklistForCountry(key);
+  if (specific) {
+    return {
+      items: specific,
+      kind: "destination-specific",
+      note: DESTINATION_CHECKLIST_NOTE,
+    };
+  }
+  return {
+    items: GENERIC_DOCUMENT_CHECKLIST,
+    kind: "generic",
+    note: GENERIC_CHECKLIST_NOTE,
+  };
 }
 
 export type DocumentReviewRecord = {
@@ -186,6 +233,8 @@ export type DocumentChecklistPayload = {
   studentName: string;
   destination: string;
   items: DocumentChecklistItem[];
+  checklistKind?: "destination-specific" | "generic" | "none";
+  checklistNote?: string | null;
 };
 
 export type RequestDocumentInput = {
