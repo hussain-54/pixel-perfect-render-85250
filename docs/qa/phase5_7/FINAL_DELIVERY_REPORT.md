@@ -17,7 +17,7 @@
 | `fc9ee183478597e716b38e452e1cbdcacd21eb58` | Ranking/website, consultant metrics, live names, finance remarks |
 | `440db75734998462ab91ef2a536451672b13fae1` | Published CMS inner pages and preference-only notification settings |
 | `986eb0edebfee4ef1728e09f111f411eaa72b093` | Phase 5.7 regression tests |
-| QA reports commit | This delivery documentation |
+| `a305e6f` | QA reports and verification logs |
 
 The first product commit subject contains a UTF-8 BOM from the Windows commit helper. The code change is unaffected.
 
