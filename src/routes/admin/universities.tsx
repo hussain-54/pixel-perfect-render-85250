@@ -112,7 +112,7 @@ function AdminUniversities() {
       name: u.name,
       country: u.country,
       city: u.city === "—" ? "" : u.city,
-      website: u.ranking === "—" ? "" : u.ranking,
+      website: u.website?.trim() || "",
     });
     setMsg(null);
   };
@@ -290,9 +290,7 @@ function AdminUniversities() {
                     <td>{u.city}</td>
                     <td className="text-xs">{u.levels.length ? u.levels.join(", ") : "—"}</td>
                     <td className="text-xs">{u.programs.length ? u.programs.join(", ") : "—"}</td>
-                    <td className="max-w-[12rem] truncate text-xs">
-                      {u.ranking !== "—" ? u.ranking : "—"}
-                    </td>
+                    <td className="max-w-[12rem] truncate text-xs">{u.website?.trim() || "—"}</td>
                     <td>
                       {data.canMutate ? (
                         <div className="flex flex-wrap gap-1">

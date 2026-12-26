@@ -194,6 +194,7 @@ export function FinanceModulePage(props?: {
     obligationId: "",
     paymentMethod: "",
     referenceReceipt: "",
+    evidenceNotes: "",
   });
 
   const uniFilters = useMemo(() => {
@@ -293,11 +294,18 @@ export function FinanceModulePage(props?: {
       const referenceReceipt = claimForm.referenceReceipt.trim();
       if (paymentMethod) payload.paymentMethod = paymentMethod;
       if (referenceReceipt) payload.referenceReceipt = referenceReceipt;
+      const evidenceNotes = claimForm.evidenceNotes.trim();
+      if (evidenceNotes) payload.evidenceNotes = evidenceNotes;
       return claimUniversityFeePayment(payload);
     },
     onSuccess: async () => {
       setMsg("University payment claimed — still pending Accounts verification.");
-      setClaimForm({ obligationId: "", paymentMethod: "", referenceReceipt: "" });
+      setClaimForm({
+        obligationId: "",
+        paymentMethod: "",
+        referenceReceipt: "",
+        evidenceNotes: "",
+      });
       await invalidateUni();
     },
     onError: (err) => setMsg(portalErrorMessage(err, "Claim failed.")),
@@ -1398,6 +1406,11 @@ export function FinanceModulePage(props?: {
                       setClaimForm((f) => ({ ...f, referenceReceipt: e.target.value }))
                     }
                   />
+                  <Input
+                    placeholder="Evidence notes / remarks"
+                    value={claimForm.evidenceNotes}
+                    onChange={(e) => setClaimForm((f) => ({ ...f, evidenceNotes: e.target.value }))}
+                  />
                   <Button
                     size="sm"
                     variant="outline"
@@ -1495,6 +1508,7 @@ export function FinanceModulePage(props?: {
                                 obligationId: fee.id,
                                 paymentMethod: fee.paymentMethod ?? "",
                                 referenceReceipt: fee.referenceReceipt ?? "",
+                                evidenceNotes: fee.evidenceNotes ?? "",
                               });
                             }}
                           >

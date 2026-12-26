@@ -47,7 +47,15 @@ describe("catalog mappers (live universities/programs)", () => {
     expect(ui.levels).toEqual(["Bachelor's", "Master's"]);
     expect(ui.programs).toEqual(["MSc CS", "BSc CS"]);
     expect(ui.scholarship).toBe(false);
-    expect(ui.ranking).toBe("https://example.edu");
+    expect(ui.ranking).toBe("—");
+    expect(ui.website).toBe("https://example.edu");
+    expect(ui.ranking).not.toMatch(/^https?:\/\//i);
+  });
+
+  it("never presents a missing website as a ranking", () => {
+    const ui = mapUniversityWithPrograms({ ...uni, website: null }, programs);
+    expect(ui.ranking).toBe("—");
+    expect(ui.website).toBeNull();
   });
 
   it("maps program rows with university name fallback", () => {

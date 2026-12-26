@@ -21,6 +21,7 @@ import {
   lookupConsultant,
   updateLeadStatus,
 } from "@/services";
+import { isLiveRecordId, resolveConsultantDisplayName } from "@/lib/live-display-names";
 
 export const Route = createFileRoute("/admin/leads")({
   component: AdminLeads,
@@ -136,8 +137,12 @@ function AdminLeads() {
                     {l.consultantId &&
                     !(assigneesQ.data ?? []).some((o) => o.id === l.consultantId) ? (
                       <option value={l.consultantId}>
-                        {lookupConsultant(l.consultantId)?.name ??
-                          `Assigned (${l.consultantId.slice(0, 8)})`}
+                        {resolveConsultantDisplayName({
+                          consultantId: l.consultantId,
+                          consultantName: l.consultantName,
+                          demoLookupName: lookupConsultant(l.consultantId)?.name,
+                          livePlane: isLiveRecordId(l.consultantId),
+                        }) || `Assigned (${l.consultantId.slice(0, 8)})`}
                       </option>
                     ) : null}
                   </select>

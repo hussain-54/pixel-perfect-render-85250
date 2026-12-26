@@ -45,6 +45,7 @@ import {
   lookupConsultant,
   claimOwnStudentRecord,
 } from "@/services";
+import { isLiveRecordId, resolveConsultantDisplayName } from "@/lib/live-display-names";
 
 export const Route = createFileRoute("/student/dashboard")({
   component: StudentDashboard,
@@ -140,9 +141,15 @@ function StudentDashboard() {
   const student = studentQ.data;
   const profile = studentProfileCompletion(student);
   const feeLabel = studentFacingFeeLabel(feeQ.data?.fee?.status);
-  const consultantName =
-    student.consultantName ?? lookupConsultant(student.consultantId)?.name ?? null;
-  const consultantRole = lookupConsultant(student.consultantId)?.role;
+  const consultantName = resolveConsultantDisplayName({
+    consultantId: student.consultantId,
+    consultantName: student.consultantName,
+    demoLookupName: lookupConsultant(student.consultantId)?.name,
+    livePlane: isLiveRecordId(student.consultantId),
+  });
+  const consultantRole = isLiveRecordId(student.consultantId)
+    ? null
+    : (lookupConsultant(student.consultantId)?.role ?? null);
   const docs = docsQ.data ?? [];
   const actionDocs = filterActionRequired(docs);
   const actionableDocCount = docs.filter((d) =>
@@ -352,7 +359,12 @@ function StudentDashboard() {
                 {fmtDate(upcoming.date)} at {upcoming.time}
               </p>
               <p className="text-sm">
-                {upcoming.consultantName ?? lookupConsultant(upcoming.consultantId)?.name ?? "—"}
+                {resolveConsultantDisplayName({
+                  consultantId: upcoming.consultantId,
+                  consultantName: upcoming.consultantName,
+                  demoLookupName: lookupConsultant(upcoming.consultantId)?.name,
+                  livePlane: isLiveRecordId(upcoming.consultantId),
+                }) || "—"}
               </p>
               <StatusBadge status={upcoming.status} />
             </div>

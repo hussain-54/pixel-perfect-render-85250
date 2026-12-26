@@ -14,6 +14,15 @@ export function mapConsultantStatus(status: string): Consultant["status"] {
   return status === "active" ? "Active" : "Inactive";
 }
 
+export type ConsultantMetricCounts = {
+  students?: number;
+  appointmentsCompleted?: number | null;
+  applicationsSubmitted?: number | null;
+  offers?: number | null;
+  visaCases?: number | null;
+  completedCases?: number | null;
+};
+
 export function emptyConsultantMetrics(studentCount = 0): Consultant["metrics"] {
   return {
     students: studentCount,
@@ -25,11 +34,33 @@ export function emptyConsultantMetrics(studentCount = 0): Consultant["metrics"] 
   };
 }
 
+export function consultantMetricsFromLiveCounts(
+  counts: ConsultantMetricCounts,
+): Consultant["metrics"] {
+  return {
+    students: counts.students ?? 0,
+    appointmentsCompleted:
+      counts.appointmentsCompleted === undefined ? 0 : counts.appointmentsCompleted,
+    applicationsSubmitted:
+      counts.applicationsSubmitted === undefined ? 0 : counts.applicationsSubmitted,
+    offers: counts.offers === undefined ? 0 : counts.offers,
+    visaCases: counts.visaCases === undefined ? 0 : counts.visaCases,
+    completedCases: counts.completedCases === undefined ? 0 : counts.completedCases,
+  };
+}
+
+/** Honest display: null means the live aggregate was unavailable. */
+export function formatConsultantMetric(value: number | null | undefined): string {
+  if (value == null) return "—";
+  return String(value);
+}
+
 export function mapConsultantDeskRow(
   row: ConsultantRow,
   ctx?: {
     profile?: ConsultantProfileFields | null;
     studentCount?: number;
+    metrics?: ConsultantMetricCounts;
   },
 ): Consultant {
   const name =
@@ -42,7 +73,9 @@ export function mapConsultantDeskRow(
     email: ctx?.profile?.email?.trim() || "",
     phone: row.phone?.trim() || "",
     status: mapConsultantStatus(row.status),
-    metrics: emptyConsultantMetrics(ctx?.studentCount ?? 0),
+    metrics: ctx?.metrics
+      ? consultantMetricsFromLiveCounts({ students: ctx.studentCount ?? 0, ...ctx.metrics })
+      : emptyConsultantMetrics(ctx?.studentCount ?? 0),
   };
 }
 

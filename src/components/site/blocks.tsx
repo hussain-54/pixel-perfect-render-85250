@@ -118,7 +118,18 @@ export function UniversityCard({ u }: { u: University }) {
       <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
         <MapPin className="h-3.5 w-3.5" aria-hidden /> {u.city}, {u.country}
       </p>
-      <p className="mt-0.5 text-xs text-muted-foreground">{u.ranking}</p>
+      {u.website ? (
+        <a
+          href={u.website}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-0.5 block truncate text-xs text-royal hover:underline"
+        >
+          {u.website}
+        </a>
+      ) : u.ranking && u.ranking !== "—" && !/^https?:\/\//i.test(u.ranking) ? (
+        <p className="mt-0.5 text-xs text-muted-foreground">{u.ranking}</p>
+      ) : null}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {u.programs.slice(0, 3).map((p) => (
           <span key={p} className="rounded bg-surface px-2 py-0.5 text-[0.6875rem] text-navy/80">

@@ -22,6 +22,7 @@ import {
   stageLabel,
   updateOwnStudentContact,
 } from "@/services";
+import { isLiveRecordId, resolveConsultantDisplayName } from "@/lib/live-display-names";
 
 export const Route = createFileRoute("/student/profile")({
   component: StudentProfile,
@@ -97,7 +98,12 @@ function StudentProfile() {
   }
 
   const s = studentQ.data;
-  const consultantName = s.consultantName ?? lookupConsultant(s.consultantId)?.name ?? null;
+  const consultantName = resolveConsultantDisplayName({
+    consultantId: s.consultantId,
+    consultantName: s.consultantName,
+    demoLookupName: lookupConsultant(s.consultantId)?.name,
+    livePlane: isLiveRecordId(s.consultantId),
+  });
   const values = form ?? {
     phone: s.phone,
     whatsapp: s.whatsapp,

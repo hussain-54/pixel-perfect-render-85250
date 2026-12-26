@@ -31,8 +31,9 @@ export function mapUniversityWithPrograms(uni: UniversityRow, programs: ProgramR
     programs: programNames,
     /** No scholarships table / flag on universities — never invent true. */
     scholarship: false,
-    /** No ranking column in DB — surface website when present for staff. */
-    ranking: uni.website?.trim() || "—",
+    /** Schema has no ranking column — never present a website URL as a ranking. */
+    ranking: "—",
+    website: uni.website?.trim() || null,
   };
 }
 

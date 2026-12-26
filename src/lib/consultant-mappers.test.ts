@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   countStudentsByConsultantId,
+  consultantMetricsFromLiveCounts,
   emptyConsultantMetrics,
+  formatConsultantMetric,
   mapConsultantDeskRow,
   mapConsultantStatus,
 } from "./consultant-mappers";
@@ -51,5 +53,13 @@ describe("consultant mappers (live desk → UI)", () => {
     ]);
     expect(counts.get("c1")).toBe(2);
     expect(counts.get("c2")).toBe(1);
+  });
+
+  it("keeps unavailable live aggregates null instead of inventing zeros", () => {
+    expect(
+      consultantMetricsFromLiveCounts({ students: 2, appointmentsCompleted: null })
+        .appointmentsCompleted,
+    ).toBeNull();
+    expect(formatConsultantMetric(null)).toBe("—");
   });
 });

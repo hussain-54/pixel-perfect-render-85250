@@ -29,6 +29,7 @@ import {
   lookupConsultant,
   requestAppointment,
 } from "@/services";
+import { isLiveRecordId, resolveConsultantDisplayName } from "@/lib/live-display-names";
 
 export const Route = createFileRoute("/student/appointments")({
   component: StudentAppointments,
@@ -242,7 +243,14 @@ function StudentAppointments() {
                   {fmtDate(a.date)} · {a.time}
                 </td>
                 <td className="font-medium text-navy">{a.type}</td>
-                <td>{a.consultantName ?? lookupConsultant(a.consultantId)?.name ?? "—"}</td>
+                <td>
+                  {resolveConsultantDisplayName({
+                    consultantId: a.consultantId,
+                    consultantName: a.consultantName,
+                    demoLookupName: lookupConsultant(a.consultantId)?.name,
+                    livePlane: isLiveRecordId(a.consultantId),
+                  }) || "—"}
+                </td>
                 <td>{a.destination}</td>
                 <td>
                   <StatusBadge status={a.status} />

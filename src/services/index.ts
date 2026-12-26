@@ -329,8 +329,12 @@ export const requestAppointment = (data: {
   durationMinutes?: number;
 }) => withAuth((opts) => portalRequestAppointment({ ...opts, data }));
 
-export const updateAppointmentStatus = (data: { appointmentId: string; status: string }) =>
-  withAuth((opts) => portalUpdateAppointmentStatus({ ...opts, data }));
+export const updateAppointmentStatus = (data: {
+  appointmentId: string;
+  status: string;
+  date?: string;
+  time?: string;
+}) => withAuth((opts) => portalUpdateAppointmentStatus({ ...opts, data }));
 
 export const getDocuments = (studentId?: string) =>
   withAuth((opts) => {

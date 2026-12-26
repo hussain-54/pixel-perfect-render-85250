@@ -28,11 +28,12 @@ export interface Consultant {
   status: "Active" | "Inactive";
   metrics: {
     students: number;
-    appointmentsCompleted: number;
-    applicationsSubmitted: number;
-    offers: number;
-    visaCases: number;
-    completedCases: number;
+    /** Null when the live aggregate could not be loaded. */
+    appointmentsCompleted: number | null;
+    applicationsSubmitted: number | null;
+    offers: number | null;
+    visaCases: number | null;
+    completedCases: number | null;
   };
 }
 
@@ -164,6 +165,7 @@ export interface Lead {
   program: string;
   source: string;
   consultantId: string | null;
+  consultantName?: string | null;
   status: LeadStatus;
   created: string;
 }
@@ -177,6 +179,7 @@ export interface University {
   programs: string[];
   scholarship: boolean;
   ranking: string;
+  website?: string | null;
 }
 
 export type FundingType = "Fully Funded" | "Partial Funding" | "Tuition Waiver";
