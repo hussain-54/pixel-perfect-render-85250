@@ -59,6 +59,12 @@ export function usePublishedCms() {
       ...DEFAULT_CMS_SEO_GLOBAL,
       ...((docs["seo.global"] as CmsSeoSettings | undefined) ?? {}),
     } as CmsSeoSettings,
+    innerPages: {
+      about: (docs["page.about"] as CmsPageContent | undefined) ?? null,
+      services: (docs["page.services"] as CmsPageContent | undefined) ?? null,
+      contact: (docs["page.contact"] as CmsPageContent | undefined) ?? null,
+      destinations: (docs["page.destinations"] as CmsPageContent | undefined) ?? null,
+    },
     announcements: (q.data?.announcements ?? []) as CmsPublicAnnouncement[],
   };
 }

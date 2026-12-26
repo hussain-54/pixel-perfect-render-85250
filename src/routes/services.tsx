@@ -4,6 +4,8 @@ import { CtaBand } from "@/components/site/blocks";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { services, howItWorks } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { usePublishedCms } from "@/hooks/use-published-cms";
+import { innerPageHeroCopy } from "@/lib/cms-inner-pages";
 
 export const Route = createFileRoute("/services")({
   head: () =>
@@ -17,13 +19,15 @@ export const Route = createFileRoute("/services")({
 });
 
 function Page() {
+  const cms = usePublishedCms();
+  const hero = innerPageHeroCopy(cms.innerPages.services, {
+    eyebrow: "Services",
+    title: "Every step, handled by experts",
+    body: "One team, one plan, one place to track it all.",
+  });
   return (
     <SiteLayout>
-      <PageHero
-        eyebrow="Services"
-        title="Every step, handled by experts"
-        body="One team, one plan, one place to track it all."
-      />
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} body={hero.body} />
       <Reveal as="section" section className="container-page section-y">
         <Stagger className="divide-y border-y border-border" stagger={0.04}>
           {services.map((s, i) => (

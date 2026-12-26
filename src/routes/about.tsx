@@ -5,6 +5,8 @@ import { CtaBand } from "@/components/site/blocks";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { stats, whyUs } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { usePublishedCms } from "@/hooks/use-published-cms";
+import { innerPageHeroCopy } from "@/lib/cms-inner-pages";
 
 export const Route = createFileRoute("/about")({
   head: () =>
@@ -18,13 +20,15 @@ export const Route = createFileRoute("/about")({
 });
 
 function Page() {
+  const cms = usePublishedCms();
+  const hero = innerPageHeroCopy(cms.innerPages.about, {
+    eyebrow: "About us",
+    title: "Rooted in trust. Global in reach.",
+    body: "For over a decade we have helped students turn ambition into admission letters and visas.",
+  });
   return (
     <SiteLayout>
-      <PageHero
-        eyebrow="About us"
-        title="Rooted in trust. Global in reach."
-        body="For over a decade we have helped students turn ambition into admission letters and visas."
-      />
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} body={hero.body} />
       <Reveal
         as="section"
         section

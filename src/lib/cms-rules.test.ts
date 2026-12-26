@@ -70,4 +70,12 @@ describe("cms-rules", () => {
     });
     expect(result.ok).toBe(true);
   });
+
+  it("validates inner page drafts used by admin CMS", () => {
+    const result = validateDocumentDraft("page.about", {
+      seo: { title: "About", description: "About the consultancy" },
+      sections: [{ id: "intro", type: "custom_content", visible: true, sort: 1, title: "About" }],
+    });
+    expect(result.ok).toBe(true);
+  });
 });

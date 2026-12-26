@@ -40,6 +40,10 @@ import {
   DEFAULT_CMS_HEADER,
   DEFAULT_CMS_FOOTER,
   DEFAULT_CMS_HOME,
+  DEFAULT_CMS_ABOUT,
+  DEFAULT_CMS_SERVICES,
+  DEFAULT_CMS_CONTACT,
+  DEFAULT_CMS_DESTINATIONS,
   DEFAULT_CMS_NAV,
   DEFAULT_CMS_SEO_GLOBAL,
 } from "@/lib/cms-defaults";
@@ -50,6 +54,10 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "header", label: "Header & Nav" },
   { id: "homepage", label: "Homepage" },
+  { id: "about", label: "About" },
+  { id: "services", label: "Services" },
+  { id: "contact", label: "Contact" },
+  { id: "destinations", label: "Destinations" },
   { id: "footer", label: "Footer" },
   { id: "announcements", label: "Announcements" },
   { id: "seo", label: "SEO" },
@@ -59,6 +67,10 @@ const TABS = [
 const TAB_TO_DOCUMENT: Partial<Record<(typeof TABS)[number]["id"], string>> = {
   header: "site.header",
   homepage: "page.home",
+  about: "page.about",
+  services: "page.services",
+  contact: "page.contact",
+  destinations: "page.destinations",
   footer: "site.footer",
   seo: "seo.global",
 };
@@ -132,6 +144,34 @@ function AdminWebsiteCms() {
       {tab === "overview" && overviewQ.data ? <OverviewTab data={overviewQ.data} /> : null}
       {tab === "header" ? <HeaderNavTab enabled={Boolean(overviewQ.data?.schemaReady)} /> : null}
       {tab === "homepage" ? <HomepageTab enabled={Boolean(overviewQ.data?.schemaReady)} /> : null}
+      {tab === "about" ? (
+        <InnerPageTab
+          enabled={Boolean(overviewQ.data?.schemaReady)}
+          documentKey="page.about"
+          title="About"
+        />
+      ) : null}
+      {tab === "services" ? (
+        <InnerPageTab
+          enabled={Boolean(overviewQ.data?.schemaReady)}
+          documentKey="page.services"
+          title="Services"
+        />
+      ) : null}
+      {tab === "contact" ? (
+        <InnerPageTab
+          enabled={Boolean(overviewQ.data?.schemaReady)}
+          documentKey="page.contact"
+          title="Contact"
+        />
+      ) : null}
+      {tab === "destinations" ? (
+        <InnerPageTab
+          enabled={Boolean(overviewQ.data?.schemaReady)}
+          documentKey="page.destinations"
+          title="Destinations"
+        />
+      ) : null}
       {tab === "footer" ? <FooterTab enabled={Boolean(overviewQ.data?.schemaReady)} /> : null}
       {tab === "announcements" ? (
         <AnnouncementsTab enabled={Boolean(overviewQ.data?.schemaReady)} />
@@ -729,6 +769,101 @@ function HomepageTab({ enabled }: { enabled: boolean }) {
   );
 }
 
+function innerPageDefaults(documentKey: string): CmsPageContent {
+  if (documentKey === "page.about") return DEFAULT_CMS_ABOUT;
+  if (documentKey === "page.services") return DEFAULT_CMS_SERVICES;
+  if (documentKey === "page.contact") return DEFAULT_CMS_CONTACT;
+  return DEFAULT_CMS_DESTINATIONS;
+}
+
+function InnerPageTab({
+  enabled,
+  documentKey,
+  title,
+}: {
+  enabled: boolean;
+  documentKey: "page.about" | "page.services" | "page.contact" | "page.destinations";
+  title: string;
+}) {
+  const defaults = innerPageDefaults(documentKey);
+  return (
+    <DocumentEditorShell documentKey={documentKey} enabled={enabled} title={title}>
+      {({ draft, setDraft }) => {
+        const page = {
+          ...defaults,
+          ...(draft as CmsPageContent),
+          sections: [...((draft as CmsPageContent)?.sections ?? defaults.sections)].sort(
+            (a, b) => a.sort - b.sort,
+          ),
+        };
+        const updateSection = (id: string, patch: Partial<CmsHomeSection>) => {
+          setDraft({
+            ...page,
+            sections: page.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+          });
+        };
+        return (
+          <div className="space-y-3">
+            <Panel compact title="SEO">
+              <div className="grid gap-3">
+                <label className="text-sm">
+                  <span className="mb-1 block text-xs font-semibold uppercase text-muted-foreground">
+                    Title
+                  </span>
+                  <Input
+                    value={page.seo.title}
+                    onChange={(e) =>
+                      setDraft({ ...page, seo: { ...page.seo, title: e.target.value } })
+                    }
+                  />
+                </label>
+                <label className="text-sm">
+                  <span className="mb-1 block text-xs font-semibold uppercase text-muted-foreground">
+                    Meta description
+                  </span>
+                  <Textarea
+                    rows={2}
+                    value={page.seo.description}
+                    onChange={(e) =>
+                      setDraft({ ...page, seo: { ...page.seo, description: e.target.value } })
+                    }
+                  />
+                </label>
+              </div>
+            </Panel>
+            <Panel compact title="Page copy">
+              <p className="mb-3 text-xs text-muted-foreground">
+                Drafts stay private. Publish to update the live page hero and SEO. The existing
+                layout remains until a published payload exists.
+              </p>
+              {page.sections.map((section) => (
+                <div key={section.id} className="mb-3 grid gap-2">
+                  <Input
+                    placeholder="Eyebrow"
+                    value={section.eyebrow ?? ""}
+                    onChange={(e) => updateSection(section.id, { eyebrow: e.target.value })}
+                  />
+                  <Input
+                    placeholder="Heading"
+                    value={section.title ?? ""}
+                    onChange={(e) => updateSection(section.id, { title: e.target.value })}
+                  />
+                  <Textarea
+                    rows={3}
+                    placeholder="Body"
+                    value={section.body ?? ""}
+                    onChange={(e) => updateSection(section.id, { body: e.target.value })}
+                  />
+                </div>
+              ))}
+            </Panel>
+          </div>
+        );
+      }}
+    </DocumentEditorShell>
+  );
+}
+
 function FooterTab({ enabled }: { enabled: boolean }) {
   return (
     <DocumentEditorShell documentKey="site.footer" enabled={enabled} title="Footer">
@@ -1172,6 +1307,10 @@ function PublishingTab({ enabled, onChanged }: { enabled: boolean; onChanged: ()
           <option value="site.nav">Navigation</option>
           <option value="site.footer">Footer</option>
           <option value="page.home">Homepage</option>
+          <option value="page.about">About</option>
+          <option value="page.services">Services</option>
+          <option value="page.contact">Contact</option>
+          <option value="page.destinations">Destinations</option>
           <option value="seo.global">SEO</option>
         </select>
       </label>

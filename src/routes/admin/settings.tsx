@@ -284,7 +284,8 @@ function AdminSettings() {
         >
           <Panel title="Notifications">
             <p className="mb-3 text-xs text-muted-foreground">
-              Organization preferences. Inbox delivery uses the Notifications workspace.
+              Organization preferences only. These flags do not send email. Inbox items use the
+              Notifications workspace when that infrastructure is available.
             </p>
             {readOnlyHint ? (
               <p className="mb-3 text-xs text-muted-foreground">{readOnlyHint}</p>
@@ -292,7 +293,9 @@ function AdminSettings() {
             <div className="flex items-center justify-between gap-4 py-2">
               <div>
                 <p className="text-sm font-semibold text-navy">Email admins on new leads</p>
-                <p className="text-xs text-muted-foreground">Preference flag only</p>
+                <p className="text-xs text-muted-foreground">
+                  Preference flag only — this switch does not send email
+                </p>
               </div>
               <Switch
                 checked={draft.emailAdminsOnNewLeads}
@@ -307,7 +310,7 @@ function AdminSettings() {
               <div>
                 <p className="text-sm font-semibold text-navy">Student document alerts</p>
                 <p className="text-xs text-muted-foreground">
-                  Prefer notifying consultants when uploads arrive
+                  Preference flag only — upload alerts are not delivered from this switch
                 </p>
               </div>
               <Switch

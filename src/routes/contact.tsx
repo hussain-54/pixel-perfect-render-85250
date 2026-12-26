@@ -5,6 +5,8 @@ import { ConsultationForm } from "@/components/site/blocks";
 import { Reveal } from "@/components/site/motion";
 import { siteContact } from "@/data/contact";
 import { pageHead } from "@/lib/seo";
+import { usePublishedCms } from "@/hooks/use-published-cms";
+import { innerPageHeroCopy } from "@/lib/cms-inner-pages";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -49,13 +51,15 @@ function Page() {
     },
     { icon: Clock, label: "Hours", value: siteContact.hours, href: null },
   ];
+  const cms = usePublishedCms();
+  const hero = innerPageHeroCopy(cms.innerPages.contact, {
+    eyebrow: "Contact",
+    title: "Book your free consultation",
+    body: "Tell us about your plans. A senior consultant will call you within one working day.",
+  });
   return (
     <SiteLayout>
-      <PageHero
-        eyebrow="Contact"
-        title="Book your free consultation"
-        body="Tell us about your plans. A senior consultant will call you within one working day."
-      />
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} body={hero.body} />
       <Reveal
         as="section"
         section

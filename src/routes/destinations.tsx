@@ -5,6 +5,8 @@ import { Stagger, StaggerItem } from "@/components/site/motion";
 import { Button } from "@/components/ui/button";
 import { destinations } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { usePublishedCms } from "@/hooks/use-published-cms";
+import { innerPageHeroCopy } from "@/lib/cms-inner-pages";
 
 export const Route = createFileRoute("/destinations")({
   head: () =>
@@ -18,13 +20,15 @@ export const Route = createFileRoute("/destinations")({
 });
 
 function Page() {
+  const cms = usePublishedCms();
+  const hero = innerPageHeroCopy(cms.innerPages.destinations, {
+    eyebrow: "Study destinations",
+    title: "Study destinations worldwide.",
+    body: "Compare work rights, intakes and opportunities across our partner countries, then let our specialists build your plan.",
+  });
   return (
     <SiteLayout>
-      <PageHero
-        eyebrow="Study destinations"
-        title="Study destinations worldwide."
-        body="Compare work rights, intakes and opportunities across our partner countries, then let our specialists build your plan."
-      />
+      <PageHero eyebrow={hero.eyebrow} title={hero.title} body={hero.body} />
       <Stagger
         className="container-page section-y space-y-10 md:space-y-12"
         as="section"

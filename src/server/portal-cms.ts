@@ -110,6 +110,10 @@ export const portalGetPublishedCmsBundle = createServerFn({ method: "GET" }).han
             "site.footer",
             "site.theme",
             "page.home",
+            "page.about",
+            "page.services",
+            "page.contact",
+            "page.destinations",
             "seo.global",
           ],
         }),
@@ -141,6 +145,13 @@ export const portalGetPublishedCmsBundle = createServerFn({ method: "GET" }).han
             ...(defaultPayloadForKey(key) as Record<string, CmsJsonValue>),
             ...(payload as Record<string, CmsJsonValue>),
           };
+        } else if (
+          key === "page.about" ||
+          key === "page.services" ||
+          key === "page.contact" ||
+          key === "page.destinations"
+        ) {
+          // Inner pages keep the static marketing layout until a published payload exists.
         }
       }
 

@@ -271,10 +271,14 @@ export const DEFAULT_CMS_HOME: CmsPageContent = {
   ],
 };
 
-export const DEFAULT_CMS_PAGE_SHELL = (title: string, path: string): CmsPageContent => ({
+export const DEFAULT_CMS_PAGE_SHELL = (
+  title: string,
+  path: string,
+  intro?: { eyebrow?: string; title?: string; body?: string; description?: string },
+): CmsPageContent => ({
   seo: {
     title: `${title} | Global Roots Consultants`,
-    description: DEFAULT_CMS_SEO_GLOBAL.description,
+    description: intro?.description || DEFAULT_CMS_SEO_GLOBAL.description,
     canonicalPath: path,
   },
   sections: [
@@ -283,11 +287,50 @@ export const DEFAULT_CMS_PAGE_SHELL = (title: string, path: string): CmsPageCont
       type: "custom_content",
       visible: true,
       sort: 10,
-      title,
-      body: "Content is managed from Admin → Website Management. Until published, the existing page layout remains the public fallback.",
+      ...(intro?.eyebrow ? { eyebrow: intro.eyebrow } : {}),
+      title: intro?.title || title,
+      body:
+        intro?.body ||
+        "Until this page is published, the existing public layout remains the fallback.",
     },
   ],
 });
+
+export const DEFAULT_CMS_ABOUT = DEFAULT_CMS_PAGE_SHELL("About Us", "/about", {
+  eyebrow: "About us",
+  title: "Rooted in trust. Global in reach.",
+  body: "For over a decade we have helped students turn ambition into admission letters and visas.",
+  description:
+    "Global Roots Consultants is a premium education and visa consultancy guiding students worldwide.",
+});
+
+export const DEFAULT_CMS_SERVICES = DEFAULT_CMS_PAGE_SHELL("Services", "/services", {
+  eyebrow: "Services",
+  title: "Every step, handled by experts",
+  body: "One team, one plan, one place to track it all.",
+  description:
+    "Counseling, university selection, applications, scholarships, visa and pre-departure support.",
+});
+
+export const DEFAULT_CMS_CONTACT = DEFAULT_CMS_PAGE_SHELL("Contact Us", "/contact", {
+  eyebrow: "Contact",
+  title: "Book your free consultation",
+  body: "Tell us about your plans. A senior consultant will call you within one working day.",
+  description:
+    "Book a free study-abroad consultation or contact Global Roots Consultants in Faisalabad.",
+});
+
+export const DEFAULT_CMS_DESTINATIONS = DEFAULT_CMS_PAGE_SHELL(
+  "Study Destinations",
+  "/destinations",
+  {
+    eyebrow: "Study destinations",
+    title: "Study destinations worldwide.",
+    body: "Compare work rights, intakes and opportunities across our partner countries, then let our specialists build your plan.",
+    description:
+      "Explore study destinations across Europe, North America, Asia and beyond with Global Roots Consultants.",
+  },
+);
 
 export function defaultPayloadForKey(key: string): CmsJsonValue {
   switch (key) {
@@ -302,13 +345,13 @@ export function defaultPayloadForKey(key: string): CmsJsonValue {
     case "page.home":
       return DEFAULT_CMS_HOME;
     case "page.about":
-      return DEFAULT_CMS_PAGE_SHELL("About Us", "/about");
+      return DEFAULT_CMS_ABOUT;
     case "page.services":
-      return DEFAULT_CMS_PAGE_SHELL("Services", "/services");
+      return DEFAULT_CMS_SERVICES;
     case "page.contact":
-      return DEFAULT_CMS_PAGE_SHELL("Contact Us", "/contact");
+      return DEFAULT_CMS_CONTACT;
     case "page.destinations":
-      return DEFAULT_CMS_PAGE_SHELL("Study Destinations", "/destinations");
+      return DEFAULT_CMS_DESTINATIONS;
     case "seo.global":
       return DEFAULT_CMS_SEO_GLOBAL;
     default:
