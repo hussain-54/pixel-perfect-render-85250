@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -35,7 +35,9 @@ import {
   getDocumentQueue,
   requestStudentDocument,
   reviewQueueDocument,
+  uploadStudentDocument,
 } from "@/services";
+import { DOCUMENT_ALLOWED_MIME, validateDocumentUpload } from "@/lib/document-storage";
 import {
   DOCUMENT_QUEUE_TABS,
   type DocumentQueueTab,
@@ -61,6 +63,14 @@ export function DocumentsQueue(props?: {
   const [note, setNote] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [requestMessage, setRequestMessage] = useState<string | null>(null);
+  const [uploadExpiresOn, setUploadExpiresOn] = useState("");
+  const [uploadMessage, setUploadMessage] = useState<string | null>(null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const uploadTargetRef = useRef<{
+    studentId: string;
+    documentId?: string;
+    category: string;
+  } | null>(null);
 
   const filters = useMemo(() => {
     const next: { tab: DocumentQueueTab; q?: string } = { tab };
@@ -142,6 +152,43 @@ export function DocumentsQueue(props?: {
       await invalidate();
     },
     onError: (err) => setRequestMessage(portalErrorMessage(err, "Request failed.")),
+  });
+
+  const uploadM = useMutation({
+    mutationFn: async (file: File) => {
+      const target = uploadTargetRef.current;
+      if (!target) throw new Error("No document selected.");
+      const validated = validateDocumentUpload({
+        mimeType: file.type || "application/octet-stream",
+        byteLength: file.size,
+        fileName: file.name,
+      });
+      if (!validated.ok) throw new Error(validated.error);
+      const contentBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read the selected file."));
+        reader.onload = () => {
+          const result = String(reader.result ?? "");
+          resolve(result.includes(",") ? (result.split(",")[1] ?? "") : result);
+        };
+        reader.readAsDataURL(file);
+      });
+      return uploadStudentDocument({
+        studentId: target.studentId,
+        ...(target.documentId ? { documentId: target.documentId } : {}),
+        category: target.category,
+        fileName: file.name,
+        mimeType: file.type || "application/octet-stream",
+        contentBase64,
+        ...(uploadExpiresOn.trim() ? { expiresOn: uploadExpiresOn.trim() } : {}),
+      });
+    },
+    onSuccess: async () => {
+      setUploadMessage("File uploaded for review. It is stored privately.");
+      setUploadExpiresOn("");
+      await invalidate();
+    },
+    onError: (err) => setUploadMessage(portalErrorMessage(err, "Upload failed.")),
   });
 
   if (queueQ.isLoading) {
@@ -370,6 +417,47 @@ export function DocumentsQueue(props?: {
                 </Button>
               </div>
 
+              <div className="space-y-2 rounded-md border border-border p-3">
+                <p className="text-sm font-medium text-navy">Upload on behalf of student</p>
+                <p className="text-xs text-muted-foreground">
+                  Uses the authorized student and category. Files stay in private storage.
+                </p>
+                <Input
+                  type="date"
+                  value={uploadExpiresOn}
+                  onChange={(e) => setUploadExpiresOn(e.target.value)}
+                  aria-label="Optional expiry date"
+                />
+                <input
+                  ref={uploadInputRef}
+                  type="file"
+                  className="hidden"
+                  accept={DOCUMENT_ALLOWED_MIME.join(",")}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) uploadM.mutate(file);
+                  }}
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={uploadM.isPending}
+                  onClick={() => {
+                    uploadTargetRef.current = {
+                      studentId: doc.studentId,
+                      documentId: doc.id,
+                      category: doc.category,
+                    };
+                    setUploadMessage(null);
+                    uploadInputRef.current?.click();
+                  }}
+                >
+                  {uploadM.isPending ? "Uploading..." : "Upload file"}
+                </Button>
+                {uploadMessage ? <p className="text-sm text-navy">{uploadMessage}</p> : null}
+              </div>
+
               {noteMode ? (
                 <form
                   className="space-y-2"
@@ -503,48 +591,55 @@ export function DocumentsQueue(props?: {
               />
             ) : !checklistQ.data?.items.length ? (
               <p className="text-sm text-muted-foreground">
-                No checklist is configured for {checklistQ.data?.destination ?? "this destination"}.
-                Country-specific templates apply only where configured.
+                {checklistQ.data?.checklistNote ||
+                  `No checklist is available for ${checklistQ.data?.destination ?? "this destination"}.`}
               </p>
             ) : (
-              <ul className="space-y-2">
-                {checklistQ.data?.items.map((item) => (
-                  <li
-                    key={item.category}
-                    className="flex items-center justify-between gap-3 border-t border-border/70 pt-2 first:border-0 first:pt-0"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-navy">{item.category}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {item.onFile
-                          ? item.status
-                          : item.awaitingUpload
-                            ? "Requested — waiting for upload"
-                            : "Missing"}
-                      </p>
-                    </div>
-                    {!item.onFile && !item.awaitingUpload ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={requestM.isPending}
-                        onClick={() =>
-                          requestM.mutate({
-                            studentId: checklistStudentId,
-                            category: item.category,
-                          })
-                        }
-                      >
-                        Request
-                      </Button>
-                    ) : (
-                      <StatusBadge
-                        status={item.awaitingUpload ? "Requested" : (item.status ?? "Approved")}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <>
+                {checklistQ.data?.checklistNote ? (
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    {checklistQ.data.checklistNote}
+                  </p>
+                ) : null}
+                <ul className="space-y-2">
+                  {checklistQ.data?.items.map((item) => (
+                    <li
+                      key={item.category}
+                      className="flex items-center justify-between gap-3 border-t border-border/70 pt-2 first:border-0 first:pt-0"
+                    >
+                      <div>
+                        <p className="text-sm font-medium text-navy">{item.category}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.onFile
+                            ? item.status
+                            : item.awaitingUpload
+                              ? "Requested — waiting for upload"
+                              : "Missing"}
+                        </p>
+                      </div>
+                      {!item.onFile && !item.awaitingUpload ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={requestM.isPending}
+                          onClick={() =>
+                            requestM.mutate({
+                              studentId: checklistStudentId,
+                              category: item.category,
+                            })
+                          }
+                        >
+                          Request
+                        </Button>
+                      ) : (
+                        <StatusBadge
+                          status={item.awaitingUpload ? "Requested" : (item.status ?? "Approved")}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </div>
           <DialogFooter>

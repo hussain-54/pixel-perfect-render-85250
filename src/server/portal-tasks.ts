@@ -347,7 +347,6 @@ export const portalGetTaskOps = createServerFn({ method: "GET" })
                   byKind: { ...automationMeta.lastByKind },
                 }
               : null,
-            // Automation sweep stays mock-only for now (shared in-process scheduler, not DB-backed).
             schedulerActive: isTaskAutomationSchedulerActive(),
           },
         };
@@ -771,6 +770,23 @@ export const portalRunTaskAutomation = createServerFn({ method: "POST" })
       const cronSecret = process.env["TASK_AUTOMATION_CRON_SECRET"];
       const provided = data.secret?.trim();
       if (cronSecret && provided && provided === cronSecret) {
+        const { createAdminSupabase, getAdminEnvStatus } = await import("@/server/supabase-admin");
+        if (getAdminEnvStatus().configured) {
+          const { runLiveTaskAutomationSweep } = await import("@/server/task-automation-live");
+          const result = await runLiveTaskAutomationSweep(createAdminSupabase());
+          automationMeta.lastRunAt = result.ranAt;
+          automationMeta.lastCreated = result.created;
+          automationMeta.lastSkipped = result.skipped;
+          automationMeta.lastFailed = result.failed;
+          automationMeta.lastErrors = result.errors;
+          automationMeta.lastByKind = { ...result.byKind };
+          return {
+            ok: true as const,
+            result,
+            schedulerActive: isTaskAutomationSchedulerActive(),
+            schedulerError: getTaskAutomationSchedulerError(),
+          };
+        }
         const result = runTaskAutomationSweep();
         return {
           ok: true as const,
@@ -792,6 +808,42 @@ export const portalRunTaskAutomation = createServerFn({ method: "POST" })
         ],
         "task mutations",
       );
+
+      const { usesSupabaseDataPlane } = await import("@/server/ao-data");
+      if (usesSupabaseDataPlane(session)) {
+        const { requireAoSupabaseClient, listVisibleStudentsDb } = await import("@/server/ao-data");
+        const { runLiveTaskAutomationSweep } = await import("@/server/task-automation-live");
+        const { writeAudit } = await import("@/services/db");
+        const client = requireAoSupabaseClient();
+        const students = await listVisibleStudentsDb(client, session, { includeArchived: true });
+        const result = await runLiveTaskAutomationSweep(client, {
+          studentIds: students.map((s) => s.id),
+          createdBy: session.userId ?? null,
+        });
+        automationMeta.lastRunAt = result.ranAt;
+        automationMeta.lastCreated = result.created;
+        automationMeta.lastSkipped = result.skipped;
+        automationMeta.lastFailed = result.failed;
+        automationMeta.lastErrors = result.errors;
+        automationMeta.lastByKind = { ...result.byKind };
+        try {
+          await writeAudit(client, {
+            action: "task.automation_sweep",
+            entity_type: "task",
+            entity_id: null,
+            metadata: { created: result.created, failed: result.failed },
+          });
+        } catch {
+          /* best-effort */
+        }
+        return {
+          ok: true as const,
+          result,
+          schedulerActive: isTaskAutomationSchedulerActive(),
+          schedulerError: getTaskAutomationSchedulerError(),
+        };
+      }
+
       const result = runTaskAutomationSweep();
       appendTaskAudit(actorMeta(session).name, "Ran task automation sweep", "automation");
       return {

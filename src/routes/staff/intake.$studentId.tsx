@@ -868,7 +868,7 @@ function FrontDeskIntakeRecordPage() {
               </div>
               {canSubmitProof ? (
                 <div className="sm:col-span-2 lg:col-span-4">
-                  <Label htmlFor="fd-fee-proof">Payment proof file (optional)</Label>
+                  <Label htmlFor="fd-fee-proof">Payment proof file (required to claim)</Label>
                   <Input
                     id="fd-fee-proof"
                     type="file"
@@ -908,7 +908,11 @@ function FrontDeskIntakeRecordPage() {
                 size="sm"
                 variant="navy"
                 disabled={
-                  feeM.isPending || !feeAmount.trim() || !feeMethod.trim() || !feeReference.trim()
+                  feeM.isPending ||
+                  !feeAmount.trim() ||
+                  !feeMethod.trim() ||
+                  !feeReference.trim() ||
+                  (!proofFile && (feeStatus ?? "").toLowerCase() !== "claimed")
                 }
                 onClick={() => feeM.mutate({ markClaimed: true })}
               >

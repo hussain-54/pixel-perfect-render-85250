@@ -121,11 +121,15 @@ export function TaskOperationsCenter(props?: {
   const autoM = useMutation({
     mutationFn: () => runTaskAutomation(),
     onSuccess: async (res) => {
-      setActionError(null);
       await invalidate();
-      if (res.result.created === 0 && res.result.failed === 0) {
-        setActionError(null);
+      if (res.result.failed > 0) {
+        setActionError(
+          res.result.errors[0] ||
+            `Automation finished with ${res.result.failed} failure${res.result.failed === 1 ? "" : "s"}.`,
+        );
+        return;
       }
+      setActionError(null);
     },
     onError: (err) => setActionError(portalErrorMessage(err, "Automation run failed.")),
   });

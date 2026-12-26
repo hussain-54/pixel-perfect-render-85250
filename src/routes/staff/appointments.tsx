@@ -15,6 +15,14 @@ import { fmtDate } from "@/lib/fmt-date";
 import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useData } from "@/lib/useData";
 import {
   staffAppointmentStatusActions,
@@ -63,13 +71,27 @@ function StaffAppointments() {
   const [message, setMessage] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>("all");
+  const [reschedule, setReschedule] = useState<{
+    appointmentId: string;
+    date: string;
+    time: string;
+  } | null>(null);
 
   const statusM = useMutation({
-    mutationFn: async (input: { appointmentId: string; status: AppointmentStatusDbValue }) =>
-      updateAppointmentStatus(input),
-    onSuccess: async () => {
-      setMessage("Appointment updated.");
+    mutationFn: async (input: {
+      appointmentId: string;
+      status: AppointmentStatusDbValue;
+      date?: string;
+      time?: string;
+    }) => updateAppointmentStatus(input),
+    onSuccess: async (_res, vars) => {
+      setMessage(
+        vars.status === "rescheduled"
+          ? `Appointment rescheduled to ${vars.date} ${vars.time} UTC.`
+          : "Appointment updated.",
+      );
       setActiveId(null);
+      setReschedule(null);
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
       await queryClient.invalidateQueries({ queryKey: ["officer", "dashboard"] });
     },
@@ -245,6 +267,14 @@ function StaffAppointments() {
                 disabled={statusM.isPending}
                 onAction={(status) => {
                   setMessage(null);
+                  if (status === "rescheduled") {
+                    setReschedule({
+                      appointmentId: a.id,
+                      date: a.date !== "—" ? a.date : "",
+                      time: a.time.replace(/\s*UTC$/i, "").trim(),
+                    });
+                    return;
+                  }
                   setActiveId(a.id);
                   statusM.mutate({ appointmentId: a.id, status });
                 }}
@@ -253,6 +283,63 @@ function StaffAppointments() {
           </tbody>
         </TableWrap>
       )}
+
+      <Dialog open={Boolean(reschedule)} onOpenChange={(open) => !open && setReschedule(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reschedule appointment</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Choose a new date and time. Reschedule saves the slot; it does not only change status.
+            Times are UTC, matching student booking.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">
+              Date
+              <Input
+                type="date"
+                className="mt-1"
+                value={reschedule?.date ?? ""}
+                onChange={(e) =>
+                  setReschedule((prev) => (prev ? { ...prev, date: e.target.value } : prev))
+                }
+              />
+            </label>
+            <label className="text-sm">
+              Time (UTC)
+              <Input
+                type="time"
+                className="mt-1"
+                value={reschedule?.time ?? ""}
+                onChange={(e) =>
+                  setReschedule((prev) => (prev ? { ...prev, time: e.target.value } : prev))
+                }
+              />
+            </label>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setReschedule(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!reschedule?.date || !reschedule.time || statusM.isPending}
+              onClick={() => {
+                if (!reschedule) return;
+                setActiveId(reschedule.appointmentId);
+                statusM.mutate({
+                  appointmentId: reschedule.appointmentId,
+                  status: "rescheduled",
+                  date: reschedule.date,
+                  time: reschedule.time,
+                });
+              }}
+            >
+              Save new slot
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </PortalPage>
   );
 }

@@ -47,7 +47,7 @@ describe("phase 5.4 finance completion", () => {
   it("strips proof metadata on intake register and requires claimed verify", () => {
     expect(stripFeeProofMeta(`Desk note${FEE_PROOF_NOTE_PREFIX}{"path":"x"}`)).toBe("Desk note");
     expect(src("src/server/portal-intake.ts")).toMatch(
-      /notes: stripFeeProofMeta\(data\.signupFee\.notes\)/,
+      /stripFeeProofMeta\(data\.signupFee\.notes\)/,
     );
     expect(src("src/server/portal-intake.ts")).toMatch(/signupFeeVerifyRequiresClaimed/);
   });

@@ -4,6 +4,7 @@
  * Production deployments should also wire an external cron to portalRunTaskAutomation.
  */
 import { runTaskAutomationSweep } from "@/server/task-automation";
+import { runLiveTaskAutomationSweep } from "@/server/task-automation-live";
 
 const INTERVAL_MS = 5 * 60 * 1000;
 
@@ -27,13 +28,20 @@ export function startTaskAutomationScheduler(): void {
   started = true;
 
   const tick = () => {
-    try {
-      runTaskAutomationSweep();
-      lastError = null;
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
-      console.error("[task-automation]", lastError);
-    }
+    void (async () => {
+      try {
+        const { getAdminEnvStatus, createAdminSupabase } = await import("@/server/supabase-admin");
+        if (getAdminEnvStatus().configured) {
+          await runLiveTaskAutomationSweep(createAdminSupabase());
+        } else {
+          runTaskAutomationSweep();
+        }
+        lastError = null;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
+        console.error("[task-automation]", lastError);
+      }
+    })();
   };
 
   // Initial sweep shortly after boot (avoid blocking cold start).

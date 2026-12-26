@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  appointmentRescheduleRequiresSlot,
   appointmentStatusUpdateDenied,
   canStaffTransitionAppointmentStatus,
   parseAppointmentStatusInput,
@@ -44,5 +45,10 @@ describe("appointment status rules (staff)", () => {
       "cancelled",
       "rescheduled",
     ]);
+  });
+
+  it("requires a new slot when rescheduling", () => {
+    expect(appointmentRescheduleRequiresSlot("rescheduled")).toBe(true);
+    expect(appointmentRescheduleRequiresSlot("confirmed")).toBe(false);
   });
 });

@@ -43,7 +43,7 @@ import { createServerSupabase } from "@/server/supabase";
 import type { Student, StudentDocument } from "@/types";
 import {
   EXPIRING_WITHIN_DAYS,
-  checklistForCountry,
+  resolveDocumentChecklist,
   type DocumentChecklistPayload,
   type DocumentInspectionPayload,
   type DocumentReviewAction,
@@ -422,19 +422,65 @@ export const portalGetDocumentChecklist = createServerFn({ method: "GET" })
       requireRoles(session, ["consultant", "admin", "super_admin"]);
       denyFrontDeskConsultantWorkflows(session, "document review");
       await requireModulePermission(session, "documents", 1, "document checklist");
+
+      const { usesSupabaseDataPlane } = await import("@/server/ao-data");
+      if (usesSupabaseDataPlane(session)) {
+        const { requireAoSupabaseClient, assertStudentVisibleDb, listDocsForStudents } =
+          await import("@/server/ao-data");
+        const client = requireAoSupabaseClient();
+        const studentId = data.studentId?.trim();
+        if (!studentId) throw new AuthError("Student id is required.", 400);
+        const student = await assertStudentVisibleDb(client, session, studentId);
+        const resolved = resolveDocumentChecklist(student.destination);
+        if (!resolved) {
+          return {
+            studentId: student.id,
+            studentName: student.name,
+            destination: student.destination,
+            items: [],
+            checklistKind: "none" as const,
+            checklistNote: "No destination is recorded for this student.",
+          };
+        }
+        const docs = await listDocsForStudents(client, [student.id]);
+        const items = resolved.items.map((category) => {
+          const existing = docs.find(
+            (d) =>
+              d.studentId === student.id && d.category.toLowerCase() === category.toLowerCase(),
+          );
+          return {
+            category,
+            documentId: existing?.id ?? null,
+            status: existing?.status ?? null,
+            awaitingUpload: Boolean(existing?.awaitingUpload),
+            onFile: Boolean(existing && !existing.awaitingUpload),
+          };
+        });
+        return {
+          studentId: student.id,
+          studentName: student.name,
+          destination: student.destination,
+          items,
+          checklistKind: resolved.kind,
+          checklistNote: resolved.note,
+        };
+      }
+
       assertStudentVisible(session, data.studentId);
       const student = visibleStudents(session).find((s) => s.id === data.studentId);
       if (!student) throw new AuthError("Student not found.", 404);
-      const template = checklistForCountry(student.destination);
-      if (!template) {
+      const resolved = resolveDocumentChecklist(student.destination);
+      if (!resolved) {
         return {
           studentId: student.id,
           studentName: student.name,
           destination: student.destination,
           items: [],
+          checklistKind: "none" as const,
+          checklistNote: "No destination is recorded for this student.",
         };
       }
-      const items = template.map((category) => {
+      const items = resolved.items.map((category) => {
         const existing = findByCategory(student.id, category);
         return {
           category,
@@ -449,6 +495,8 @@ export const portalGetDocumentChecklist = createServerFn({ method: "GET" })
         studentName: student.name,
         destination: student.destination,
         items,
+        checklistKind: resolved.kind,
+        checklistNote: resolved.note,
       };
     } catch (error) {
       toError(error);
@@ -474,9 +522,9 @@ export const portalRequestDocument = createServerFn({ method: "POST" })
         const student = await assertStudentVisibleDb(client, session, data.studentId);
 
         const category = data.category.trim();
-        const allowed = checklistForCountry(student.destination);
+        const allowed = resolveDocumentChecklist(student.destination)?.items ?? null;
         if (!allowed) {
-          throw new AuthError("No checklist is configured for this destination.", 400);
+          throw new AuthError("No checklist is available for this destination.", 400);
         }
         if (!category || !allowed.some((item) => item.toLowerCase() === category.toLowerCase())) {
           throw new AuthError("That document is not on this destination checklist.", 400);
@@ -517,9 +565,9 @@ export const portalRequestDocument = createServerFn({ method: "POST" })
       if (!student) throw new AuthError("Student not found.", 404);
 
       const category = data.category.trim();
-      const allowed = checklistForCountry(student.destination);
+      const allowed = resolveDocumentChecklist(student.destination)?.items ?? null;
       if (!allowed) {
-        throw new AuthError("No checklist is configured for this destination.", 400);
+        throw new AuthError("No checklist is available for this destination.", 400);
       }
       if (!category || !allowed.some((item) => item.toLowerCase() === category.toLowerCase())) {
         throw new AuthError("That document is not on this destination checklist.", 400);
@@ -724,6 +772,19 @@ export const portalReviewQueueDocument = createServerFn({ method: "POST" })
                 : `Your ${label} was rejected. Please contact your counsellor.`,
               linkPath: "/student/documents",
             });
+            try {
+              const { automateLiveDocumentRejectionFollowUp } =
+                await import("@/server/task-automation-live");
+              await automateLiveDocumentRejectionFollowUp(client, {
+                documentId: refreshedDoc.id,
+                studentId: student.id,
+                category: refreshedDoc.doc_type || label,
+                note,
+                createdBy: session.userId ?? null,
+              });
+            } catch {
+              /* follow-up task is best-effort after the review decision is stored */
+            }
           } else {
             await notifyLinkedStudent(client, student.id, {
               title: "Document correction requested",
@@ -1000,6 +1061,29 @@ export const portalUploadStudentDocument = createServerFn({ method: "POST" })
           fileSizeBytes: bytes.byteLength,
           uploadedBy: session.userId ?? null,
         });
+
+        const { documentExpiryInputDenied, parseDocumentExpiryDate } =
+          await import("@/lib/document-expiry-rules");
+        const expiryDenied = documentExpiryInputDenied(data.expiresOn);
+        if (expiryDenied) throw new AuthError(expiryDenied, 400);
+        const expiresOn = parseDocumentExpiryDate(data.expiresOn);
+        if (expiresOn) {
+          const { error: expiryErr } = await client
+            .from("student_documents")
+            .update({ expires_on: expiresOn })
+            .eq("id", targetId);
+          if (expiryErr) throw new Error(expiryErr.message);
+          try {
+            const { automateLiveDocumentExpiryTask } =
+              await import("@/server/task-automation-live");
+            const latest = await getStudentDocumentById(client, targetId);
+            if (latest) {
+              await automateLiveDocumentExpiryTask(client, latest, session.userId ?? null);
+            }
+          } catch {
+            /* expiry reminder is best-effort after the file is stored */
+          }
+        }
 
         const finalRow = await getStudentDocumentById(client, targetId);
         const { nextJourneyStageIfAdvanced } = await import("@/lib/journey-stage");

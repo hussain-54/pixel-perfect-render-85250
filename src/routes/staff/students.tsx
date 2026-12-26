@@ -131,6 +131,7 @@ function StudentsDirectory() {
     feeMethod: "",
     feeReference: "",
     feeClaimed: false,
+    proofFile: null as File | null,
   });
 
   useEffect(() => {
@@ -168,7 +169,7 @@ function StudentsDirectory() {
   });
 
   const registerM = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const amount = Number(form.feeAmount);
       const payload: Parameters<typeof intakeRegisterStudent>[0] = {
         fullName: form.fullName,
@@ -189,6 +190,27 @@ function StudentsDirectory() {
         };
         if (form.feeMethod.trim()) payload.signupFee.paymentMethod = form.feeMethod.trim();
         if (form.feeReference.trim()) payload.signupFee.referenceReceipt = form.feeReference.trim();
+        if (form.feeClaimed) {
+          if (!form.proofFile) {
+            throw new Error("Attach payment proof when marking the signup fee as claimed.");
+          }
+          const file = form.proofFile;
+          const contentBase64 = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Could not read the payment proof file."));
+            reader.onload = () => {
+              const result = String(reader.result ?? "");
+              const comma = result.indexOf(",");
+              resolve(comma >= 0 ? result.slice(comma + 1) : result);
+            };
+            reader.readAsDataURL(file);
+          });
+          payload.signupFee.proofFile = {
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            contentBase64,
+          };
+        }
       }
       return intakeRegisterStudent(payload);
     },
@@ -209,6 +231,7 @@ function StudentsDirectory() {
         feeMethod: "",
         feeReference: "",
         feeClaimed: false,
+        proofFile: null,
       });
       await queryClient.invalidateQueries({ queryKey: ["officer", "students-directory"] });
       await queryClient.invalidateQueries({ queryKey: ["officer", "dashboard"] });
@@ -598,6 +621,14 @@ function StudentsDirectory() {
               />
               Mark fee as claimed (still requires Accounts verification)
             </label>
+            {form.feeClaimed ? (
+              <Input
+                type="file"
+                aria-label="Payment proof"
+                accept="application/pdf,image/jpeg,image/png,image/webp"
+                onChange={(e) => setForm((f) => ({ ...f, proofFile: e.target.files?.[0] ?? null }))}
+              />
+            ) : null}
             {registerM.isError ? (
               <ErrorState body={portalErrorMessage(registerM.error, "Registration failed.")} />
             ) : null}

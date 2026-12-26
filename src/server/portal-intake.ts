@@ -126,51 +126,21 @@ export const portalIntakeRegisterStudent = createServerFn({ method: "POST" })
       const { usesSupabaseDataPlane, requireAoSupabaseClient, resolveConsultantDeskId } =
         await import("@/server/ao-data");
       if (!usesSupabaseDataPlane(session)) {
-        // Demo plane: persist into mock store (same shape as portalRegisterStudent).
-        const db = await import("@/data/mock");
-        const cid =
-          data.assignedConsultantId?.trim() ||
-          (session.role === "consultant" ? (session.consultantId ?? null) : null) ||
-          db.consultants.find((c) => c.status === "Active")?.id ||
-          null;
-        const nextNum = db.students.length + 1;
-        const row = {
-          id: `s${nextNum}-${Date.now().toString(36)}`,
-          caseId: `GR-${1100 + nextNum}`,
-          name,
-          email,
-          phone: data.phone.trim() || "-",
-          whatsapp: data.whatsapp?.trim() || data.phone.trim() || "-",
-          city: data.city?.trim() || "-",
-          dob: "-",
-          destination: data.destination.trim() || "-",
-          program: data.program.trim() || "-",
-          studyLevel: data.studyLevel?.trim() || "Master's",
-          stage: "profile_submitted" as const,
-          consultantId: cid ?? "pending",
-          lastActivity: new Date().toISOString().slice(0, 10),
-          qualification: "-",
-          institution: "-",
-          grade: "-",
-          englishTest: "-",
-          registeredBy: session.userId ?? "demo-fd",
-        };
-        db.students.push(row);
-        return {
-          ok: true as const,
-          student: {
-            id: row.id,
-            caseId: row.caseId,
-            name: row.name,
-            email: row.email,
-            consultantId: cid,
-            stage: row.stage,
-            portalActivated: true,
-            signupFeeStatus: "waived" as const,
-            assignmentStatus: cid ? ("assigned" as const) : ("pending" as const),
-            registeredBy: row.registeredBy,
-          },
-        };
+        throw new AuthError(
+          "Student registration requires the live data plane. Demo sessions cannot create intake records.",
+          400,
+        );
+      }
+
+      if (data.signupFee?.markClaimed) {
+        const { signupFeeClaimDenied } = await import("@/lib/signup-fee-claim-rules");
+        const denied = signupFeeClaimDenied({
+          markClaimed: true,
+          paymentMethod: data.signupFee.paymentMethod ?? null,
+          referenceReceipt: data.signupFee.referenceReceipt ?? null,
+          proofFile: data.signupFee.proofFile ?? null,
+        });
+        if (denied) throw new AuthError(denied, 400);
       }
 
       if (!session.userId) {
@@ -310,21 +280,92 @@ export const portalIntakeRegisterStudent = createServerFn({ method: "POST" })
       if (data.signupFee && data.signupFee.amount >= 0) {
         try {
           await requireSignupFeeRecordPermission(session);
-          const status = data.signupFee.markClaimed ? "claimed" : "unpaid";
-          const { stripFeeProofMeta } = await import("@/lib/signup-fee-voucher-pdf");
-          const { error: feeErr } = await client.from("signup_fee_payments").insert({
-            student_id: created.id,
-            amount: data.signupFee.amount,
-            currency: data.signupFee.currency?.trim() || "PKR",
-            payment_method: data.signupFee.paymentMethod?.trim() || null,
-            reference_receipt: data.signupFee.referenceReceipt?.trim() || null,
-            notes: stripFeeProofMeta(data.signupFee.notes).trim() || null,
-            status,
-            recorded_by: session.userId ?? null,
-          });
+          const claimed = Boolean(data.signupFee.markClaimed);
+          const status = claimed ? "claimed" : "unpaid";
+          const { appendFeeProofMeta, signupFeeProofStoragePath, stripFeeProofMeta } =
+            await import("@/lib/signup-fee-voucher-pdf");
+          const { validateDocumentUpload } = await import("@/lib/document-storage");
+          let notesOut = stripFeeProofMeta(data.signupFee.notes).trim() || null;
+          if (claimed && data.signupFee.proofFile) {
+            const raw = data.signupFee.proofFile.contentBase64?.replace(/\s/g, "") ?? "";
+            const bytes = Buffer.from(raw, "base64");
+            const checked = validateDocumentUpload({
+              mimeType: data.signupFee.proofFile.mimeType,
+              byteLength: bytes.byteLength,
+              fileName: data.signupFee.proofFile.fileName,
+            });
+            if (!checked.ok) throw new AuthError(checked.error, 400);
+            const storagePath = signupFeeProofStoragePath(created.id, created.id, checked.fileName);
+            const { STUDENT_DOCUMENTS_BUCKET } = await import("@/lib/document-storage");
+            const { createAdminSupabase } = await import("@/server/supabase-admin");
+            const admin = createAdminSupabase();
+            const { error: upErr } = await admin.storage
+              .from(STUDENT_DOCUMENTS_BUCKET)
+              .upload(storagePath, bytes, {
+                contentType: data.signupFee.proofFile.mimeType,
+                upsert: true,
+              });
+            if (upErr) throw new Error(upErr.message);
+            notesOut = appendFeeProofMeta(notesOut, {
+              path: storagePath,
+              fileName: checked.fileName,
+              mimeType: data.signupFee.proofFile.mimeType,
+              byteLength: bytes.byteLength,
+              uploadedAt: new Date().toISOString(),
+            });
+          }
+          const { data: feeRow, error: feeErr } = await client
+            .from("signup_fee_payments")
+            .insert({
+              student_id: created.id,
+              amount: data.signupFee.amount,
+              currency: data.signupFee.currency?.trim() || "PKR",
+              payment_method: data.signupFee.paymentMethod?.trim() || null,
+              reference_receipt: data.signupFee.referenceReceipt?.trim() || null,
+              notes: notesOut,
+              status,
+              recorded_by: session.userId ?? null,
+            })
+            .select("id")
+            .single();
           if (feeErr) throw new Error(feeErr.message);
+          if (claimed && feeRow?.id && data.signupFee.proofFile) {
+            try {
+              const { parseFeeProofMeta } = await import("@/lib/signup-fee-voucher-pdf");
+              const proof = parseFeeProofMeta(notesOut);
+              if (proof) {
+                const nextPath = signupFeeProofStoragePath(created.id, feeRow.id, proof.fileName);
+                if (nextPath !== proof.path) {
+                  const { STUDENT_DOCUMENTS_BUCKET } = await import("@/lib/document-storage");
+                  const { createAdminSupabase } = await import("@/server/supabase-admin");
+                  const admin = createAdminSupabase();
+                  await admin.storage.from(STUDENT_DOCUMENTS_BUCKET).move(proof.path, nextPath);
+                  const patched = appendFeeProofMeta(stripFeeProofMeta(notesOut), {
+                    ...proof,
+                    path: nextPath,
+                  });
+                  await client
+                    .from("signup_fee_payments")
+                    .update({ notes: patched })
+                    .eq("id", feeRow.id);
+                }
+              }
+            } catch {
+              /* keep provisional path */
+            }
+          }
           feeStatus = status;
         } catch (feeError) {
+          if (data.signupFee.markClaimed) {
+            throw feeError instanceof AuthError
+              ? feeError
+              : new AuthError(
+                  feeError instanceof Error
+                    ? feeError.message
+                    : "Signup fee claim could not be saved with payment proof.",
+                  400,
+                );
+          }
           feeWarning =
             feeError instanceof Error
               ? feeError.message
@@ -460,6 +501,17 @@ export const portalRecordSignupFee = createServerFn({ method: "POST" })
             400,
           );
         }
+        const { parseFeeProofMeta } = await import("@/lib/signup-fee-voucher-pdf");
+        const { signupFeeClaimDenied } = await import("@/lib/signup-fee-claim-rules");
+        const prior = existing ? parseFeeProofMeta(existing.notes) : null;
+        const denied = signupFeeClaimDenied({
+          markClaimed: true,
+          paymentMethod: method,
+          referenceReceipt: reference,
+          proofFile: data.proofFile ?? null,
+          hasStoredProof: Boolean(prior),
+        });
+        if (denied) throw new AuthError(denied, 400);
         // Claimed amount must match the issued voucher — no silent overwrite.
         if (
           existing &&

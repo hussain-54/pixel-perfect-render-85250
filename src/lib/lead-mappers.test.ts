@@ -124,6 +124,11 @@ describe("lead mappers (consultation_requests → Lead)", () => {
       filterLeadsForDeskScope(rows, { isAdmin: false, deskId: "desk-1" }).map((r) => r.id),
     ).toEqual(["a"]);
     expect(filterLeadsForDeskScope(rows, { isAdmin: false, deskId: null })).toEqual([]);
+    expect(
+      filterLeadsForDeskScope(rows, { isAdmin: false, isDigitalManager: true, deskId: null }).map(
+        (r) => r.id,
+      ),
+    ).toEqual(["a", "b", "c"]);
   });
 
   it("authorizes assignment for admin/manager only; status for desk owner", () => {

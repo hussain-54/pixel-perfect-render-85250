@@ -141,6 +141,7 @@ type FormState = {
   feeReceipt: string;
   feeNotes: string;
   markClaimed: boolean;
+  proofFile: File | null;
 };
 
 const emptyForm: FormState = {
@@ -169,6 +170,7 @@ const emptyForm: FormState = {
   feeReceipt: "",
   feeNotes: "",
   markClaimed: true,
+  proofFile: null,
 };
 
 const SECTION_ANCHORS: Record<RegisterChecklistSectionId, string> = {
@@ -282,7 +284,7 @@ function FrontDeskRegisterPage() {
   );
 
   const registerM = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const cityR = resolveCatalogOrOther(form.city, form.cityOther);
       if (!cityR.ok && form.city) throw new Error(cityR.error);
       const destR = resolveCatalogOrOther(form.destination, form.destinationOther);
@@ -341,6 +343,24 @@ function FrontDeskRegisterPage() {
         if (form.feeMethod.trim()) payload.signupFee.paymentMethod = form.feeMethod.trim();
         if (form.feeReceipt.trim()) payload.signupFee.referenceReceipt = form.feeReceipt.trim();
         if (form.feeNotes.trim()) payload.signupFee.notes = form.feeNotes.trim();
+        if (form.markClaimed && form.proofFile) {
+          const file = form.proofFile;
+          const contentBase64 = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Could not read the payment proof file."));
+            reader.onload = () => {
+              const result = String(reader.result ?? "");
+              const comma = result.indexOf(",");
+              resolve(comma >= 0 ? result.slice(comma + 1) : result);
+            };
+            reader.readAsDataURL(file);
+          });
+          payload.signupFee.proofFile = {
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            contentBase64,
+          };
+        }
       }
       return intakeRegisterStudent(payload);
     },
@@ -390,6 +410,22 @@ function FrontDeskRegisterPage() {
           "signup_fee",
         );
         return;
+      }
+      if (form.markClaimed) {
+        if (!form.feeMethod.trim() || !form.feeReceipt.trim()) {
+          failValidation(
+            "Payment method and receipt reference are required when marking the fee as claimed.",
+            "signup_fee",
+          );
+          return;
+        }
+        if (!form.proofFile) {
+          failValidation(
+            "Attach payment proof when marking the signup fee as claimed. Claimed is not verified.",
+            "signup_fee",
+          );
+          return;
+        }
       }
     }
 
@@ -989,6 +1025,25 @@ function FrontDeskRegisterPage() {
                 />
                 <Label htmlFor="markClaimed">Mark as claimed (not verified)</Label>
               </div>
+              {form.markClaimed ? (
+                <div className="sm:col-span-2">
+                  <Label htmlFor="feeProof">Payment proof (required to claim)</Label>
+                  <Input
+                    id="feeProof"
+                    type="file"
+                    className="mt-1 h-11"
+                    accept="application/pdf,image/jpeg,image/png,image/webp"
+                    disabled={submitting}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, proofFile: e.target.files?.[0] ?? null }))
+                    }
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Proof is stored privately for Finance review. Registration never marks the fee
+                    verified.
+                  </p>
+                </div>
+              ) : null}
               <div className="sm:col-span-2">
                 <Label htmlFor="feeNotes">Fee notes</Label>
                 <Input

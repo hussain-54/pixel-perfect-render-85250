@@ -648,7 +648,10 @@ export async function getAppointmentById(
 export async function updateAppointmentStatus(
   client: TypedSupabase,
   id: string,
-  patch: Pick<TablesUpdate<"appointments">, "status" | "consultant_id">,
+  patch: Pick<
+    TablesUpdate<"appointments">,
+    "status" | "consultant_id" | "scheduled_at" | "duration_minutes"
+  >,
 ): Promise<AppointmentRow | null> {
   const { data, error } = await client
     .from("appointments")

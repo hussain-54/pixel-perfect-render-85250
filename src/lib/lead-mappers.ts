@@ -84,6 +84,7 @@ export function canUpdateConsultationLeadStatus(input: {
   assignedConsultantId: string | null;
 }): boolean {
   if (rolesAtLeastAdmin(input.appRole) || input.businessRole === "manager") return true;
+  if (input.businessRole === "digital_manager") return true;
   if (!input.deskId || !input.assignedConsultantId) return false;
   return input.deskId === input.assignedConsultantId;
 }
@@ -121,13 +122,26 @@ export function mapConsultationRequestToLead(row: ConsultationRequestRow): Lead 
 
 /**
  * Desk consultants only see assigned enquiries.
- * Admin / Manager see all (including unassigned) so they can assign.
+ * Admin / Manager / Digital Manager see all (including unassigned).
+ * Digital Manager owns the marketing lead pipeline and does not receive student CRM edit rights.
  */
 export function filterLeadsForDeskScope<T extends { assigned_consultant_id: string | null }>(
   rows: T[],
-  input: { isAdmin: boolean; isManager?: boolean; deskId: string | null },
+  input: {
+    isAdmin: boolean;
+    isManager?: boolean;
+    isDigitalManager?: boolean;
+    deskId: string | null;
+  },
 ): T[] {
-  if (input.isAdmin || input.isManager) return rows;
+  if (input.isAdmin || input.isManager || input.isDigitalManager) return rows;
   if (!input.deskId) return [];
   return rows.filter((r) => r.assigned_consultant_id === input.deskId);
 }
+
+/** Lead list is a digital-marketing desk action. Students View is not required. */
+export const LEADS_VIEW_MODULE = "digital_marketing" as const;
+export const LEADS_VIEW_MINIMUM = 1 as const;
+/** Lead status updates require digital-marketing Edit. Do not grant students Edit for this. */
+export const LEADS_STATUS_MODULE = "digital_marketing" as const;
+export const LEADS_STATUS_MINIMUM = 2 as const;

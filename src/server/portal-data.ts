@@ -311,29 +311,101 @@ export const portalGetConsultants = createServerFn({ method: "GET" }).handler(as
       const { listConsultants } = await import("@/services/db");
       const { countStudentsByConsultantId, mapConsultantDeskRow } =
         await import("@/lib/consultant-mappers");
+      const { countByConsultantId, isSubmittedApplication } =
+        await import("@/lib/leaderboard-rules");
       const client = requireAoSupabaseClient();
       const desks = await listConsultants(client);
       if (!desks.length) return [];
 
       const ids = desks.map((d) => d.id);
-      const [{ data: profiles, error: profileErr }, { data: studentRows, error: studentErr }] =
-        await Promise.all([
-          client.from("profiles").select("id,full_name,email").in("id", ids),
-          client
-            .from("students")
-            .select("assigned_consultant_id")
-            .is("archived_at", null)
-            .in("assigned_consultant_id", ids),
-        ]);
+      const [
+        { data: profiles, error: profileErr },
+        { data: studentRows, error: studentErr },
+        appointmentsRes,
+        applicationsRes,
+        offersRes,
+        visasRes,
+        completedRes,
+      ] = await Promise.all([
+        client.from("profiles").select("id,full_name,email").in("id", ids),
+        client
+          .from("students")
+          .select("assigned_consultant_id")
+          .is("archived_at", null)
+          .in("assigned_consultant_id", ids),
+        client
+          .from("appointments")
+          .select("consultant_id")
+          .eq("status", "completed")
+          .in("consultant_id", ids),
+        client
+          .from("applications")
+          .select("owned_by_consultant_id,stage,submitted_at")
+          .in("owned_by_consultant_id", ids),
+        client.from("offers").select("student_id"),
+        client.from("visa_milestones").select("student_id"),
+        client
+          .from("students")
+          .select("assigned_consultant_id")
+          .is("archived_at", null)
+          .eq("journey_stage", "completed")
+          .in("assigned_consultant_id", ids),
+      ]);
       if (profileErr) throw new Error(profileErr.message);
       if (studentErr) throw new Error(studentErr.message);
 
       const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
       const studentCounts = countStudentsByConsultantId(studentRows ?? []);
+      const appointmentsCompleted = appointmentsRes.error
+        ? null
+        : countByConsultantId((appointmentsRes.data ?? []).map((r) => r.consultant_id));
+      const applicationsSubmitted = applicationsRes.error
+        ? null
+        : countByConsultantId(
+            (applicationsRes.data ?? [])
+              .filter((r) =>
+                isSubmittedApplication({ stage: r.stage, submittedAt: r.submitted_at }),
+              )
+              .map((r) => r.owned_by_consultant_id),
+          );
+      const studentConsultant = new Map<string, string>();
+      const { data: assignedStudents, error: assignedErr } = await client
+        .from("students")
+        .select("id,assigned_consultant_id")
+        .in("assigned_consultant_id", ids);
+      const attributionReady = !assignedErr;
+      for (const row of assignedStudents ?? []) {
+        if (row.assigned_consultant_id) studentConsultant.set(row.id, row.assigned_consultant_id);
+      }
+      const offers =
+        offersRes.error || !attributionReady
+          ? null
+          : countByConsultantId(
+              (offersRes.data ?? []).map((r) => studentConsultant.get(r.student_id) ?? null),
+            );
+      const visaCases =
+        visasRes.error || !attributionReady
+          ? null
+          : countByConsultantId(
+              (visasRes.data ?? []).map((r) => studentConsultant.get(r.student_id) ?? null),
+            );
+      const completedCases = completedRes.error
+        ? null
+        : countByConsultantId((completedRes.data ?? []).map((r) => r.assigned_consultant_id));
+
       return desks.map((desk) =>
         mapConsultantDeskRow(desk, {
           profile: profileById.get(desk.id) ?? null,
           studentCount: studentCounts.get(desk.id) ?? 0,
+          metrics: {
+            appointmentsCompleted:
+              appointmentsCompleted?.get(desk.id) ?? (appointmentsCompleted ? 0 : null),
+            applicationsSubmitted:
+              applicationsSubmitted?.get(desk.id) ?? (applicationsSubmitted ? 0 : null),
+            offers: offers?.get(desk.id) ?? (offers ? 0 : null),
+            visaCases: visaCases?.get(desk.id) ?? (visaCases ? 0 : null),
+            completedCases: completedCases?.get(desk.id) ?? (completedCases ? 0 : null),
+          },
         }),
       );
     }
@@ -616,7 +688,9 @@ export const portalRequestAppointment = createServerFn({ method: "POST" })
  * Loads appointment by id, then assertStudentVisibleDb — never trusts client studentId.
  */
 export const portalUpdateAppointmentStatus = createServerFn({ method: "POST" })
-  .validator((data: { appointmentId: string; status: string }) => data)
+  .validator(
+    (data: { appointmentId: string; status: string; date?: string; time?: string }) => data,
+  )
   .handler(async ({ data }) => {
     try {
       const session = await requireTrustedSession();
@@ -668,7 +742,12 @@ export const portalUpdateAppointmentStatus = createServerFn({ method: "POST" })
       });
       if (denied) throw new AuthError(denied, 400);
 
-      const patch: { status: typeof nextStatus; consultant_id?: string } = {
+      const patch: {
+        status: typeof nextStatus;
+        consultant_id?: string;
+        scheduled_at?: string;
+        duration_minutes?: number;
+      } = {
         status: nextStatus,
       };
       // Claim desk when confirming an unassigned request.
@@ -677,8 +756,50 @@ export const portalUpdateAppointmentStatus = createServerFn({ method: "POST" })
         if (deskId) patch.consultant_id = deskId;
       }
 
+      if (nextStatus === "rescheduled") {
+        const { buildStaffAppointmentReschedule, appointmentRescheduleConflicts } =
+          await import("@/lib/appointment-reschedule-rules");
+        const built = buildStaffAppointmentReschedule(
+          { date: data.date ?? null, time: data.time ?? null },
+          Date.now(),
+          existing.duration_minutes,
+        );
+        if (!built.ok) throw new AuthError(built.error, 400);
+        const { listAppointments } = await import("@/services/db");
+        const siblings = await listAppointments(client, existing.student_id);
+        if (appointmentRescheduleConflicts(appointmentId, built.slot, siblings)) {
+          throw new AuthError(
+            "That slot overlaps another open appointment for this student. Choose another time.",
+            409,
+          );
+        }
+        patch.scheduled_at = built.slot.scheduled_at;
+        patch.duration_minutes = built.slot.duration_minutes;
+      }
+
       const row = await updateAppointmentStatus(client, appointmentId, patch);
       if (!row) throw new AuthError("Appointment not found.", 404);
+      if (nextStatus === "rescheduled" && row.scheduled_at !== patch.scheduled_at) {
+        throw new AuthError("Appointment slot could not be saved.", 500);
+      }
+
+      try {
+        const { writeAudit } = await import("@/services/db");
+        await writeAudit(client, {
+          action: nextStatus === "rescheduled" ? "appointment.rescheduled" : "appointment.status",
+          entity_type: "appointments",
+          entity_id: row.id,
+          student_id: row.student_id,
+          metadata: {
+            fromStatus: existing.status,
+            toStatus: nextStatus,
+            previousScheduledAt: existing.scheduled_at,
+            scheduledAt: row.scheduled_at,
+          },
+        });
+      } catch {
+        /* status write already succeeded */
+      }
 
       const { data: studentRow, error: studentErr } = await client
         .from("students")
@@ -722,6 +843,7 @@ export const portalGetDocuments = createServerFn({ method: "GET" })
           assertStudentVisibleDb,
           listVisibleStudentsDb,
           listDocsForStudents,
+          enrichDocumentsWithVersions,
         } = await import("@/server/ao-data");
         const { resolveCrmListStudentIds } = await import("@/lib/student-crm-scope");
         const client = requireAoSupabaseClient();
@@ -752,9 +874,19 @@ export const portalGetDocuments = createServerFn({ method: "GET" })
         });
         if (!scope.ok) throw new AuthError(scope.error, scope.status);
         // JWT + RLS can_access_student on student_documents — never service role / fixtures.
-        const docs = await listDocsForStudents(client, scope.studentIds);
-        const studentIds = [...new Set(docs.map((d) => d.studentId))];
-        if (!studentIds.length) return docs;
+        const docs = await enrichDocumentsWithVersions(
+          client,
+          await listDocsForStudents(client, scope.studentIds),
+        );
+        const studentSafe =
+          session.role === "student"
+            ? docs.map((doc) => {
+                const { storagePath: _p, storageBucket: _b, ...rest } = doc;
+                return rest;
+              })
+            : docs;
+        const studentIds = [...new Set(studentSafe.map((d) => d.studentId))];
+        if (!studentIds.length) return studentSafe;
         const { data: nameRows, error: nameErr } = await client
           .from("students")
           .select("id,full_name")
@@ -762,7 +894,7 @@ export const portalGetDocuments = createServerFn({ method: "GET" })
         if (nameErr) throw new Error(nameErr.message);
         const { attachStudentNames, studentNameByIdFromRows } =
           await import("@/lib/crm-display-names");
-        return attachStudentNames(docs, studentNameByIdFromRows(nameRows ?? []));
+        return attachStudentNames(studentSafe, studentNameByIdFromRows(nameRows ?? []));
       }
 
       if (!isMockCrmAllowed(session.source)) {
@@ -870,7 +1002,7 @@ export const portalGetLeads = createServerFn({ method: "GET" }).handler(async ()
     const session = await requireTrustedSession();
     requireRoles(session, ["consultant", "admin", "super_admin"]);
     denyFrontDeskConsultantWorkflows(session, "leads");
-    await requireModulePermission(session, "students", 1, "leads");
+    await requireModulePermission(session, "digital_marketing", 1, "leads");
 
     const { usesSupabaseDataPlane } = await import("@/server/ao-data");
     if (usesSupabaseDataPlane(session)) {
@@ -884,9 +1016,28 @@ export const portalGetLeads = createServerFn({ method: "GET" }).handler(async ()
       const isAdmin = rolesAtLeastAdmin(session.role);
       const businessRole = businessRoleFromSession(session);
       const isManager = businessRole === "manager";
-      const deskId = isAdmin || isManager ? null : await resolveConsultantDeskId(client, session);
-      const scoped = filterLeadsForDeskScope(rows, { isAdmin, isManager, deskId });
-      return scoped.map(mapConsultationRequestToLead);
+      const isDigitalManager = businessRole === "digital_manager";
+      const deskId =
+        isAdmin || isManager || isDigitalManager
+          ? null
+          : await resolveConsultantDeskId(client, session);
+      const scoped = filterLeadsForDeskScope(rows, {
+        isAdmin,
+        isManager,
+        isDigitalManager,
+        deskId,
+      });
+      const leads = scoped.map(mapConsultationRequestToLead);
+      const consultantIds = [
+        ...new Set(leads.map((l) => l.consultantId).filter((id): id is string => Boolean(id))),
+      ];
+      if (!consultantIds.length) return leads;
+      const { namesForIds } = await import("@/server/ao-data");
+      const names = await namesForIds(client, consultantIds);
+      return leads.map((lead) => ({
+        ...lead,
+        consultantName: lead.consultantId ? (names.get(lead.consultantId) ?? null) : null,
+      }));
     }
 
     // Demo plane only — live/supabase never reaches fixtures.
@@ -1012,7 +1163,7 @@ export const portalUpdateLeadStatus = createServerFn({ method: "POST" })
       const session = await requireTrustedSession();
       requireRoles(session, ["consultant", "admin", "super_admin"]);
       denyFrontDeskConsultantWorkflows(session, "lead status");
-      await requireModulePermission(session, "students", 2, "lead status updates");
+      await requireModulePermission(session, "digital_marketing", 2, "lead status updates");
 
       const leadId = data.leadId?.trim();
       if (!leadId) throw new AuthError("Lead id is required.", 400);
@@ -1040,7 +1191,7 @@ export const portalUpdateLeadStatus = createServerFn({ method: "POST" })
       const businessRole = businessRoleFromSession(session);
       const isAdmin = rolesAtLeastAdmin(session.role);
       const deskId =
-        isAdmin || businessRole === "manager"
+        isAdmin || businessRole === "manager" || businessRole === "digital_manager"
           ? null
           : await resolveConsultantDeskId(client, session);
       if (

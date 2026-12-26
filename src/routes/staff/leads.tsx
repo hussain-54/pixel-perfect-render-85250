@@ -15,7 +15,9 @@ import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useData } from "@/lib/useData";
 import { LEAD_STATUSES } from "@/lib/lead-mappers";
+import { canEditModuleInMatrix } from "@/lib/business-permissions";
 import { enforceSpecialtyStaffModuleBeforeLoad } from "@/lib/staff-specialty-before-load";
+import { readStaffAuthContext } from "@/lib/staff-route-context";
 import { getLeads, updateLeadStatus } from "@/services";
 
 export const Route = createFileRoute("/staff/leads")({
@@ -25,6 +27,12 @@ export const Route = createFileRoute("/staff/leads")({
 
 function StaffLeads() {
   // Desk scoping is enforced server-side via the trusted session consultant id.
+  const ctx = Route.useRouteContext();
+  const { appRole, businessRole, matrix } = readStaffAuthContext(ctx);
+  const canUpdateStatus =
+    appRole === "admin" ||
+    appRole === "super_admin" ||
+    (matrix != null && canEditModuleInMatrix(matrix, businessRole, "digital_marketing"));
   const queryClient = useQueryClient();
   const leadsQ = useData(["leads"], getLeads);
   const rows = leadsQ.data ?? [];
@@ -99,10 +107,11 @@ function StaffLeads() {
                     <StatusBadge status={l.status} />
                     <select
                       className="field-control bg-background text-xs"
-                      disabled={statusM.isPending && busyId === l.id}
+                      disabled={!canUpdateStatus || (statusM.isPending && busyId === l.id)}
                       value={l.status}
                       aria-label={`Status for ${l.name}`}
                       onChange={(e) => {
+                        if (!canUpdateStatus) return;
                         setBusyId(l.id);
                         setErr(null);
                         statusM.mutate({ leadId: l.id, status: e.target.value });

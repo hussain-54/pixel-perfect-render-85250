@@ -5,6 +5,13 @@
   SignupFeeStatusDb,
 } from "@/types/database";
 
+export type SignupFeeProofFileInput = {
+  fileName: string;
+  mimeType: string;
+  /** Raw file bytes as base64 (no data: URL prefix). */
+  contentBase64: string;
+};
+
 export type IntakeRegisterInput = {
   fullName: string;
   email: string;
@@ -26,14 +33,8 @@ export type IntakeRegisterInput = {
     referenceReceipt?: string;
     notes?: string;
     markClaimed?: boolean;
+    proofFile?: SignupFeeProofFileInput;
   };
-};
-
-export type SignupFeeProofFileInput = {
-  fileName: string;
-  mimeType: string;
-  /** Raw file bytes as base64 (no data: URL prefix). */
-  contentBase64: string;
 };
 
 export type SignupFeeRecordInput = {

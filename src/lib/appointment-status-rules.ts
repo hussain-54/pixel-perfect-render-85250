@@ -33,6 +33,10 @@ const STAFF_TRANSITIONS: Record<AppointmentStatusDbValue, readonly AppointmentSt
   no_show: [],
 };
 
+export function appointmentRescheduleRequiresSlot(status: string | null | undefined): boolean {
+  return parseAppointmentStatusInput(status) === "rescheduled";
+}
+
 export function parseAppointmentStatusInput(
   value: string | null | undefined,
 ): AppointmentStatusDbValue | null {
