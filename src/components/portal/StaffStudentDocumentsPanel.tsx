@@ -14,7 +14,9 @@ import {
   validateDocumentUpload,
 } from "@/lib/document-storage";
 import { uploadStudentDocument } from "@/services";
+import { presentDocumentExpiry } from "@/lib/document-expiry-rules";
 import type { StudentDocument } from "@/types";
+import { Progress } from "@/components/ui/progress";
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -45,6 +47,7 @@ export function StaffStudentDocumentsPanel({
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [expiresOn, setExpiresOn] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
 
   const uploadM = useMutation({
     mutationFn: async (file: File) => {
@@ -56,25 +59,34 @@ export function StaffStudentDocumentsPanel({
         fileName: file.name,
       });
       if (!validated.ok) throw new Error(validated.error);
+      setProgress(15);
       const contentBase64 = await fileToBase64(file);
-      return uploadStudentDocument({
+      setProgress(70);
+      const result = await uploadStudentDocument({
         studentId,
         documentId: doc.id,
         category: doc.category,
-        fileName: file.name,
+        fileName: validated.fileName,
         mimeType: file.type || "application/octet-stream",
         contentBase64,
+        idempotencyKey: `staff-upload-${doc.id}-${file.name}-${file.size}-${file.lastModified}`,
         ...(expiresOn.trim() ? { expiresOn: expiresOn.trim() } : {}),
       });
+      setProgress(100);
+      return result;
     },
     onSuccess: async () => {
       setUploadError(null);
       setExpiresOn("");
+      setTimeout(() => setProgress(0), 600);
       await queryClient.invalidateQueries({ queryKey: ["officer", "student-profile", studentId] });
       await queryClient.invalidateQueries({ queryKey: ["officer", "documents-queue"] });
       await queryClient.invalidateQueries({ queryKey: ["documents"] });
     },
-    onError: (err) => setUploadError(portalErrorMessage(err, "Upload failed.")),
+    onError: (err) => {
+      setProgress(0);
+      setUploadError(portalErrorMessage(err, "Upload failed. You can retry the same file."));
+    },
   });
 
   return (
@@ -109,9 +121,18 @@ export function StaffStudentDocumentsPanel({
             />
           </label>
           <p className="self-end text-xs text-muted-foreground">
-            Staff uploads stay private. Max {Math.floor(DOCUMENT_UPLOAD_MAX_BYTES / (1024 * 1024))}{" "}
-            MB. Review still happens in the documents queue.
+            Allowed: PDF, JPEG, PNG, WebP, DOC, DOCX. Max{" "}
+            {Math.floor(DOCUMENT_UPLOAD_MAX_BYTES / (1024 * 1024))} MB. Staff uploads stay private.
+            Review still happens in the documents queue.
           </p>
+        </div>
+      ) : null}
+      {uploadM.isPending || progress > 0 ? (
+        <div className="mb-3 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Uploading to private storage
+          </p>
+          <Progress value={progress} />
         </div>
       ) : null}
       {uploadError ? <ErrorState body={uploadError} /> : null}
@@ -127,20 +148,32 @@ export function StaffStudentDocumentsPanel({
               <th>Document</th>
               <th>Category</th>
               <th>Uploaded</th>
+              <th>Expiry</th>
               <th>Status</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {documents.map((d) => {
-              const hasFile = Boolean(d.storagePath) || (d.version ?? 0) > 0;
+              const hasFile = (d.version ?? 0) > 0 || Boolean(d.currentVersionId);
+              const expiry = presentDocumentExpiry(d.expiresOn);
               return (
                 <tr key={d.id}>
                   <td className="font-medium text-navy">{d.name}</td>
                   <td>{d.category}</td>
                   <td>{fmtDate(d.uploaded)}</td>
                   <td>
-                    <StatusBadge status={d.status} />
+                    {expiry.date ? (
+                      <div className="space-y-1">
+                        <p>{fmtDate(expiry.date)}</p>
+                        <StatusBadge status={expiry.label} />
+                      </div>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td>
+                    <StatusBadge status={d.awaitingUpload ? "Requested" : d.status} />
                   </td>
                   <td>
                     <div className="flex flex-wrap gap-1.5">

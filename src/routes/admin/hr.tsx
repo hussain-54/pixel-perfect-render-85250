@@ -17,6 +17,7 @@ import {
 import { fmtDate } from "@/lib/fmt-date";
 import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
+import { formatStatusLabel } from "@/lib/status-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -387,9 +388,9 @@ export function HrModulePage() {
                 setEmpForm((f) => ({ ...f, status: e.target.value as HrEmploymentStatus }))
               }
             >
-              <option value="active">active</option>
-              <option value="on_leave">on_leave</option>
-              <option value="terminated">terminated</option>
+              <option value="active">Active</option>
+              <option value="on_leave">On leave</option>
+              <option value="terminated">Terminated</option>
             </select>
             <Input
               type="date"
@@ -476,11 +477,11 @@ export function HrModulePage() {
                 setAttForm((f) => ({ ...f, status: e.target.value as HrAttendanceStatus }))
               }
             >
-              <option value="present">present</option>
-              <option value="absent">absent</option>
-              <option value="late">late</option>
-              <option value="leave">leave</option>
-              <option value="holiday">holiday</option>
+              <option value="present">Present</option>
+              <option value="absent">Absent</option>
+              <option value="late">Late</option>
+              <option value="leave">Leave</option>
+              <option value="holiday">Holiday</option>
             </select>
             <Input
               placeholder="Notes (optional)"
@@ -513,7 +514,7 @@ export function HrModulePage() {
                 Selected {fmtDate(selectedAttendance.workDate)} ·{" "}
                 {employees.find((e) => e.id === selectedAttendance.employeeId)?.fullName ??
                   "Employee"}{" "}
-                · current {selectedAttendance.status}
+                · current {formatStatusLabel(selectedAttendance.status)}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">
@@ -528,11 +529,11 @@ export function HrModulePage() {
                 setCorrForm((f) => ({ ...f, status: e.target.value as HrAttendanceStatus }))
               }
             >
-              <option value="present">present</option>
-              <option value="absent">absent</option>
-              <option value="late">late</option>
-              <option value="leave">leave</option>
-              <option value="holiday">holiday</option>
+              <option value="present">Present</option>
+              <option value="absent">Absent</option>
+              <option value="late">Late</option>
+              <option value="leave">Leave</option>
+              <option value="holiday">Holiday</option>
             </select>
             <Input
               placeholder="Reason (required)"
@@ -588,10 +589,10 @@ export function HrModulePage() {
                 }))
               }
             >
-              <option value="annual">annual</option>
-              <option value="sick">sick</option>
-              <option value="unpaid">unpaid</option>
-              <option value="other">other</option>
+              <option value="annual">Annual</option>
+              <option value="sick">Sick</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="other">Other</option>
             </select>
             <Input
               type="date"
@@ -667,7 +668,7 @@ export function HrModulePage() {
                       {emp?.fullName ?? l.employeeId.slice(0, 8)}
                       <div className="text-xs text-muted-foreground md:hidden">{l.reason}</div>
                     </td>
-                    <td>{l.leaveType}</td>
+                    <td>{formatStatusLabel(l.leaveType)}</td>
                     <td>
                       {fmtDate(l.startDate)} → {fmtDate(l.endDate)}
                     </td>
@@ -737,10 +738,10 @@ export function HrModulePage() {
             onChange={(e) => setLeaveHistoryStatus(e.target.value)}
           >
             <option value="">All statuses</option>
-            <option value="pending">pending</option>
-            <option value="approved">approved</option>
-            <option value="rejected">rejected</option>
-            <option value="cancelled">cancelled</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="cancelled">Cancelled</option>
           </select>
           <Input type="date" value={leaveFrom} onChange={(e) => setLeaveFrom(e.target.value)} />
           <Input type="date" value={leaveTo} onChange={(e) => setLeaveTo(e.target.value)} />
@@ -776,7 +777,7 @@ export function HrModulePage() {
                     <td className="font-medium text-navy">
                       {emp?.fullName ?? l.employeeId.slice(0, 8)}
                     </td>
-                    <td>{l.leaveType}</td>
+                    <td>{formatStatusLabel(l.leaveType)}</td>
                     <td>
                       {fmtDate(l.startDate)} → {fmtDate(l.endDate)}
                     </td>
@@ -819,9 +820,9 @@ export function HrModulePage() {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="">All statuses</option>
-            <option value="active">active</option>
-            <option value="on_leave">on_leave</option>
-            <option value="terminated">terminated</option>
+            <option value="active">Active</option>
+            <option value="on_leave">On leave</option>
+            <option value="terminated">Terminated</option>
           </select>
         </FilterToolbar>
         {!filteredEmployees.length ? (

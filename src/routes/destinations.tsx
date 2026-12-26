@@ -7,6 +7,10 @@ import { destinations } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 import { usePublishedCms } from "@/hooks/use-published-cms";
 import { innerPageHeroCopy } from "@/lib/cms-inner-pages";
+import {
+  CmsContentSourceNote,
+  PublishedInnerPageSeo,
+} from "@/components/site/PublishedInnerPageSeo";
 
 export const Route = createFileRoute("/destinations")({
   head: () =>
@@ -28,6 +32,12 @@ function Page() {
   });
   return (
     <SiteLayout>
+      <PublishedInnerPageSeo
+        page={cms.innerPages.destinations}
+        fallbackTitle="Study Destinations — Global Roots Consultants"
+        fallbackDescription="Explore study destinations across Europe, North America, Asia and beyond with Global Roots Consultants."
+      />
+      <CmsContentSourceNote published={Boolean(cms.innerPages.destinations)} />
       <PageHero eyebrow={hero.eyebrow} title={hero.title} body={hero.body} />
       <Stagger
         className="container-page section-y space-y-10 md:space-y-12"

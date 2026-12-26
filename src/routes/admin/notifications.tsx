@@ -43,7 +43,10 @@ function AdminNotifications() {
 
   return (
     <PortalPage>
-      <PageHeader title="Notifications" subtitle="Alerts for your admin account." />
+      <PageHeader
+        title="Notifications"
+        subtitle="In-app alerts for your admin account. Email and push delivery are not connected from this inbox."
+      />
       {msg ? (
         <p className="mb-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
           {msg}

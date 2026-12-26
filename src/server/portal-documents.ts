@@ -200,7 +200,8 @@ function toRow(doc: StudentDocument, students: Student[]): DocumentQueueRow {
     comment: doc.comment ?? null,
     reviewer: doc.reviewer ?? null,
     hasPrivateFile: hasPrivateFile(doc),
-    storagePath: doc.storagePath ?? null,
+    // Private object keys stay on the server. Preview uses authorized short-lived grants.
+    storagePath: null,
     mimeType: doc.mimeType ?? null,
     fileSizeBytes: doc.fileSizeBytes ?? null,
   };
@@ -388,7 +389,7 @@ export const portalGetDocumentInspection = createServerFn({ method: "GET" })
             fileSizeBytes: v.file_size_bytes ?? 0,
             uploadedByName: (v.uploaded_by && names.get(v.uploaded_by)) || "Student",
             uploadedAt: v.uploaded_at,
-            storagePath: v.storage_path,
+            storagePath: "",
           })),
         };
       }
@@ -406,7 +407,7 @@ export const portalGetDocumentInspection = createServerFn({ method: "GET" })
           fileSizeBytes: v.fileSizeBytes,
           uploadedByName: v.uploadedByName,
           uploadedAt: v.uploadedAt,
-          storagePath: v.storagePath,
+          storagePath: "",
         })),
       };
     } catch (error) {
@@ -1106,7 +1107,7 @@ export const portalUploadStudentDocument = createServerFn({ method: "POST" })
           version: {
             id: versionRow.id,
             versionNumber: versionRow.version_number,
-            storagePath: versionRow.storage_path,
+            storagePath: "",
           },
         };
       }
@@ -1264,7 +1265,7 @@ export const portalUploadStudentDocument = createServerFn({ method: "POST" })
         version: {
           id: versionRow.id,
           versionNumber: versionRow.versionNumber,
-          storagePath: isStudentUploader ? "" : versionRow.storagePath,
+          storagePath: "",
         },
       };
     } catch (error) {

@@ -80,8 +80,8 @@ function StudentNotifications() {
         title="Notifications"
         subtitle={
           unread > 0
-            ? `${unread} unread · Updates about fees, documents, and applications`
-            : "Updates about fees, documents, and applications"
+            ? `${unread} unread · In-app updates about fees, documents, and applications. Email and push delivery are not connected.`
+            : "In-app updates about fees, documents, and applications. Email and push delivery are not connected."
         }
       />
       {err ? <ErrorState body={err} onRetry={() => setErr(null)} /> : null}

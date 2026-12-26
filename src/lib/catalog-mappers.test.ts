@@ -3,6 +3,7 @@ import {
   SCHOLARSHIPS_SCHEMA_GAP,
   mapProgramRow,
   mapUniversityWithPrograms,
+  publicUniversityWebsiteHref,
 } from "./catalog-mappers";
 import type { Tables } from "@/types/database";
 
@@ -63,6 +64,12 @@ describe("catalog mappers (live universities/programs)", () => {
     expect(row.universityName).toBe("Test U");
     expect(row.level).toBe("Master's");
     expect(mapProgramRow(programs[0]!, new Map()).universityName).toBe("—");
+  });
+
+  it("links only http(s) university websites", () => {
+    expect(publicUniversityWebsiteHref("https://example.edu")).toBe("https://example.edu");
+    expect(publicUniversityWebsiteHref("javascript:alert(1)")).toBeNull();
+    expect(publicUniversityWebsiteHref("example.edu")).toBeNull();
   });
 
   it("documents scholarships as live with no demo fallback", () => {

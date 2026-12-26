@@ -46,6 +46,10 @@ import {
   claimOwnStudentRecord,
 } from "@/services";
 import { isLiveRecordId, resolveConsultantDisplayName } from "@/lib/live-display-names";
+import {
+  displayAppointmentTimeUtc,
+  isStudentUpcomingAppointmentStatus,
+} from "@/lib/appointment-upcoming";
 
 export const Route = createFileRoute("/student/dashboard")({
   component: StudentDashboard,
@@ -156,7 +160,7 @@ function StudentDashboard() {
     isStudentActionableDocStatus(d.status, d.awaitingUpload),
   ).length;
   const upcoming = (apptsQ.data ?? [])
-    .filter((a) => a.status === "Confirmed" || a.status === "Requested")
+    .filter((a) => isStudentUpcomingAppointmentStatus(a.status))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   const apps = appsQ.data ?? [];
   const timeline = timelineQ.data;
@@ -356,7 +360,7 @@ function StudentDashboard() {
             <div className="space-y-2">
               <p className="font-semibold text-navy">{upcoming.type}</p>
               <p className="text-sm text-muted-foreground">
-                {fmtDate(upcoming.date)} at {upcoming.time}
+                {fmtDate(upcoming.date)} at {displayAppointmentTimeUtc(upcoming.time)}
               </p>
               <p className="text-sm">
                 {resolveConsultantDisplayName({

@@ -1,0 +1,6 @@
+index.mjs Length: 73777
+index.mjs LastWriteTime: 12/26/2026 4:09:59 PM
+index.mjs LastWriteTimeUtc: 12/26/2026 11:09:59 AM
+npm-build-wmi-exit.txt contains PHASE58_NPM_BUILD_EXIT:0: yes
+npm-build-wmi-stdout.txt contains [assert-production-build] ok: yes
+Vite http://127.0.0.1:3000/sign-in status: 200

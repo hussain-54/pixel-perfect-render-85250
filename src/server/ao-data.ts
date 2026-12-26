@@ -1531,7 +1531,10 @@ export async function buildStudentWorkspaceFromDb(
     },
     assessment,
     shortlist,
-    documents,
+    documents: documents.map((doc) => {
+      const { storagePath: _path, storageBucket: _bucket, ...rest } = doc;
+      return rest;
+    }),
     applications,
     appsSubmittedCount,
     docsApprovedCount,

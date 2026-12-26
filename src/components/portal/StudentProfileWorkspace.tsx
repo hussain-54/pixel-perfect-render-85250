@@ -6,6 +6,7 @@ import {
   EmptyState,
   ErrorState,
   InlineFeedback,
+  LoadingRows,
   Panel,
   StatCard,
   TableWrap,
@@ -27,8 +28,10 @@ import {
 import {
   addStudentNote,
   createStudentApplication,
+  getAppointments,
   getSignupFeeStatus,
   getStudentJourneyTimeline,
+  lookupConsultant,
   handoverToAdmission,
   recordCounsellingAgreement,
   requestFeeVerification,
@@ -80,6 +83,8 @@ import {
   type IntakeSeason,
 } from "@/lib/counsellor-form-options";
 import { resolveCatalogOrOther } from "@/lib/intake-form-options";
+import { displayAppointmentTimeUtc } from "@/lib/appointment-upcoming";
+import { isLiveRecordId, resolveConsultantDisplayName } from "@/lib/live-display-names";
 
 function assessmentSectionIcon(status: AssessmentSectionStatus) {
   switch (status) {
@@ -1757,6 +1762,7 @@ export function StudentProfileWorkspaceView({
                 />
               </dl>
             </Panel>
+            <StudentAppointmentHistory studentId={s.id} />
             <StaffJourneyTimeline studentId={s.id} />
           </TabsContent>
 
@@ -2083,6 +2089,69 @@ export function StudentProfileWorkspaceView({
       }
     `}</style>
     </>
+  );
+}
+
+function StudentAppointmentHistory({ studentId }: { studentId: string }) {
+  const apptsQ = useQuery({
+    queryKey: ["officer", "student-appointments", studentId],
+    queryFn: () => getAppointments(studentId),
+    staleTime: 20_000,
+  });
+  const rows = [...(apptsQ.data ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+
+  return (
+    <Panel title="Appointment history" className="mt-4">
+      <p className="mb-3 text-xs text-muted-foreground">
+        Dates and times are shown in UTC. Cancelled, rescheduled, and completed slots stay in this
+        history.
+      </p>
+      {apptsQ.isLoading ? (
+        <LoadingRows rows={3} />
+      ) : apptsQ.isError ? (
+        <ErrorState
+          body={portalErrorMessage(apptsQ.error, "Could not load appointment history.")}
+          onRetry={() => void apptsQ.refetch()}
+        />
+      ) : !rows.length ? (
+        <EmptyState
+          title="No appointments"
+          body="No counselling slots are recorded for this student yet."
+        />
+      ) : (
+        <TableWrap>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Consultant</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td>
+                  {fmtDate(row.date)} · {displayAppointmentTimeUtc(row.time)}
+                </td>
+                <td className="font-medium text-navy">{row.type}</td>
+                <td>
+                  {resolveConsultantDisplayName({
+                    consultantId: row.consultantId,
+                    consultantName: row.consultantName,
+                    demoLookupName: lookupConsultant(row.consultantId)?.name,
+                    livePlane: isLiveRecordId(row.consultantId),
+                  }) || "—"}
+                </td>
+                <td>
+                  <StatusBadge status={row.status} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </TableWrap>
+      )}
+    </Panel>
   );
 }
 

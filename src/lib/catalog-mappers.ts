@@ -52,6 +52,13 @@ export function mapProgramRow(
   };
 }
 
+/** Public cards may link only to http(s) websites. Ranking is never a URL. */
+export function publicUniversityWebsiteHref(website: string | null | undefined): string | null {
+  const value = website?.trim() ?? "";
+  if (!/^https?:\/\//i.test(value)) return null;
+  return value;
+}
+
 /** Status note for UI/docs — live table exists; empty list is not a fixture fallback. */
 export const SCHOLARSHIPS_MIGRATION_PENDING =
   "Scholarships catalog is live (20261016010000 + 20261016020000). Empty lists mean no published/matching rows — no demo fallback.";

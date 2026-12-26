@@ -1,0 +1,12 @@
+
+Running 4 tests using 1 worker
+
+(node:71964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/4] [chromium] › e2e\auth\password-recovery.spec.ts:5:3 › Password recovery UI (no inbox) › forgot-password empty submit shows field error
+[2/4] [chromium] › e2e\auth\password-recovery.spec.ts:13:3 › Password recovery UI (no inbox) › forgot-password invalid email shows validation
+[3/4] [chromium] › e2e\auth\password-recovery.spec.ts:20:3 › Password recovery UI (no inbox) › reset-password without recovery session is invalid or expired
+[4/4] [chromium] › e2e\auth\password-recovery.spec.ts:30:3 › Password recovery UI (no inbox) › full inbox recovery chain
+  1 skipped
+  3 passed (22.8s)

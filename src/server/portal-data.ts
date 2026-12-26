@@ -878,13 +878,8 @@ export const portalGetDocuments = createServerFn({ method: "GET" })
           client,
           await listDocsForStudents(client, scope.studentIds),
         );
-        const studentSafe =
-          session.role === "student"
-            ? docs.map((doc) => {
-                const { storagePath: _p, storageBucket: _b, ...rest } = doc;
-                return rest;
-              })
-            : docs;
+        const { stripClientDocumentStorage } = await import("@/lib/document-client-safety");
+        const studentSafe = docs.map((doc) => stripClientDocumentStorage(doc));
         const studentIds = [...new Set(studentSafe.map((d) => d.studentId))];
         if (!studentIds.length) return studentSafe;
         const { data: nameRows, error: nameErr } = await client
@@ -909,9 +904,12 @@ export const portalGetDocuments = createServerFn({ method: "GET" })
       }
       const { attachStudentNames, studentNameByIdFromRows } =
         await import("@/lib/crm-display-names");
+      const { stripClientDocumentStorage } = await import("@/lib/document-client-safety");
       return crmListOrEmpty(
         session.source,
-        attachStudentNames(rows, studentNameByIdFromRows(visibleStudents)),
+        attachStudentNames(rows, studentNameByIdFromRows(visibleStudents)).map((doc) =>
+          stripClientDocumentStorage(doc),
+        ),
       );
     } catch (error) {
       toError(error);

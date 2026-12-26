@@ -49,3 +49,22 @@ export function innerPageSeo(
     description: page?.seo?.description?.trim() || fallback.description,
   };
 }
+
+/** Apply published CMS SEO in the browser. Static route head remains the fallback. */
+export function applyPublishedInnerPageSeo(
+  page: CmsPageContent | null,
+  fallback: { title: string; description: string },
+): void {
+  if (typeof document === "undefined" || !page) return;
+  const seo = innerPageSeo(page, fallback);
+  document.title = seo.title;
+  const setMeta = (selector: string, value: string) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute("content", value);
+  };
+  setMeta('meta[name="description"]', seo.description);
+  setMeta('meta[property="og:title"]', seo.title);
+  setMeta('meta[property="og:description"]', seo.description);
+  setMeta('meta[name="twitter:title"]', seo.title);
+  setMeta('meta[name="twitter:description"]', seo.description);
+}

@@ -298,6 +298,11 @@ export function TaskOperationsCenter(props?: {
             ? ` · Created ${data.automation.lastResult.created}, failed ${data.automation.lastResult.failed}`
             : ""}
         </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          In-process sweeps run only while this server process is alive. Vercel skips that timer.
+          Scheduled live execution needs an owner-configured secret and scheduler. There is no
+          public cron URL. Manual “Run automation sweep” still requires an authorized staff session.
+        </p>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.75fr)]">

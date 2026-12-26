@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { innerPageHeroCopy, innerPageSeo, publishedInnerPage } from "./cms-inner-pages";
+import {
+  applyPublishedInnerPageSeo,
+  innerPageHeroCopy,
+  innerPageSeo,
+  publishedInnerPage,
+} from "./cms-inner-pages";
 import { DEFAULT_CMS_ABOUT } from "./cms-defaults";
 
 describe("CMS inner pages", () => {
@@ -21,5 +26,11 @@ describe("CMS inner pages", () => {
     expect(
       innerPageHeroCopy(null, { eyebrow: "About us", title: "Fallback", body: "Static" }),
     ).toEqual({ eyebrow: "About us", title: "Fallback", body: "Static" });
+  });
+
+  it("does not apply SEO when no published page is present", () => {
+    expect(() =>
+      applyPublishedInnerPageSeo(null, { title: "Fallback", description: "Static" }),
+    ).not.toThrow();
   });
 });

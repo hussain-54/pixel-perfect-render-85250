@@ -20,6 +20,9 @@ import { portalErrorMessage } from "@/lib/portal-error-message";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DocumentSecurePreview } from "@/components/portal/DocumentSecurePreview";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { presentDocumentExpiry } from "@/lib/document-expiry-rules";
+import { DOCUMENT_UPLOAD_MAX_BYTES } from "@/lib/document-storage";
 import {
   Dialog,
   DialogContent,
@@ -52,6 +55,7 @@ export function DocumentsQueue(props?: {
   initialTab?: DocumentQueueTab;
   initialQ?: string;
   initialStudentId?: string;
+  studentProfileTo?: "/staff/students/$studentId" | "/admin/students/$studentId";
 }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<DocumentQueueTab>(props?.initialTab ?? "pending");
@@ -65,6 +69,8 @@ export function DocumentsQueue(props?: {
   const [requestMessage, setRequestMessage] = useState<string | null>(null);
   const [uploadExpiresOn, setUploadExpiresOn] = useState("");
   const [uploadMessage, setUploadMessage] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const studentProfileTo = props?.studentProfileTo ?? "/staff/students/$studentId";
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const uploadTargetRef = useRef<{
     studentId: string;
@@ -164,6 +170,7 @@ export function DocumentsQueue(props?: {
         fileName: file.name,
       });
       if (!validated.ok) throw new Error(validated.error);
+      setUploadProgress(20);
       const contentBase64 = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read the selected file."));
@@ -173,22 +180,30 @@ export function DocumentsQueue(props?: {
         };
         reader.readAsDataURL(file);
       });
-      return uploadStudentDocument({
+      setUploadProgress(75);
+      const result = await uploadStudentDocument({
         studentId: target.studentId,
         ...(target.documentId ? { documentId: target.documentId } : {}),
         category: target.category,
-        fileName: file.name,
+        fileName: validated.fileName,
         mimeType: file.type || "application/octet-stream",
         contentBase64,
+        idempotencyKey: `queue-upload-${target.studentId}-${target.documentId ?? target.category}-${file.name}-${file.size}-${file.lastModified}`,
         ...(uploadExpiresOn.trim() ? { expiresOn: uploadExpiresOn.trim() } : {}),
       });
+      setUploadProgress(100);
+      return result;
     },
     onSuccess: async () => {
       setUploadMessage("File uploaded for review. It is stored privately.");
       setUploadExpiresOn("");
+      setTimeout(() => setUploadProgress(0), 600);
       await invalidate();
     },
-    onError: (err) => setUploadMessage(portalErrorMessage(err, "Upload failed.")),
+    onError: (err) => {
+      setUploadProgress(0);
+      setUploadMessage(portalErrorMessage(err, "Upload failed. You can retry the same file."));
+    },
   });
 
   if (queueQ.isLoading) {
@@ -310,9 +325,21 @@ export function DocumentsQueue(props?: {
                     <td>{row.waitLabel}</td>
                     <td>
                       <StatusBadge status={row.displayStatus} />
-                      {row.expiringSoon && tab !== "expiring" ? (
-                        <p className="mt-1 text-xs font-semibold text-danger">Expiring soon</p>
-                      ) : null}
+                      {(() => {
+                        const expiry = presentDocumentExpiry(row.expiresOn);
+                        if (!expiry.date || expiry.label === "Valid") return null;
+                        return (
+                          <p
+                            className={
+                              expiry.label === "Expired"
+                                ? "mt-1 text-xs font-semibold text-danger"
+                                : "mt-1 text-xs font-semibold text-warning"
+                            }
+                          >
+                            {expiry.label}
+                          </p>
+                        );
+                      })()}
                     </td>
                   </tr>
                 );
@@ -338,19 +365,23 @@ export function DocumentsQueue(props?: {
                 fileName={doc.name}
                 hasPrivateFile={doc.hasPrivateFile}
               />
-              {doc.storagePath ? (
-                <p className="text-xs text-muted-foreground">
-                  Storage path: <span className="font-mono">{doc.storagePath}</span>
-                </p>
-              ) : null}
+              <p className="text-xs text-muted-foreground">
+                Files stay in private storage. Preview uses a short-lived authorized grant.
+              </p>
 
               <dl className="space-y-2 text-sm">
                 <Meta label="Uploaded" value={doc.uploaded ? fmtDate(doc.uploaded) : "—"} />
                 <Meta label="Uploaded by" value={doc.uploadedBy} />
                 <Meta
                   label="Expiry"
-                  value={doc.expiresOn ? fmtDate(doc.expiresOn) : "—"}
-                  warn={doc.expiringSoon}
+                  value={(() => {
+                    const expiry = presentDocumentExpiry(doc.expiresOn);
+                    return expiry.date ? `${fmtDate(expiry.date)} · ${expiry.label}` : "—";
+                  })()}
+                  warn={
+                    presentDocumentExpiry(doc.expiresOn).label === "Expired" ||
+                    presentDocumentExpiry(doc.expiresOn).label === "Expiring soon"
+                  }
                 />
                 <Meta label="Version" value={doc.versionLabel} />
                 <Meta
@@ -367,7 +398,7 @@ export function DocumentsQueue(props?: {
               </dl>
 
               <Link
-                to="/staff/students/$studentId"
+                to={studentProfileTo}
                 params={{ studentId: doc.studentId }}
                 search={{ tab: "documents" }}
                 className="inline-block text-sm font-semibold text-royal hover:underline"
@@ -420,7 +451,9 @@ export function DocumentsQueue(props?: {
               <div className="space-y-2 rounded-md border border-border p-3">
                 <p className="text-sm font-medium text-navy">Upload on behalf of student</p>
                 <p className="text-xs text-muted-foreground">
-                  Uses the authorized student and category. Files stay in private storage.
+                  Allowed: PDF, JPEG, PNG, WebP, DOC, DOCX. Max{" "}
+                  {Math.floor(DOCUMENT_UPLOAD_MAX_BYTES / (1024 * 1024))} MB. Uses the authorized
+                  student and category. Files stay in private storage.
                 </p>
                 <Input
                   type="date"
@@ -455,6 +488,14 @@ export function DocumentsQueue(props?: {
                 >
                   {uploadM.isPending ? "Uploading..." : "Upload file"}
                 </Button>
+                {uploadM.isPending || uploadProgress > 0 ? (
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Uploading to private storage
+                    </p>
+                    <Progress value={uploadProgress} />
+                  </div>
+                ) : null}
                 {uploadMessage ? <p className="text-sm text-navy">{uploadMessage}</p> : null}
               </div>
 
@@ -611,31 +652,38 @@ export function DocumentsQueue(props?: {
                         <p className="text-sm font-medium text-navy">{item.category}</p>
                         <p className="text-xs text-muted-foreground">
                           {item.onFile
-                            ? item.status
+                            ? (item.status ?? "On file")
                             : item.awaitingUpload
                               ? "Requested — waiting for upload"
-                              : "Missing"}
+                              : "Missing — not requested yet"}
                         </p>
                       </div>
-                      {!item.onFile && !item.awaitingUpload ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={requestM.isPending}
-                          onClick={() =>
-                            requestM.mutate({
-                              studentId: checklistStudentId,
-                              category: item.category,
-                            })
-                          }
-                        >
-                          Request
-                        </Button>
-                      ) : (
+                      <div className="flex items-center gap-2">
                         <StatusBadge
-                          status={item.awaitingUpload ? "Requested" : (item.status ?? "Approved")}
+                          status={
+                            item.onFile
+                              ? (item.status ?? "Pending Review")
+                              : item.awaitingUpload
+                                ? "Requested"
+                                : "Missing"
+                          }
                         />
-                      )}
+                        {!item.onFile && !item.awaitingUpload ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={requestM.isPending}
+                            onClick={() =>
+                              requestM.mutate({
+                                studentId: checklistStudentId,
+                                category: item.category,
+                              })
+                            }
+                          >
+                            Request
+                          </Button>
+                        ) : null}
+                      </div>
                     </li>
                   ))}
                 </ul>

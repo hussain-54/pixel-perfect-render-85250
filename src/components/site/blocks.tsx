@@ -14,6 +14,7 @@ import { mapConsultationFormToPayload } from "@/lib/consultation";
 import { submitConsultationRequest } from "@/services";
 import { destinations, programCategories, stories } from "@/data/site";
 import type { University, Scholarship } from "@/types";
+import { publicUniversityWebsiteHref } from "@/lib/catalog-mappers";
 import { cn } from "@/lib/utils";
 
 /** Honest disclosure for mock/sample catalogue listings (not a live CMS inventory). */
@@ -106,6 +107,7 @@ export function DestinationCard({
 }
 
 export function UniversityCard({ u }: { u: University }) {
+  const websiteHref = publicUniversityWebsiteHref(u.website);
   return (
     <article className="flex flex-col border-b border-border pb-5 transition-colors hover:border-royal/30">
       <div className="flex items-start justify-between gap-3">
@@ -118,9 +120,9 @@ export function UniversityCard({ u }: { u: University }) {
       <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
         <MapPin className="h-3.5 w-3.5" aria-hidden /> {u.city}, {u.country}
       </p>
-      {u.website ? (
+      {websiteHref ? (
         <a
-          href={u.website}
+          href={websiteHref}
           target="_blank"
           rel="noreferrer"
           className="mt-0.5 block truncate text-xs text-royal hover:underline"

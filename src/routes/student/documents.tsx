@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { ActionRequiredBanner } from "@/components/portal/ActionRequiredDocs";
 import { DocumentSecurePreview } from "@/components/portal/DocumentSecurePreview";
 import { isActionRequired } from "@/lib/action-required-docs";
+import { presentDocumentExpiry } from "@/lib/document-expiry-rules";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useData } from "@/lib/useData";
@@ -202,69 +203,83 @@ function StudentDocuments() {
               <th>File</th>
               <th>Category</th>
               <th>Uploaded</th>
+              <th>Expiry</th>
               <th>Status</th>
               <th>Reviewer notes</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
-            {docs.map((d) => (
-              <tr key={d.id} className={cn(isActionRequired(d) && "bg-warning-soft/80")}>
-                <td className="font-medium text-navy">
-                  {d.name}
-                  {isActionRequired(d) && (
-                    <span className="ml-2 rounded bg-warning px-1.5 py-0.5 text-[0.65rem] font-bold uppercase text-navy">
-                      Action required
-                    </span>
-                  )}
-                </td>
-                <td>{d.category}</td>
-                <td>{fmtDate(d.uploaded)}</td>
-                <td>
-                  <StatusBadge status={d.status} />
-                </td>
-                <td className="max-w-xs text-sm text-muted-foreground">{d.comment ?? "—"}</td>
-                <td>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(d.version ?? 0) > 0 || Boolean(d.currentVersionId) ? (
+            {docs.map((d) => {
+              const expiry = presentDocumentExpiry(d.expiresOn);
+              return (
+                <tr key={d.id} className={cn(isActionRequired(d) && "bg-warning-soft/80")}>
+                  <td className="font-medium text-navy">
+                    {d.name}
+                    {isActionRequired(d) && (
+                      <span className="ml-2 rounded bg-warning px-1.5 py-0.5 text-[0.65rem] font-bold uppercase text-navy">
+                        Action required
+                      </span>
+                    )}
+                  </td>
+                  <td>{d.category}</td>
+                  <td>{d.awaitingUpload ? "—" : fmtDate(d.uploaded)}</td>
+                  <td>
+                    {expiry.date ? (
+                      <div className="space-y-1">
+                        <p>{fmtDate(expiry.date)}</p>
+                        <StatusBadge status={expiry.label} />
+                      </div>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td>
+                    <StatusBadge status={d.awaitingUpload ? "Requested" : d.status} />
+                  </td>
+                  <td className="max-w-xs text-sm text-muted-foreground">{d.comment ?? "—"}</td>
+                  <td>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(d.version ?? 0) > 0 || Boolean(d.currentVersionId) ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setPreviewId(previewId === d.id ? null : d.id)}
+                        >
+                          {previewId === d.id ? "Hide preview" : "Preview"}
+                        </Button>
+                      ) : null}
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setPreviewId(previewId === d.id ? null : d.id)}
+                        disabled={uploadM.isPending}
+                        onClick={() => {
+                          pendingDocRef.current = d;
+                          setActiveDocId(d.id);
+                          setUploadError(null);
+                          inputRef.current?.click();
+                        }}
                       >
-                        {previewId === d.id ? "Hide preview" : "Preview"}
+                        {activeDocId === d.id && uploadM.isPending
+                          ? "Uploading..."
+                          : d.awaitingUpload || isActionRequired(d)
+                            ? "Upload file"
+                            : "Replace file"}
                       </Button>
-                    ) : null}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={uploadM.isPending}
-                      onClick={() => {
-                        pendingDocRef.current = d;
-                        setActiveDocId(d.id);
-                        setUploadError(null);
-                        inputRef.current?.click();
-                      }}
-                    >
-                      {activeDocId === d.id && uploadM.isPending
-                        ? "Uploading..."
-                        : d.awaitingUpload || isActionRequired(d)
-                          ? "Upload file"
-                          : "Replace file"}
-                    </Button>
-                  </div>
-                  {previewId === d.id ? (
-                    <div className="mt-2">
-                      <DocumentSecurePreview
-                        documentId={d.id}
-                        fileName={d.name}
-                        hasPrivateFile={(d.version ?? 0) > 0 || Boolean(d.currentVersionId)}
-                      />
                     </div>
-                  ) : null}
-                </td>
-              </tr>
-            ))}
+                    {previewId === d.id ? (
+                      <div className="mt-2">
+                        <DocumentSecurePreview
+                          documentId={d.id}
+                          fileName={d.name}
+                          hasPrivateFile={(d.version ?? 0) > 0 || Boolean(d.currentVersionId)}
+                        />
+                      </div>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </TableWrap>
       )}

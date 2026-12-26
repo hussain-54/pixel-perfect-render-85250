@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPublishedCmsBundle } from "@/services";
+import { publishedInnerPage } from "@/lib/cms-inner-pages";
 import {
   DEFAULT_CMS_FOOTER,
   DEFAULT_CMS_HEADER,
@@ -60,10 +61,10 @@ export function usePublishedCms() {
       ...((docs["seo.global"] as CmsSeoSettings | undefined) ?? {}),
     } as CmsSeoSettings,
     innerPages: {
-      about: (docs["page.about"] as CmsPageContent | undefined) ?? null,
-      services: (docs["page.services"] as CmsPageContent | undefined) ?? null,
-      contact: (docs["page.contact"] as CmsPageContent | undefined) ?? null,
-      destinations: (docs["page.destinations"] as CmsPageContent | undefined) ?? null,
+      about: publishedInnerPage(docs, "page.about"),
+      services: publishedInnerPage(docs, "page.services"),
+      contact: publishedInnerPage(docs, "page.contact"),
+      destinations: publishedInnerPage(docs, "page.destinations"),
     },
     announcements: (q.data?.announcements ?? []) as CmsPublicAnnouncement[],
   };

@@ -23,7 +23,10 @@ function AdminAppointments() {
 
   return (
     <PortalPage>
-      <PageHeader title="Counselling" subtitle="Firm-wide counselling appointments and schedule." />
+      <PageHeader
+        title="Counselling"
+        subtitle="Firm-wide counselling appointments and schedule. Dates and times are shown in UTC."
+      />
       {apptsQ.isLoading ? (
         <LoadingRows />
       ) : apptsQ.isError ? (

@@ -699,7 +699,10 @@ function buildStudentWorkspace(
     shortlist: workspace.shortlistItems
       .filter((s) => s.studentId === student.id)
       .sort((a, b) => a.sortOrder - b.sortOrder),
-    documents: docs,
+    documents: docs.map((doc) => {
+      const { storagePath: _path, storageBucket: _bucket, ...rest } = doc;
+      return rest;
+    }),
     applications: apps,
     appsSubmittedCount,
     docsApprovedCount,

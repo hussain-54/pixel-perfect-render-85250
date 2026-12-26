@@ -7,6 +7,10 @@ import { stats, whyUs } from "@/data/site";
 import { pageHead } from "@/lib/seo";
 import { usePublishedCms } from "@/hooks/use-published-cms";
 import { innerPageHeroCopy } from "@/lib/cms-inner-pages";
+import {
+  CmsContentSourceNote,
+  PublishedInnerPageSeo,
+} from "@/components/site/PublishedInnerPageSeo";
 
 export const Route = createFileRoute("/about")({
   head: () =>
@@ -28,6 +32,12 @@ function Page() {
   });
   return (
     <SiteLayout>
+      <PublishedInnerPageSeo
+        page={cms.innerPages.about}
+        fallbackTitle="About Us — Global Roots Consultants"
+        fallbackDescription="Global Roots Consultants is a premium education and visa consultancy guiding students worldwide."
+      />
+      <CmsContentSourceNote published={Boolean(cms.innerPages.about)} />
       <PageHero eyebrow={hero.eyebrow} title={hero.title} body={hero.body} />
       <Reveal
         as="section"

@@ -33,6 +33,7 @@ import type { Appointment, AppointmentStatus } from "@/types";
 import { enforceSpecialtyStaffModuleBeforeLoad } from "@/lib/staff-specialty-before-load";
 import { useCounsellorWorkbenchRealtime } from "@/lib/use-counsellor-workbench-realtime";
 import { cn } from "@/lib/utils";
+import { utcTodayYmd } from "@/lib/appointment-upcoming";
 
 export const Route = createFileRoute("/staff/appointments")({
   beforeLoad: ({ context }) => enforceSpecialtyStaffModuleBeforeLoad(context, "counselling"),
@@ -59,10 +60,6 @@ const STATUS_KPIS: { key: StatusFilter; label: string; match?: AppointmentStatus
   { key: "Cancelled", label: "Cancelled", match: "Cancelled" },
   { key: "No Show", label: "No-shows", match: "No Show" },
 ];
-
-function pktTodayYmd() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
-}
 
 function StaffAppointments() {
   const queryClient = useQueryClient();
@@ -106,7 +103,7 @@ function StaffAppointments() {
     [apptsQ.data],
   );
 
-  const todayYmd = pktTodayYmd();
+  const todayYmd = utcTodayYmd();
   const counts = useMemo(() => {
     const next: Record<StatusFilter, number> = {
       all: allRows.length,
@@ -166,7 +163,7 @@ function StaffAppointments() {
       <PageHeader
         compact
         title="Appointments"
-        subtitle="Confirm, reschedule, or close consultation requests for your students. Times shown in Pakistan local date."
+        subtitle="Confirm, reschedule, or close consultation requests for your students. Dates and times are shown in UTC, matching student booking."
         actions={
           filter !== "all" ? (
             <Button type="button" size="sm" variant="ghost" onClick={() => setFilter("all")}>

@@ -207,7 +207,7 @@ describe("phase 5.7 remaining verified gaps", () => {
     expect(src("src/components/portal/StaffStudentDocumentsPanel.tsx")).toMatch(
       /DocumentSecurePreview/,
     );
-    expect(src("src/server/portal-data.ts")).toMatch(/storagePath: _p/);
+    expect(src("src/server/portal-data.ts")).toMatch(/stripClientDocumentStorage/);
     expect(src("src/server/portal-documents.ts")).toMatch(
       /DOCUMENT_PREVIEW_TTL_SEC|createSignedUrl/,
     );

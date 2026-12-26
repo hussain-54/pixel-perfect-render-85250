@@ -6,6 +6,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { ScholarshipCard, CtaBand } from "@/components/site/blocks";
 import { FilterSelect, EmptyState, LoadingRows, ErrorState } from "@/components/common";
 import { portalErrorMessage } from "@/lib/portal-error-message";
+import { Button } from "@/components/ui/button";
 import type { ScholarshipListFilters } from "@/lib/scholarship-rules";
 import { listPublishedScholarships } from "@/services";
 import { pageHead } from "@/lib/seo";
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/scholarships")({
 
 function Page() {
   const [f, setF] = useState({ country: "", level: "", funding: "", field: "" });
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["scholarships", "published", f.country, f.level, f.funding],
     queryFn: () => {
@@ -36,9 +39,15 @@ function Page() {
   });
 
   const all = data?.rows ?? [];
-  const list = all.filter((s) => !f.field || s.field === f.field);
+  const filtered = all.filter((s) => !f.field || s.field === f.field);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const list = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
   const uniq = (xs: string[]) => [...new Set(xs.filter((x) => x && x !== "—"))].sort();
-  const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
+  const set = (k: keyof typeof f) => (v: string) => {
+    setPage(1);
+    setF({ ...f, [k]: v });
+  };
 
   return (
     <SiteLayout>
@@ -97,13 +106,38 @@ function Page() {
             }
           />
         ) : (
-          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((s) => (
-              <StaggerItem key={s.id}>
-                <ScholarshipCard s={s} />
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <>
+            <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((s) => (
+                <StaggerItem key={s.id}>
+                  <ScholarshipCard s={s} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+            {totalPages > 1 ? (
+              <div className="mt-8 flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  Page {safePage} of {totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            ) : null}
+          </>
         )}
       </Reveal>
       <CtaBand />
